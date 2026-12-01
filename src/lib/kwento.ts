@@ -3,6 +3,7 @@ import { cache } from "react";
 import { z } from "zod";
 import { cached, cachedPaged } from "@/lib/cache";
 import { createPublicClient } from "@/lib/supabase/public";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { adminGet, adminList, isMediaUrl, toMediaUrl } from "@/lib/content-server";
 import { PastEndError, pastEnd, searchTerm, tagsByUse } from "@/lib/content";
 import { MEDIA_URL } from "@/lib/env";
@@ -393,8 +394,17 @@ export const KWENTO_SORTS = {
 	weight: { column: "sort_order", ascending: false },
 } as const;
 
-export type KwentoAdminRow = Pick<KwentoEntry, "id" | "title" | "slug" | "kind" | "status" | "published_at" | "featured_home" | "hotspot_id" | "tags" | "updated_at">;
-const ADMIN_ROW = "id,title,slug,kind,status,published_at,featured_home,hotspot_id,tags,updated_at";
+export type KwentoAdminRow = Pick<KwentoEntry, "id" | "title" | "slug" | "kind" | "status" | "published_at" | "featured_home" | "hotspot_id" | "tags" | "updated_at" | "photo_count"> & {
+	cover: KwentoPhoto | null;
+};
+const ADMIN_ROW = "id,title,slug,kind,status,published_at,featured_home,hotspot_id,tags,updated_at,photo_count,cover:photos->0";
+
+/** Tags used by any story (drafts too), most used first: the admin list's tag filter. */
+export async function adminKwentoTags(): Promise<string[]> {
+	const { data, error } = await createAdminClient().from("kwento_entries").select("tags").limit(5000);
+	if (error) throw new Error(`Failed to load story tags: ${error.message}`);
+	return tagsByUse((data ?? []) as { tags: string[] }[]);
+}
 
 /** Admin list (spec §6.1): q, kind, status, tag, sort whitelist; .range() + count via adminList(). */
 export function adminListKwento(opts: { q?: string; kind?: string; status?: string; tag?: string; sort?: string; page?: number; perPage?: number }) {

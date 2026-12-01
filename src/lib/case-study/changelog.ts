@@ -1,9 +1,9 @@
 /*
  * Changelog (Behind the Build 5.3), newest first. Entries come from real, dated lines of the project log (STATUS.md), rewritten
  * for a public reader (no names, commit ids, bug numbers or internal paths); see local/behind-the-build-phase5-copy.md section 4.
- * Never add an entry that did not happen. "Last updated" on the hub is derived from the newest entry (`lastUpdated()`).
+ * Never add an entry that did not happen. The hub's "Last updated" is `caseStudy.updated`, which integrity.ts forces to be at least the newest entry.
  */
-import type { ChangelogEntry, ISODate } from "./types";
+import type { ChangelogEntry } from "./types";
 
 export const CHANGELOG: ChangelogEntry[] = [
 	// Release day of the phase 5 rebuild. The date is a placeholder (the day this was written); the marker keeps the e2e [CONFIRM] gate red until Kay sets the real release date here and in `caseStudy.updated`.
@@ -23,5 +23,5 @@ export const CHANGELOG: ChangelogEntry[] = [
 	{ date: "2026-11-16", category: "New", text: "The interactive constellation became the homepage.", feature: "constellation" },
 ];
 
-/** Newest date among the entries (the hub's "Last updated"). */
-export const lastUpdated = (): ISODate => CHANGELOG.reduce((m, c) => (c.date > m ? c.date : m), "0000-00-00");
+/** Unique per entry (the page key; integrity.ts rejects duplicates). */
+export const changelogKey = (c: ChangelogEntry) => `${c.date}-${c.text.slice(0, 24)}`;

@@ -79,7 +79,7 @@ export async function SiteShell({
 						{inner}
 					</RevealHeader>
 				) : (
-					<header className={`sticky top-0 z-30 ${bar}`}>{inner}</header>
+					<header className={`sticky top-0 z-30 print:hidden ${bar}`}>{inner}</header>
 				);
 			})()}
 
@@ -87,7 +87,7 @@ export async function SiteShell({
 				{children}
 			</div>
 
-			<footer className="border-t border-site-line">
+			<footer className="border-t border-site-line print:hidden">
 				<div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-site-ink-2 sm:grid-cols-3 sm:px-6">
 					<div>
 						<p className="font-display text-base font-bold text-site-ink">{seo.business_name}</p>

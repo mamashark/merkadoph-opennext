@@ -50,6 +50,7 @@ export function checkCaseStudyIntegrity(d: CaseStudyData): string[] {
 	};
 	const decisionIds = dup("decision id", d.decisions.map((x) => x.id));
 	const challengeIds = dup("challenge id", d.challenges.map((x) => x.id));
+	dup("changelog entry (date + first 24 characters)", d.changelog.map((c) => `${c.date}-${c.text.slice(0, 24)}`));
 	const slugs = dup("feature slug", d.features.map((f) => f.slug));
 
 	const dates: ISODate[] = [d.hubUpdated];

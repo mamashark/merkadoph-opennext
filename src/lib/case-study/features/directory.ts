@@ -2,7 +2,7 @@
  * Directory-only cards: features that are listed on the hub but have no page yet (a feature has a page iff it has a walkthrough).
  * Text from local/behind-the-build-phase5-copy.md (Sol, 2026-12-01), written from the inventory and checked against the code.
  * No screenshots exist for these, so they are typographic cards (no placeholder art). `updated` is the launch date of the
- * feature (STATUS.md log), not a content edit date. `business-pages` and `r2-media` are not cards (Kay, 2026-12-01).
+ * site (launch date 2026-11-26), not a content edit date or the feature's own ship date; it is not rendered. Set the real date when a card gets a page. `business-pages` and `r2-media` are not cards (Kay, 2026-12-01).
  * Adding a walkthrough to one of these gives it a page; its `skills` then start to count in the skills map.
  */
 import type { ShowcaseFeature } from "../types";
@@ -85,8 +85,8 @@ export const DIRECTORY_FEATURES: ShowcaseFeature[] = [
 	card({
 		slug: "testing",
 		title: "Automated tests and accessibility checks",
-		summary: "A browser test suite with automated WCAG 2.2 AA checks in light and dark runs on every change before it can ship.",
+		summary: "A browser test suite with automated WCAG 2.2 AA checks in light and dark runs on every push to main and every pull request.",
 		category: "quality",
-		skills: ["accessibility"],
+		skills: [],
 	}),
 ];

@@ -477,10 +477,9 @@ html[data-hero-lock] {
 }
 
 /* Print view of the case-study hub (/case-study): content only, black on white, no site chrome or in-page navigation,
-   cards kept whole, and the address of each external link written out. */
+   cards kept whole, and the address of each external link written out. The site header and footer hide themselves
+   with `print:hidden` (site-shell.tsx). The hard-coded #000 / #888 below are intentional: a print-only block, outside the tokens. */
 @media print {
-	div:has(> div > main.cs-hub) > header,
-	div:has(> div > main.cs-hub) > footer,
 	.cs-noprint {
 		display: none !important;
 	}

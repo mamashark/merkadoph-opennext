@@ -17,7 +17,7 @@ export const SKILLS: Record<SkillId, { heading: string; claim: string }> = {
 	seo: { heading: "SEO", claim: "Server-rendered metadata, a sitemap and RSS, and 51 permanent redirects that carried the old Shopify addresses across." },
 	"performance-edge": { heading: "Performance and the edge", claim: "I fixed real mobile performance problems on the homepage and measured the result, on pages cached at the edge." },
 	"cloud-devops": { heading: "Cloud and DevOps", claim: "Cloudflare Workers, a release branch that is the only way to production, caching with precise purges and CI on every change." },
-	security: { heading: "Security", claim: "Row-level security on every table, two-step admin login, security headers and a firewall rule at the edge, described at a public-safe level." },
+	security: { heading: "Security", claim: "Row-level security on every table, two-step admin login, security headers and a firewall rule at the edge." },
 	migration: { heading: "Migration", claim: "I moved the old Shopify content over with redirects, and later moved 483 media files to R2 with no old URLs left." },
 };
 

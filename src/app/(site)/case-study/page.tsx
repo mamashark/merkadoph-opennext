@@ -6,7 +6,7 @@ import { ShotFigure } from "@/components/case-study/shot-figure";
 import { JsonLd } from "@/components/site/json-ld";
 import { caseStudy as cs } from "@/lib/case-study-content";
 import { CATEGORIES, STATUS_LABEL } from "@/lib/case-study/categories";
-import { CHANGELOG, lastUpdated } from "@/lib/case-study/changelog";
+import { CHANGELOG, changelogKey } from "@/lib/case-study/changelog";
 import { caseStudyPages, FEATURES } from "@/lib/case-study/features";
 import { renderedSkills, SKILLS } from "@/lib/case-study/skills";
 import { CATEGORY_IDS } from "@/lib/case-study/types";
@@ -18,14 +18,15 @@ import { getSeoSettings, socialLinks } from "@/lib/site-settings";
 /*
  * /case-study: how this site was built, for developers, collaborators and employers (Kay, 2026-11-25).
  * Linked from the footer credit. All text is in src/lib/case-study-content.ts; this file is layout only.
- * No data: cached for a day and refreshed by Admin → Cache → "Site settings & legal" (it revalidates the root layout).
+ * Reads only cached site settings (the LinkedIn link), no cookies, headers or searchParams. Cached for a day and refreshed by an Admin → SEO save or
+ * Admin → Cache → "Site settings & legal" (both revalidate the root layout).
  */
 export const revalidate = 86400; // CACHE_TTL
 
 const PATH = "/case-study";
 
 export function generateMetadata(): Promise<Metadata> {
-	return pageMetadata({ title: cs.title, description: cs.description, path: PATH, type: "article", modifiedTime: lastUpdated() });
+	return pageMetadata({ title: cs.title, description: cs.description, path: PATH, type: "article", modifiedTime: cs.updated });
 }
 
 const SECTIONS = [
@@ -47,7 +48,8 @@ const CHIP = `inline-flex min-h-10 items-center border border-site-line-2 px-3.5
 export default async function CaseStudyPage() {
 	// LinkedIn comes from Admin → SEO (the same social links as the footer and sameAs); empty = no LinkedIn link. Cached like the shell reads it.
 	const linkedin = socialLinks(await getSeoSettings()).find((l) => l.network === "linkedin")?.url;
-	const updated = lastUpdated() > cs.updated ? lastUpdated() : cs.updated;
+	// One value everywhere (metadata, JSON-LD, visible date): integrity.ts guarantees cs.updated is not older than any changelog, feature or result date.
+	const updated = cs.updated;
 	const skills = renderedSkills();
 	const changelog = [...CHANGELOG].sort((a, b) => b.date.localeCompare(a.date));
 	return (
@@ -287,7 +289,7 @@ export default async function CaseStudyPage() {
 				<Section id="changelog" n={8} title="Changelog" intro="What changed and when, newest first, from the project log.">
 					<ol className="max-w-3xl border-l-2 border-site-line">
 						{changelog.map((c) => (
-							<li key={`${c.date}-${c.text.slice(0, 24)}`} className="cs-card relative py-3 pl-6">
+							<li key={changelogKey(c)} className="cs-card relative py-3 pl-6">
 								<span aria-hidden className="absolute top-[1.15rem] -left-1.25 h-2 w-2 bg-accent" />
 								<p className={`${LABEL} text-site-muted`}>
 									<time dateTime={c.date}>{formatDate(c.date)}</time> · <span className="text-accent">{c.category}</span>

@@ -18,18 +18,27 @@ export const caseStudy = {
 	/** ISO date of the last content update, shown on the page. */
 	/** ISO date the page was first published (structured data). */
 	published: "2026-11-25",
-	updated: "2026-11-27",
-	title: "How this site was built",
+	// [CONFIRM: release date] placeholder = the day phase 5 was written; set the real release date here and on the "page rebuilt" changelog entry.
+	updated: "2026-12-01",
+	title: "Behind the Build: how merkadoph.se was made",
 	description:
-		"A case study of merkadoph.se: why it was rebuilt, how it works, the decisions behind it and the problems solved along the way.",
+		"Behind the Build: the features, decisions, problems solved and skills behind merkadoph.se, a community site on Next.js, Cloudflare and Supabase.",
 	intro:
-		"Merkado PH started as a Filipino grocery shop and community hub in Gothenburg. When the groceries moved to a partner store, the business needed a new home for everything else: community events, stories, a record of its community work and three smaller business lines. I designed and built this site to replace the old Shopify store.",
+		"Merkado PH started as a Filipino grocery shop and community hub in Gothenburg. When the groceries moved to a partner store, the business needed a new home for everything else: community events, stories, a record of its community work and three smaller business lines. I designed and built this site to replace the old Shopify store. This is the behind-the-scenes: what the site does, why I chose each piece, what went wrong and how I fixed it.",
+	directoryIntro:
+		"Every part of the site, grouped by what it is for. A feature with a walkthrough opens on its own page with screenshots and how it works; the others are listed here with their status.",
+	/** Contact block. LinkedIn is read from Admin → SEO (social links) by the page, never typed here. No CV link (Kay, 2026-12-01). */
+	cta: {
+		heading: "Want to talk about the site or work with me?",
+		body: "I designed and built merkadoph.se. If something here is useful for your project, or you are hiring, I would be glad to hear from you.",
+		email: "hello@merkadoph.se",
+	},
 
 	facts: [
 		{ label: "Role", value: "Designed & built by KLA" },
 		{ label: "Timeline", value: "Oct 2026 – live 26 Nov 2026" },
 		{ label: "Stack", value: "Next.js 16 · Cloudflare · Supabase" },
-		{ label: "Hosting", value: "About $5 a month" },
+		{ label: "Hosting", value: "About $5 a month [CONFIRM: hosting cost wording]" },
 	] satisfies Fact[],
 
 	goals: [
@@ -45,33 +54,6 @@ export const caseStudy = {
 		{ title: "Cache", body: "Pages are rendered once and stored at the edge; saving content purges only the affected group, instantly." },
 		{ title: "Data", body: "Supabase Postgres with Row Level Security on every table, Supabase Auth with two-step login for admins. Images and videos are served from Cloudflare R2." },
 		{ title: "Delivery", body: "GitHub Actions for type checks, a security audit, a full build and end-to-end tests on every push. Production deploys only from a release branch." },
-	] satisfies Feature[],
-
-	features: [
-		{
-			title: "A homepage you can explore",
-			body: "The homepage is an interactive night sky: each part of the business is a star, its latest content are smaller stars, and items that share a tag are linked. It opens on the sky alone and the page scrolls once you click the sun. It works with a keyboard, with a screen reader and without animation.",
-		},
-		{
-			title: "One design system, two modes",
-			body: "Every page shares one look: an off-white page with olive text in light mode and a night-sky navy in dark mode, with a colour per section. It follows the device setting, and every colour pair was measured for contrast in both modes.",
-		},
-		{
-			title: "A content admin shaped around the business",
-			body: "Stories, events, offers, services and community projects each have their own editor. Every admin list has search, filters, sorting and pages that live in the URL, so a filtered view can be bookmarked or shared.",
-		},
-		{
-			title: "Magazine-style blog posts",
-			body: "Writers pick a layout (a header photo, or a photo pair mid-article), add a swipeable photo row or a video, and place them with a button. If they forget, sensible defaults apply, and publishing checks that every photo has alt text and a caption.",
-		},
-		{
-			title: "Search-friendly from the server",
-			body: "Every page sends its own title, description, canonical address, social preview and structured data from the server. A sitemap and RSS feed are generated from the same data, and renaming a page adds a redirect automatically.",
-		},
-		{
-			title: "Filters that work without JavaScript",
-			body: "Public lists (stories, events, community projects) filter by tag, year or date with plain links, so every filtered view has its own address and works even if scripts fail.",
-		},
 	] satisfies Feature[],
 
 	decisions: [
@@ -221,7 +203,7 @@ export const caseStudy = {
 	results: [
 		{ label: "Lighthouse, desktop homepage", value: "100 / 100 / 100 / 100" },
 		{ label: "Lighthouse, mobile homepage (live site)", value: "90 performance, 100 accessibility" },
-		{ label: "Automated end-to-end tests", value: "103, on every push" },
+		{ label: "Automated end-to-end tests", value: "[CONFIRM: current test count], on every push" },
 		{ label: "Database tables with Row Level Security", value: "All 26" },
 		{ label: "Accessibility checks (axe, WCAG 2.2 AA)", value: "0 violations on 14 page types, light and dark" },
 		{ label: "Codebase", value: "About 27,000 lines of TypeScript" },

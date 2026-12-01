@@ -475,3 +475,47 @@ html[data-hero-lock] {
 		repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 45%, transparent) 0 2.83px, transparent 2.83px 5.66px),
 		repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent) 25%, transparent) 0 1.4px, transparent 1.4px 5.66px);
 }
+
+/* Print view of the case-study hub (/case-study): content only, black on white, no site chrome or in-page navigation,
+   cards kept whole, and the address of each external link written out. */
+@media print {
+	div:has(> div > main.cs-hub) > header,
+	div:has(> div > main.cs-hub) > footer,
+	.cs-noprint {
+		display: none !important;
+	}
+	main.cs-hub {
+		max-width: none;
+		padding: 0;
+		color: #000;
+	}
+	main.cs-hub * {
+		color: #000 !important;
+		background: transparent !important;
+		border-color: #888 !important;
+		box-shadow: none !important;
+	}
+	main.cs-hub img {
+		max-width: 60%;
+		height: auto;
+	}
+	main.cs-hub section {
+		break-before: auto;
+	}
+	main.cs-hub h2,
+	main.cs-hub h3,
+	main.cs-hub h4 {
+		break-after: avoid;
+	}
+	main.cs-hub .cs-card,
+	main.cs-hub article,
+	main.cs-hub figure {
+		break-inside: avoid;
+	}
+	main.cs-hub a[href^="http"]::after,
+	main.cs-hub a[href^="mailto:"]::after {
+		content: " (" attr(href) ")";
+		font-size: 0.8em;
+		word-break: break-all;
+	}
+}

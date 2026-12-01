@@ -141,10 +141,12 @@ export default async function FeaturePage({ params }: PageProps<"/case-study/[fe
 			<div className="space-y-16 sm:space-y-20">
 				<Section id="overview" n={num()} title="The problem and the solution">
 					<dl className="max-w-3xl space-y-4">
-						<Row label="Problem">{f.problem}</Row>
-						<Row label="Solution" tone="accent">
-							{f.solution}
-						</Row>
+						{f.problem && <Row label="Problem">{f.problem}</Row>}
+						{f.solution && (
+							<Row label="Solution" tone="accent">
+								{f.solution}
+							</Row>
+						)}
 					</dl>
 				</Section>
 

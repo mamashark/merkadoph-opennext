@@ -18,13 +18,15 @@
 --
 -- Consent (Arvid M3, Kay #11), enforced for published rows whatever writes them:
 --   * a credit_name or a sign_off needs consent_named (Dana D1; any sign-off counts, the DB can't tell a name from a
---     greeting). Photo credits are checked by the app (Zod): any credit other than "Merkado PH" needs consent_named.
+--     greeting). So does any photo credit other than empty or "Merkado PH", any case (Sig O1, Kay 2026-12-01: checked
+--     here and by Zod; same rule as isNamedPhotoCredit() in kwento-shared.ts).
 --   * photos need the photo_people attestation; story_people (does the story identify someone?) is always required
 --     (Dana D1/D2: none | not_identifiable | consented | consented_guardian; photo_people: none | consented |
 --     consented_guardian).
 --   * consent follows the content (Sig M1, trigger kwento_entries_consent_reset): a new name in credit_name, sign_off or
 --     a photo credit resets consent_named, and a new photo URL resets photo_people, unless the same update ticks consent
---     afresh (the value changes) or re-confirms it (the save action stamps consent_named_at / photo_people_at).
+--     afresh (the value changes) or re-confirms it (the save action stamps consent_named_at / photo_people_at with a
+--     time later than the stored one; Sig O2: null or an older or equal stamp does not count).
 --   * archived_at is set exactly when status = 'archived' (Sig m7), so a re-published story never carries an old
 --     withdrawal date into the retention clock.
 -- Retention (Kay #11, replaces #9; src/lib/maintenance.ts, build step, not in this migration): an archived row is
@@ -108,6 +110,12 @@ create table if not exists public.kwento_entries (
 	),
 	-- Consent (Arvid M3, spec §9, Kay #11). Drafts and archived rows may be incomplete.
 	constraint kwento_named_has_consent check (status <> 'published' or (credit_name is null and sign_off is null) or consent_named),
+	-- Sig O1: a photo credit that isn't empty or "Merkado PH" (any case, spaces around ignored) may name a person.
+	-- XSD regex \s = space, tab, CR, LF; the same set as isNamedPhotoCredit() and the trigger below.
+	constraint kwento_photo_credits_have_consent check (
+		status <> 'published' or consent_named
+		or not jsonb_path_exists(photos, '$[*].credit ? (!(@ like_regex "^\\s*(merkado ph)?\\s*$" flag "i"))')
+	),
 	constraint kwento_photos_have_attestation check (status <> 'published' or jsonb_array_length(photos) = 0 or photo_people is not null),
 	constraint kwento_story_has_attestation check (status <> 'published' or story_people is not null)
 );
@@ -138,9 +146,10 @@ create index if not exists kwento_entries_home_idx on public.kwento_entries (kin
 ------------------------------------------------------------------------------
 -- Before every update: a consent tick or choice that was given for other content is reset, so a published row then
 -- fails its check until the editor confirms again. A fresh tick in the same update (the value changes) or a
--- re-confirmation (the save action stamps consent_named_at / photo_people_at with now()) keeps it.
+-- re-confirmation keeps it: the save action stamps consent_named_at / photo_people_at with now(), and only a stamp
+-- later than the stored one counts (Sig O2; null, an older or the same stamp resets).
 --   * consent_named → false when credit_name or sign_off changes to a different non-null value, or a photo credit
---     appears that wasn't there before ("" and "Merkado PH" don't count; keep in sync with isNamedPhotoCredit()).
+--     appears that wasn't there before (empty and "Merkado PH", any case, don't count; same as isNamedPhotoCredit()).
 --   * photo_people → null when photos gains a url that old.photos didn't have.
 -- Removing a name or a photo never resets anything (less is shown). SECURITY INVOKER, empty search_path, like
 -- set_updated_at() and content_tags_sync().
@@ -151,12 +160,14 @@ security invoker
 set search_path = ''
 as $$
 begin
-	if new.consent_named and old.consent_named and new.consent_named_at is not distinct from old.consent_named_at and (
+	if new.consent_named and old.consent_named
+		and not (new.consent_named_at is not null and new.consent_named_at > coalesce(old.consent_named_at, '-infinity'::timestamptz))
+		and (
 		(new.credit_name is not null and new.credit_name is distinct from old.credit_name)
 		or (new.sign_off is not null and new.sign_off is distinct from old.sign_off)
 		or (jsonb_typeof(new.photos) = 'array' and exists (
 			select 1 from jsonb_array_elements(new.photos) p
-			where lower(btrim(coalesce(p ->> 'credit', ''))) not in ('', 'merkado ph')
+			where coalesce(p ->> 'credit', '') !~* '^[ \t\n\r]*(merkado ph)?[ \t\n\r]*$'
 				and not exists (
 					select 1 from jsonb_array_elements(old.photos) o
 					where btrim(coalesce(o ->> 'credit', '')) = btrim(p ->> 'credit')
@@ -167,7 +178,7 @@ begin
 	end if;
 
 	if new.photo_people is not null and new.photo_people is not distinct from old.photo_people
-		and new.photo_people_at is not distinct from old.photo_people_at
+		and not (new.photo_people_at is not null and new.photo_people_at > coalesce(old.photo_people_at, '-infinity'::timestamptz))
 		and jsonb_typeof(new.photos) = 'array' and exists (
 			select 1 from jsonb_array_elements(new.photos) p
 			where not exists (select 1 from jsonb_array_elements(old.photos) o where o ->> 'url' = p ->> 'url')

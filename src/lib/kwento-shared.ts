@@ -72,13 +72,13 @@ export function kwentoKind({ body, photos }: { body: string; photos: readonly un
 
 /**
  * Photo credits (Kay #11 a): the house credit needs nothing; any other non-empty credit may name a person, so it needs
- * consent_named like the credit name and the sign-off. Same rule as the DB trigger kwento_consent_reset().
+ * consent_named like the credit name and the sign-off. The exact rule of the DB check kwento_photo_credits_have_consent
+ * (Sig O1) and the trigger kwento_consent_reset(): empty or "Merkado PH", any case, with only spaces, tabs or line
+ * breaks around it, counts as unnamed.
  */
 export const HOUSE_PHOTO_CREDIT = "Merkado PH";
-export const isNamedPhotoCredit = (credit: string | null | undefined) => {
-	const c = (credit ?? "").trim().toLowerCase();
-	return c !== "" && c !== HOUSE_PHOTO_CREDIT.toLowerCase();
-};
+const UNNAMED_CREDIT = /^[ \t\n\r]*(merkado ph)?[ \t\n\r]*$/i;
+export const isNamedPhotoCredit = (credit: string | null | undefined) => !UNNAMED_CREDIT.test(credit ?? "");
 
 type ConsentFields = { credit_name: string | null; sign_off: string | null; photos: readonly Pick<KwentoPhoto, "url" | "credit">[] };
 

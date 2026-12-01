@@ -21,9 +21,9 @@ export function Section({ id, n, title, intro, children }: { id: string; n: numb
 /** Label/text pairs inside a card (Why, Trade-off, Problem…). */
 export function Row({ label, children, tone = "muted" }: { label: string; children: ReactNode; tone?: "muted" | "accent" }) {
 	return (
-		<div className="grid gap-1 sm:grid-cols-[7.5rem_1fr] sm:gap-4">
+		<div data-row={label.toLowerCase()} className="grid gap-1 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4">
 			<dt className={`${LABEL} pt-0.5 ${tone === "accent" ? "text-accent" : "text-site-muted"}`}>{label}</dt>
-			<dd className="text-site-ink-2">{children}</dd>
+			<dd className="min-w-0 text-site-ink-2 [overflow-wrap:anywhere]">{children}</dd>
 		</div>
 	);
 }

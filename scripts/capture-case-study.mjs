@@ -56,7 +56,13 @@ const fileName = (s) => `${s.feature}--${s.state}--${DEVICES[s.device].label}-${
 /** Hard guard: the script never visits the admin or the login, whatever the config says. */
 function guardUrl(url) {
 	if (!url.startsWith("/") || url.startsWith("//")) fail(`refusing "${url}": only site paths are allowed`);
-	if (FORBIDDEN.test(url)) fail(`refusing "${url}": /admin and /login are never captured (no admin screenshots in v1)`);
+	let decoded = url;
+	try {
+		decoded = decodeURIComponent(url);
+	} catch {
+		fail(`refusing "${url}": not a valid encoded path`);
+	}
+	if (FORBIDDEN.test(url) || FORBIDDEN.test(decoded)) fail(`refusing "${url}": /admin and /login are never captured (no admin screenshots in v1)`);
 }
 
 // ---- validate the config before doing anything ----
@@ -215,6 +221,12 @@ async function attempt(browser, s, url) {
 		// Keep analytics out of the shot and the console.
 		await page.route(/^https:\/\/static\.cloudflareinsights\.com\//, (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
 		await page.goto(`${BASE}${url}`, { waitUntil: "load" });
+		// Redirects and encoded paths: check where we actually landed, not only what was asked for.
+		let landed = new URL(page.url()).pathname;
+		try {
+			landed = decodeURIComponent(landed);
+		} catch {}
+		if (FORBIDDEN.test(landed)) throw new Error(`landed on "${landed}": /admin and /login are never captured`);
 		await page.waitForSelector(s.ready, { state: "visible", timeout: 60_000 });
 		if (s.cue) {
 			await page.waitForTimeout(800);

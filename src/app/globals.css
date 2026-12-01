@@ -494,9 +494,40 @@ html[data-hero-lock] {
 		border-color: #888 !important;
 		box-shadow: none !important;
 	}
-	main.cs-hub img {
-		max-width: 60%;
-		height: auto;
+	/* A short printout: no screenshots, no changelog (it repeats the feature pages), no walkthrough links, skill chips or card summaries, and challenges keep the problem and the fix. */
+	main.cs-hub img,
+	main.cs-hub figure,
+	main.cs-hub #changelog,
+	main.cs-hub #directory ul[aria-label="Skills"],
+	main.cs-hub #directory .cs-card > p:last-child:has(a),
+	main.cs-hub #directory .cs-card > p.text-sm,
+	main.cs-hub #challenges [data-row="cause"],
+	main.cs-hub #challenges [data-row="result"] {
+		display: none !important;
+	}
+	/* The skip link and the compact type scale keep it to a few pages. */
+	a[href="#main"] {
+		display: none !important;
+	}
+	main.cs-hub {
+		font-size: 10pt;
+		line-height: 1.35;
+	}
+	main.cs-hub > div {
+		margin-top: 1.5rem;
+	}
+	main.cs-hub > div > * + * {
+		margin-top: 1.25rem;
+	}
+	main.cs-hub section {
+		padding-top: 0.75rem;
+	}
+	main.cs-hub section > div {
+		margin-top: 0.75rem;
+	}
+	main.cs-hub .cs-card,
+	main.cs-hub article {
+		padding: 0.6rem !important;
 	}
 	main.cs-hub section {
 		break-before: auto;

@@ -38,7 +38,7 @@ export const caseStudy = {
 		{ label: "Role", value: "Designed & built by KLA" },
 		{ label: "Timeline", value: "Oct 2026 – live 26 Nov 2026" },
 		{ label: "Stack", value: "Next.js 16 · Cloudflare · Supabase" },
-		{ label: "Hosting", value: "About $5 a month [CONFIRM: hosting cost wording]" },
+		{ label: "Hosting", value: "About $5 a month (Cloudflare Workers Paid)" },
 	] satisfies Fact[],
 
 	goals: [
@@ -203,7 +203,7 @@ export const caseStudy = {
 	results: [
 		{ label: "Lighthouse, desktop homepage", value: "100 / 100 / 100 / 100" },
 		{ label: "Lighthouse, mobile homepage (live site)", value: "90 performance, 100 accessibility" },
-		{ label: "Automated end-to-end tests", value: "[CONFIRM: current test count], on every push" },
+		{ label: "Automated end-to-end tests", value: "124, run in CI on pushes to main and on pull requests" },
 		{ label: "Database tables with Row Level Security", value: "All 26" },
 		{ label: "Accessibility checks (axe, WCAG 2.2 AA)", value: "0 violations on 14 page types, light and dark" },
 		{ label: "Codebase", value: "About 27,000 lines of TypeScript" },

@@ -52,6 +52,10 @@ export default async function CaseStudyPage() {
 	const updated = cs.updated;
 	const skills = renderedSkills();
 	const changelog = [...CHANGELOG].sort((a, b) => b.date.localeCompare(a.date));
+	// Same approach as the feature pages: the first desktop light capture is the Article image.
+	const heroShot = caseStudyPages()
+		.flatMap((f) => f.walkthrough?.flatMap((w) => w.shots) ?? [])
+		.find((s) => s.viewport === "desktop" && s.mode === "light");
 	return (
 		<main className="cs-hub accent-case-study mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
 			<JsonLd
@@ -65,6 +69,7 @@ export default async function CaseStudyPage() {
 						datePublished: cs.published,
 						dateModified: updated,
 						mainEntityOfPage: absoluteUrl(PATH),
+						...(heroShot && { image: absoluteUrl(`/case-study/${heroShot.file}`) }),
 						author: { "@type": "Person", name: "KLA" },
 					},
 					breadcrumbs([{ name: "Case study", path: PATH }]),
@@ -155,7 +160,7 @@ export default async function CaseStudyPage() {
 													</p>
 													<h4 className="mt-2 font-display text-lg leading-snug font-bold text-site-ink">
 														{hasPage ? (
-															<Link href={`/case-study/${f.slug}`} className={`underline-offset-4 hover:text-accent hover:underline ${LINK}`}>
+															<Link href={`/case-study/${f.slug}`} className={`inline-flex min-h-11 items-center underline-offset-4 hover:text-accent hover:underline ${LINK}`}>
 																{f.title}
 															</Link>
 														) : (
@@ -299,7 +304,7 @@ export default async function CaseStudyPage() {
 									{c.feature && caseStudyPages().some((f) => f.slug === c.feature) && (
 										<>
 											{" "}
-											<Link href={`/case-study/${c.feature}`} className={`font-medium text-site-ink underline underline-offset-4 hover:text-accent ${LINK}`}>
+											<Link href={`/case-study/${c.feature}`} className={`inline-flex min-h-11 items-center font-medium text-site-ink underline underline-offset-4 hover:text-accent ${LINK}`}>
 												See the page
 											</Link>
 										</>

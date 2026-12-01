@@ -85,7 +85,7 @@ export function Tindahan() {
 			>
 				<div className={styles.scene} style={sceneStyle}>
 					{/* The file is final-size WebP: served as it is, no optimiser re-encode (BtB-9). */}
-					<Image src={image.src} alt={image.alt} width={image.width} height={image.height} unoptimized preload className={styles.art} />
+					<Image src={image.src} alt={image.alt} width={image.width} height={image.height} unoptimized preload fetchPriority="high" className={styles.art} />
 					{/* Only once hydrated: without JS the buttons would do nothing; the list under the picture carries the content. */}
 					{hydrated &&
 						hotspots.map((h, i) => (

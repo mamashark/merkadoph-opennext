@@ -2,7 +2,7 @@
  * /our-story, Exhibit 2 (the tindahan). Titles and text are Kay's own words (2026-12-01, second version,
  * local/buhay-hotspots.md), verbatim: keep her punctuation, curly quotes and em dashes. No links were supplied.
  * Positions are percentages of the 768×1024 artwork (x from the left, y from the top).
- * `zoom` / `at` (optional) set the tour's view for a point: the flags are one point, so the tour shows the whole sign row.
+ * `zoom` / `at` (optional) set the tour's view for a point: the flags are one point (the tour shows the whole sign row) and the sign's stop shows the whole sign. The three people's dots sit on the shoulder or chest, off the face; their tour views are centred a little higher so the face and the dot are both in frame.
  */
 type Hotspot = { id: string; title: string; text: string; x: number; y: number; zoom?: number; at?: { x: number; y: number } };
 
@@ -25,29 +25,32 @@ export const OUR_STORY = {
 			id: "pedro",
 			title: "Tindero Pedro",
 			text: "The ever-reliable Tindero Pedro, famously known for his “Sige, sige!” and “Wait lang!” He’s the man behind your favourite lumpia and halo-halo, always ready to lend a hand and serve you a little taste of home.",
-			x: 24,
-			y: 41,
+			x: 20,
+			y: 52,
+			at: { x: 20, y: 46 },
 		},
 		{
 			id: "kay",
 			title: "Tindera Kay",
 			text: "If you couldn't find Tindera Kay behind the counter, chances are she was somewhere at the back, in front of her computer. From managing the website and replying to your messages to sending emails and planning the next ganap, she kept things running behind the scenes.",
-			x: 41,
-			y: 47,
+			x: 38.8,
+			y: 55,
+			at: { x: 39, y: 49 },
 		},
 		{
 			id: "little-tindera",
 			title: "Little Tindera",
 			text: "Our youngest tindera, who grew up alongside Merkado PH, helping around the store whenever she could. Of course, Fridays and Saturdays wouldn't be complete without asking for some Filipino godis — one of the perks of being the tindera's daughter!",
 			x: 57.5,
-			y: 48,
+			y: 57.5,
+			at: { x: 57.5, y: 51 },
 		},
 		{
 			id: "candy-jars",
 			title: "Candy Jars — Pabili Po!",
 			text: "Ah, Snow Bear, Maxx, Hany, Choc Nut, White Rabbit and those colourful Frutos candies! These little jars bring back memories of childhood, when a few pesos could buy us a little piece of happiness from the neighbourhood sari-sari store.",
-			x: 71,
-			y: 56,
+			x: 76,
+			y: 54.5,
 		},
 		{
 			id: "walis",
@@ -60,8 +63,10 @@ export const OUR_STORY = {
 			id: "sign",
 			title: "Merkado PH Sari-Sari Store",
 			text: "This sign once welcomed our sukis to our little corner of the Philippines at Torslanda Torg. Though our physical store has closed, the sign remains a symbol of where we began, the friendships we built and the memories we continue to carry.",
-			x: 28,
+			x: 26.5,
 			y: 11.9,
+			zoom: 1.5,
+			at: { x: 51, y: 13 },
 		},
 		{
 			// One dot for both flags, on the Philippine flag (the right-hand one); the tour frames both.

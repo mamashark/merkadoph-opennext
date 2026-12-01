@@ -72,7 +72,8 @@
 	inset: 15px;
 	border-radius: 50%;
 	background: var(--dot);
-	box-shadow: 0 0 0 2px var(--dot-ring);
+	/* Olive, then cream, then a thin olive edge: on light art the outer olive is the 3:1 boundary, on dark art the cream is (WCAG 1.4.11). */
+	box-shadow: 0 0 0 2px var(--dot-ring), 0 0 0 4px var(--dot), 0 0 0 5px var(--dot-ring);
 	transition: inset 0.2s, background 0.2s;
 }
 .spot::after {
@@ -97,7 +98,7 @@
 }
 .spot:focus-visible::before {
 	inset: 12px;
-	box-shadow: 0 0 0 2px var(--dot-ring), 0 0 0 5px var(--dot), 0 0 0 7px var(--dot-ring);
+	box-shadow: 0 0 0 2px var(--dot-ring), 0 0 0 5px var(--dot), 0 0 0 7px var(--dot-ring), 0 0 0 10px var(--dot), 0 0 0 11px var(--dot-ring);
 }
 @keyframes pulse {
 	0% {

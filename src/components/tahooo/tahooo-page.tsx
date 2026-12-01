@@ -239,15 +239,13 @@ export function TahoooPage() {
 								Tahooo! <em>Corner</em>
 							</p>
 							<p>{T.brand}</p>
-						</div>
-						<div>
 							<p>
 								<Link href="/our-story">Our story →</Link>
 							</p>
-							<p>
-								<Link href="/">← Merkado PH</Link>
-							</p>
 						</div>
+						<p>
+							<Link href="/">← Merkado PH</Link>
+						</p>
 					</div>
 				</section>
 			</main>

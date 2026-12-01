@@ -6,8 +6,8 @@
 import type { ChangelogEntry } from "./types";
 
 export const CHANGELOG: ChangelogEntry[] = [
-	// Release day of the phase 5 rebuild. The date is a placeholder (the day this was written); the marker keeps the e2e [CONFIRM] gate red until Kay sets the real release date here and in `caseStudy.updated`.
-	{ date: "2026-12-01", category: "Content", text: "[CONFIRM: release date] This page was rebuilt as \"Behind the Build\", with a feature directory, a skills map, this changelog and the first full walkthrough (the homepage constellation).", feature: "constellation" },
+	// Release day of the "Behind the Build" rebuild (Kay, 2026-12-01).
+	{ date: "2026-12-01", category: "Content", text: "This page was rebuilt as \"Behind the Build\", with a feature directory, a skills map, this changelog and the first full walkthrough (the homepage constellation).", feature: "constellation" },
 	{ date: "2026-11-27", category: "Infrastructure", text: "Images and videos now load from Cloudflare R2 on their own media address. All 483 files were copied and no old links remain." },
 	{ date: "2026-11-26", category: "New", text: "Merkado PH went live. The coming-soon page was removed after a check of the key pages, the sitemap and the redirects." },
 	{ date: "2026-11-26", category: "New", text: "Press & Media: a press archive with filters by year, type and outlet, and a page for each item." },

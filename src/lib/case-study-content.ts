@@ -18,7 +18,6 @@ export const caseStudy = {
 	/** ISO date of the last content update, shown on the page. */
 	/** ISO date the page was first published (structured data). */
 	published: "2026-11-25",
-	// [CONFIRM: release date] placeholder = the day phase 5 was written; set the real release date here and on the "page rebuilt" changelog entry.
 	updated: "2026-12-01",
 	title: "Behind the Build: how merkadoph.se was made",
 	description:

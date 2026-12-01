@@ -13,6 +13,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv ./cloudflare-env.d.ts",
     "test:e2e:build": "NEXT_PUBLIC_HOMEPAGE_LIVE=true NEXT_PUBLIC_SITE_URL=http://localhost:3310 next build",
     "test:e2e": "playwright test",
+    "test:unit": "playwright test -c playwright.unit.config.ts",
     "capture:case-study": "node scripts/capture-case-study.mjs"
   },
   "dependencies": {

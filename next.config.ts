@@ -56,6 +56,8 @@ const nextConfig: NextConfig = {
 	experimental: {
 		// Media uploads go through Server Actions: 5 × 2 MB WebP, or one 20 MB blog video (upload-rules.ts), + form overhead.
 		serverActions: { bodySizeLimit: "22mb" },
+		// B56: group CSS by what each route imports, so /our-story and the other theme pages stop loading the homepage CSS.
+		cssChunking: { type: "graph", requestCost: 5000 },
 	},
 	async headers() {
 		return [{ source: "/:path*", headers: securityHeaders }];

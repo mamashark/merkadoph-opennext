@@ -46,7 +46,7 @@ export async function SiteShell({
 					<div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
 						<nav aria-label="Main" className="flex min-w-0 items-center gap-1 sm:gap-3">
 							{!revealAt && (
-								<Link href="/" className="flex shrink-0 items-center gap-2 pr-1 font-display text-[15px] font-bold tracking-tight text-site-ink">
+								<Link href="/" className="flex shrink-0 items-center gap-2 pr-1 max-[400px]:pr-0 font-display text-[15px] font-bold tracking-tight text-site-ink">
 									{/* The bag: dark lines on light backgrounds, white lines on dark ones. */}
 									<Image src="/brand/mark.png" alt="" width={53} height={64} className="h-8 w-auto dark:hidden" priority />
 									<Image src="/brand/mark-on-dark.png" alt="" width={53} height={64} className="hidden h-8 w-auto dark:block" priority />
@@ -56,7 +56,7 @@ export async function SiteShell({
 							<HighlightsMenu shop={shopEnabled} />
 							<Link
 								href="/search"
-								className="flex min-h-10 items-center gap-1.5 border border-transparent px-2.5 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase hover:border-site-line-2"
+								className="flex min-h-10 items-center gap-1.5 border border-transparent px-2.5 max-[400px]:px-2 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase hover:border-site-line-2"
 							>
 								<span className="max-sm:sr-only">Search</span>
 								<Search className="h-4 w-4" aria-hidden />
@@ -66,7 +66,7 @@ export async function SiteShell({
 							{shopEnabled && <CartButton />}
 							<a
 								href={contactHref ?? DEFAULT_CONTACT_HREF}
-								className="inline-flex min-h-10 items-center whitespace-nowrap border border-site-ink bg-site-ink px-4 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-colors hover:bg-transparent hover:text-site-ink"
+								className="inline-flex min-h-10 items-center whitespace-nowrap border border-site-ink bg-site-ink px-4 max-[400px]:px-3 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-colors hover:bg-transparent hover:text-site-ink"
 							>
 								<span className="max-[400px]:hidden">Get in touch</span>
 								<span className="min-[401px]:hidden">Contact</span>

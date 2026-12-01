@@ -7,7 +7,7 @@ import { SiteShell } from "@/components/site/site-shell";
 import { JsonLd } from "@/components/site/json-ld";
 import { ContactForm } from "@/components/home/contact-form";
 import { plexMono } from "@/components/constellation/fonts";
-import hl from "@/components/highlights/highlights.module.css";
+import hl from "@/components/highlights/page-theme.module.css";
 import styles from "./tahooo.module.css";
 
 const PATH = "/tahooo";

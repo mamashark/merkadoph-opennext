@@ -4,7 +4,7 @@ import { breadcrumbs, pageMetadata } from "@/lib/seo";
 import { SiteShell } from "@/components/site/site-shell";
 import { JsonLd } from "@/components/site/json-ld";
 import { plexMono } from "@/components/constellation/fonts";
-import hl from "@/components/highlights/highlights.module.css";
+import hl from "@/components/highlights/page-theme.module.css";
 import { Tindahan } from "./tindahan";
 import styles from "./our-story.module.css";
 

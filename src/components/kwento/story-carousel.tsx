@@ -6,7 +6,6 @@ import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import type { KwentoPhoto } from "@/lib/kwento-shared";
 import { PhotoViewer } from "@/components/site/photo-viewer";
 import { useSnapTrack } from "@/components/site/use-snap-track";
-import { cn } from "@/lib/ui";
 
 const BTN =
 	"inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-site-line-2 bg-site-surface px-3 font-label text-sm text-site-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-40 disabled:hover:border-site-line-2 disabled:hover:text-site-ink";
@@ -123,7 +122,7 @@ export function CopyStoryLink({ url, className }: { url: string; className?: str
 						setState("manual");
 					}
 				}}
-				className={cn(BTN, "border-site-ink bg-site-ink px-4 text-site-bg hover:bg-transparent")}
+				className="inline-flex min-h-11 items-center justify-center border border-site-ink bg-site-ink px-4 font-label text-sm text-site-bg transition-colors hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 			>
 				{state === "copied" ? "Link copied ✓" : "Copy story link"}
 			</button>

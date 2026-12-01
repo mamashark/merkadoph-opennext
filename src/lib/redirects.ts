@@ -13,6 +13,7 @@ export const PUBLIC_BASE: Partial<Record<ContentTable, string>> = {
 	product_categories: "/shop",
 	// Press items live at /press, everything else at /bulletin (spec §4.7); the action passes the item's own base.
 	bulletin_items: "/bulletin",
+	kwento_entries: "/kwentong-sari-sari",
 };
 
 /**

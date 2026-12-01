@@ -47,7 +47,8 @@ export type ContentTable =
 	| "product_tags"
 	| "bulletin_items"
 	| "bulletin_categories"
-	| "bulletin_publishers";
+	| "bulletin_publishers"
+	| "kwento_entries";
 
 export function contentState(row: { status: ContentStatus; published_at: string | null }): ContentState {
 	if (row.status !== "published") return "draft";

@@ -14,7 +14,7 @@ import { revalidatePath, unstable_cache, updateTag } from "next/cache";
  *  number as a literal (`export const revalidate = 86400`): Next needs it written out. */
 export const CACHE_TTL = 86400;
 
-export const CONTENT_TAGS = ["blogs", "events", "promotions", "services", "portfolio", "bulletin"] as const;
+export const CONTENT_TAGS = ["blogs", "events", "promotions", "services", "portfolio", "bulletin", "kwento"] as const;
 export type ContentTag = (typeof CONTENT_TAGS)[number];
 
 /** Shop data: "products" (products, categories, tags), "shop" (settings, incl. the on/off switch) and "product-feed" (the XML feed). */
@@ -33,9 +33,9 @@ export const CACHE_GROUPS: Record<CacheGroupId, { label: string; description: st
 	home: { label: "Homepage", description: "The / page.", tags: [], paths: [{ path: "/" }] },
 	listings: {
 		label: "Listing pages",
-		description: "/blogs, /events, /promotions, /services, /impact, /bygg, /digital, /bulletin, /press, /tahooo, /our-story and /search (all tabs and pages).",
+		description: "/blogs, /events, /promotions, /services, /impact, /bygg, /digital, /bulletin, /press, /kwentong-sari-sari, /tahooo, /our-story and /search (all tabs and pages).",
 		tags: [],
-		paths: [{ path: "/blogs" }, { path: "/events" }, { path: "/promotions" }, { path: "/services" }, { path: "/impact" }, { path: "/bygg" }, { path: "/digital" }, { path: "/bulletin" }, { path: "/press" }, { path: "/tahooo" }, { path: "/our-story" }, { path: "/search" }],
+		paths: [{ path: "/blogs" }, { path: "/events" }, { path: "/promotions" }, { path: "/services" }, { path: "/impact" }, { path: "/bygg" }, { path: "/digital" }, { path: "/bulletin" }, { path: "/press" }, { path: "/kwentong-sari-sari" }, { path: "/tahooo" }, { path: "/our-story" }, { path: "/search" }],
 	},
 	blogs: {
 		label: "Blogs",
@@ -73,6 +73,12 @@ export const CACHE_GROUPS: Record<CacheGroupId, { label: string; description: st
 		description: "Media coverage and press releases: /press and every press item page.",
 		tags: ["bulletin"],
 		paths: [{ path: "/press" }, { path: "/press/[slug]", type: "page" }],
+	},
+	kwento: {
+		label: "Kwentong Sari-Sari",
+		description: "Stories: /kwentong-sari-sari, every story page and the /our-story hotspot links.",
+		tags: ["kwento"],
+		paths: [{ path: "/kwentong-sari-sari" }, { path: "/kwentong-sari-sari/[slug]", type: "page" }, { path: "/our-story" }],
 	},
 	shop: {
 		label: "Shop",
@@ -137,8 +143,8 @@ export function purgeAll() {
 export function purgeContent(tag: ContentTag, slugs: Array<string | null | undefined> = []) {
 	// Bulletin items share one data tag but two sections: press pages are purged with them.
 	purgeGroups([tag, "home", "sitemap", ...(tag === "bulletin" ? (["press"] as const) : [])]);
-	// Projects (cache tag "portfolio") are public at /impact.
-	const base = tag === "portfolio" ? "impact" : tag;
+	// Projects (cache tag "portfolio") are public at /impact, stories (cache tag "kwento") at /kwentong-sari-sari.
+	const base = tag === "portfolio" ? "impact" : tag === "kwento" ? "kwentong-sari-sari" : tag;
 	for (const slug of new Set(slugs)) if (slug) revalidatePath(`/${base}/${slug}`);
 }
 

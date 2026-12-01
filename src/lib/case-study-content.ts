@@ -18,7 +18,7 @@ export const caseStudy = {
 	/** ISO date of the last content update, shown on the page. */
 	/** ISO date the page was first published (structured data). */
 	published: "2026-11-25",
-	updated: "2026-12-01",
+	updated: "2026-12-02",
 	title: "Behind the Build: how merkadoph.se was made",
 	description:
 		"Behind the Build: the features, decisions, problems solved and skills behind merkadoph.se, a community site on Next.js, Cloudflare and Supabase.",

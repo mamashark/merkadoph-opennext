@@ -13,8 +13,17 @@ export type KwentoStatus = (typeof KWENTO_STATUSES)[number];
 export const DATE_PRECISIONS = ["day", "month", "year", "none"] as const;
 export type DatePrecision = (typeof DATE_PRECISIONS)[number];
 
-export const PHOTO_PEOPLE = ["none", "consented"] as const;
+/** Who is in the photos (DB check; Dana D2): consented_guardian = children, with a guardian's OK. */
+export const PHOTO_PEOPLE = ["none", "consented", "consented_guardian"] as const;
 export type PhotoPeople = (typeof PHOTO_PEOPLE)[number];
+
+/**
+ * Does the story identify someone (DB check, required to publish; Dana D1, Kay #11)? none = not about a particular
+ * person; not_identifiable = about someone, but nobody could tell who; consented / consented_guardian = they (or a
+ * guardian, for a child) agreed.
+ */
+export const STORY_PEOPLE = ["none", "not_identifiable", "consented", "consented_guardian"] as const;
+export type StoryPeople = (typeof STORY_PEOPLE)[number];
 
 /** Spec §2: ≤ 25 words = one-liner (karatula), 26–150 = note (resibo). Over 150 belongs on the blog. */
 export const ONELINER_MAX_WORDS = 25;
@@ -59,6 +68,36 @@ export function wordCount(text: string): number {
 export function kwentoKind({ body, photos }: { body: string; photos: readonly unknown[] }): KwentoKind {
 	if (photos.length > 0) return "photo";
 	return wordCount(body) <= ONELINER_MAX_WORDS ? "oneliner" : "note";
+}
+
+/**
+ * Photo credits (Kay #11 a): the house credit needs nothing; any other non-empty credit may name a person, so it needs
+ * consent_named like the credit name and the sign-off. Same rule as the DB trigger kwento_consent_reset().
+ */
+export const HOUSE_PHOTO_CREDIT = "Merkado PH";
+export const isNamedPhotoCredit = (credit: string | null | undefined) => {
+	const c = (credit ?? "").trim().toLowerCase();
+	return c !== "" && c !== HOUSE_PHOTO_CREDIT.toLowerCase();
+};
+
+type ConsentFields = { credit_name: string | null; sign_off: string | null; photos: readonly Pick<KwentoPhoto, "url" | "credit">[] };
+
+/**
+ * Sig M1, mirrored from the DB trigger kwento_consent_reset() so the editor can ask again before saving: true when the
+ * next version shows a name the consent wasn't given for (a different credit name or sign-off, or a new named photo
+ * credit). Removing a name is not a change that needs consent.
+ */
+export function namedContentChanged(prev: ConsentFields, next: ConsentFields): boolean {
+	if (next.credit_name !== null && next.credit_name !== prev.credit_name) return true;
+	if (next.sign_off !== null && next.sign_off !== prev.sign_off) return true;
+	const before = new Set(prev.photos.map((p) => p.credit.trim()));
+	return next.photos.some((p) => isNamedPhotoCredit(p.credit) && !before.has(p.credit.trim()));
+}
+
+/** Sig M1: true when the next version has a photo URL the previous one didn't (photo_people must be confirmed again). */
+export function photosAdded(prev: ConsentFields, next: ConsentFields): boolean {
+	const before = new Set(prev.photos.map((p) => p.url));
+	return next.photos.some((p) => !before.has(p.url));
 }
 
 /** The credit line as shown. */

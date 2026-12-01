@@ -7,10 +7,14 @@
  *   node scripts/seed-kwento-samples.mjs                    # dry run (default): prints the rows, writes nothing
  *   node scripts/seed-kwento-samples.mjs --apply            # inserts them; slugs that already exist are left untouched
  *   node scripts/seed-kwento-samples.mjs --remove           # dry run of the removal
- *   node scripts/seed-kwento-samples.mjs --remove --apply   # deletes DRAFT rows tagged "sample" (published ones are kept)
+ *   node scripts/seed-kwento-samples.mjs --remove --apply   # deletes DRAFT rows tagged "sample" whose slug starts with
+ *                                                           # "sample-" and title with "[Sample]" (Sig m8: a sample Kay
+ *                                                           # rewrote into a real story is kept); published ones are kept
+ * Running it with --apply against production needs Kay's OK (Strict rule 1).
  *
  * Needs the kwento_entries table (supabase/migrations/20261201120000_kwento_entries.sql) to be applied first.
  * Reads NEXT_PUBLIC_SUPABASE_URL from .env.local and SUPABASE_SERVICE_ROLE_KEY from .dev.vars (only with --apply).
+ * Drafts need no consent fields (story_people, photo_people, consent_named are only required to publish).
  * `kind` comes from kwentoKind() in src/lib/kwento-shared.ts (the same rule as the admin; Node 22 strips the types).
  */
 import fs from "node:fs";
@@ -85,7 +89,7 @@ samples.forEach((s, i) => {
 /* --------------------------------- Runner --------------------------------- */
 
 if (!apply) {
-	if (removing) console.log(`Dry run: would delete kwento_entries where status = draft and tags contain "${TAG}".`);
+	if (removing) console.log(`Dry run: would delete kwento_entries where status = draft, tags contain "${TAG}", slug like 'sample-%' and title like '[Sample]%'.`);
 	else for (const s of samples) console.log(`Dry run: ${s.kind.padEnd(8)} ${String(wordCount(s.body)).padStart(3)} words  ${s.language}  ${s.slug}`);
 	console.log("Nothing written. Add --apply to write (needs the migration applied and Kay's OK).");
 	process.exit(0);
@@ -106,7 +110,8 @@ if (!URL_ || !KEY) throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL (.env.local
 const headers = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
 
 if (removing) {
-	const res = await fetch(`${URL_}/rest/v1/kwento_entries?status=eq.draft&tags=cs.{${TAG}}`, { method: "DELETE", headers: { ...headers, Prefer: "return=representation" } });
+	const filter = `status=eq.draft&tags=cs.{${TAG}}&slug=like.sample-*&title=like.${encodeURIComponent("[Sample]*")}`;
+	const res = await fetch(`${URL_}/rest/v1/kwento_entries?${filter}`, { method: "DELETE", headers: { ...headers, Prefer: "return=representation" } });
 	if (!res.ok) throw new Error(`kwento_entries: ${res.status} ${await res.text()}`);
 	console.log(`✓ kwento_entries: removed ${(await res.json()).length} sample drafts`);
 } else {

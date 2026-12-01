@@ -15,14 +15,20 @@ import {
 	MAX_PHOTOS,
 	NOTES_MAX_CHARS,
 	PHOTO_PEOPLE,
+	STORY_PEOPLE,
 	TRANSLATION_MAX_CHARS,
 	TYPE_FILTERS,
+	isNamedPhotoCredit,
+	isTypeFilter,
+	namedContentChanged,
+	photosAdded,
 	wordCount,
 	type DatePrecision,
 	type KwentoKind,
 	type KwentoPhoto,
 	type KwentoStatus,
 	type PhotoPeople,
+	type StoryPeople,
 	type TypeFilter,
 } from "@/lib/kwento-shared";
 
@@ -33,7 +39,7 @@ export * from "@/lib/kwento-shared";
  * the wall, the story page, the homepage band, /our-story, /search, the sitemap and the admin.
  *
  * Public reads use the anon key with column-level grants: every query lists its columns (the consent columns,
- * source_notes, author_id and archived_at are not granted, so select("*") is refused). RLS hides drafts and withdrawn
+ * source_notes, archived_at and created_at are not granted, so select("*") is refused). RLS hides drafts and withdrawn
  * stories; liveOnly() repeats that so the intent is visible in the query.
  *
  * OUTLINE (Bea, 2026-12-01): written before the migration is applied, so nothing here has run against a database.
@@ -50,6 +56,7 @@ export type KwentoEntry = {
 	translation: string | null;
 	kind: KwentoKind;
 	photos: KwentoPhoto[];
+	photo_count: number; // generated: photos.length
 	story_date: string | null;
 	date_precision: DatePrecision;
 	credit_name: string | null;
@@ -63,27 +70,30 @@ export type KwentoEntry = {
 	archived_at: string | null;
 	// Private (admin only; never granted to the public key)
 	consent_named: boolean;
+	consent_named_at: string | null;
 	photo_people: PhotoPeople | null;
+	photo_people_at: string | null;
+	story_people: StoryPeople | null;
 	consent_notes: string | null;
 	source_notes: string | null;
-	author_id: string | null;
 	created_at: string;
 	updated_at: string;
 };
 
-/** What a wall card shows. */
+/**
+ * What a wall card (and the homepage band, and related stories) shows: the cover photo and a count, not every photo
+ * (Bea's question c, Sig: least data in cached pages). `cover` is null for text stories.
+ */
 export type KwentoCard = Pick<
 	KwentoEntry,
-	"id" | "slug" | "title" | "body" | "language" | "translation" | "kind" | "photos" | "story_date" | "date_precision" | "credit_name" | "sign_off" | "tags" | "published_at"
->;
-/** The story page: the card plus what the page needs for metadata and the /our-story link. */
-export type KwentoPage = KwentoCard & Pick<KwentoEntry, "hotspot_id" | "updated_at">;
+	"id" | "slug" | "title" | "body" | "language" | "translation" | "kind" | "photo_count" | "story_date" | "date_precision" | "credit_name" | "sign_off" | "tags" | "published_at"
+> & { cover: KwentoPhoto | null };
+/** The story page: the card plus every photo and what the page needs for metadata and the /our-story link. */
+export type KwentoPage = KwentoCard & Pick<KwentoEntry, "photos" | "hotspot_id" | "updated_at">;
 
 /** Public columns only (all granted in the migration). */
-// TODO(Finn): the wall only needs the cover + a count. If page payloads get heavy, select `cover:photos->0` and add a
-// stored photo_count (Arvid to decide); for now the full set is ≤ 20 small objects per card.
-const CARD = "id,slug,title,body,language,translation,kind,photos,story_date,date_precision,credit_name,sign_off,tags,published_at";
-const PAGE = `${CARD},hotspot_id,updated_at`;
+const CARD = "id,slug,title,body,language,translation,kind,cover:photos->0,photo_count,story_date,date_precision,credit_name,sign_off,tags,published_at";
+const PAGE = `${CARD},photos,hotspot_id,updated_at`;
 
 /** /our-story hotspot ids: the list lives only in our-story-content.ts (spec §5.3). */
 export const HOTSPOT_IDS = OUR_STORY.hotspots.map((h) => h.id);
@@ -126,8 +136,17 @@ function photoSchema(entryId: string) {
 		.string()
 		.trim()
 		.refine(isMediaUrl, "Not a media library URL.")
+		// Sig m1b: no ?query or #hash (".../x.png?.webp" must not pass the .webp check); the path itself ends in .webp.
+		.refine((v) => {
+			try {
+				const u = new URL(v);
+				return !u.search && !u.hash && u.pathname.endsWith(".webp");
+			} catch {
+				return false;
+			}
+		}, "Photo is not part of this story.")
 		.transform((v) => toMediaUrl(new URL(v)))
-		.refine((v) => v.startsWith(prefix) && v.endsWith(".webp"), "Photo is not part of this story.");
+		.refine((v) => v.startsWith(prefix), "Photo is not part of this story.");
 	const dim = z.coerce.number().int().min(1).max(4000);
 	return z.object({
 		url: ownMedia,
@@ -145,8 +164,16 @@ function photoSchema(entryId: string) {
  * comes from the button pressed (save draft / publish); withdraw and delete are separate actions. Drafts may be
  * incomplete; the publish rules (spec §6.2.5) run only when status = "published" and mirror the DB checks.
  * Needs the entry id, so photos are saved after the first draft save (spec §6.3).
+ *
+ * `entryId` must be the saved row's id, loaded by the action with adminGetKwento() (Sig m1a): never a form field.
+ * `previous` is that row (null on the first save). Consent follows the content (Sig M1, same rule as the DB trigger
+ * kwento_consent_reset()): when a new name or a new photo appears, the tick only counts if the editor confirms again
+ * in this save (`confirm_named` / `confirm_photos`, shown by the form whenever the name, sign-off or photos change).
+ * A confirmation stamps consent_named_at / photo_people_at, which is what tells the trigger to keep it.
  */
-export function kwentoSaveSchema(entryId: string) {
+type PreviousConsent = Pick<KwentoEntry, "credit_name" | "sign_off" | "photos" | "consent_named" | "photo_people">;
+export function kwentoSaveSchema(entryId: string, previous: PreviousConsent | null) {
+	if (!z.uuid().safeParse(entryId).success) throw new Error("kwentoSaveSchema: entryId must be the saved row's uuid.");
 	return z
 		.object({
 			title: z.string().trim().min(1, "Add a title.").max(200),
@@ -177,7 +204,10 @@ export function kwentoSaveSchema(entryId: string) {
 			status: z.enum(["draft", "published"]),
 			// Private
 			consent_named: z.boolean().default(false),
+			confirm_named: z.boolean().default(false), // "They agreed to this version" (shown after a change)
 			photo_people: z.enum(PHOTO_PEOPLE).nullable().default(null),
+			confirm_photos: z.boolean().default(false),
+			story_people: z.enum(STORY_PEOPLE).nullable().default(null),
 			consent_notes: optionalText(NOTES_MAX_CHARS),
 			source_notes: optionalText(NOTES_MAX_CHARS),
 		})
@@ -187,9 +217,35 @@ export function kwentoSaveSchema(entryId: string) {
 			const precision: DatePrecision = d ? (date_precision === "none" ? "day" : date_precision) : "none";
 			const normalised = !d ? null : precision === "year" ? `${d.slice(0, 4)}-01-01` : precision === "month" ? `${d.slice(0, 7)}-01` : d;
 			const translation = rest.language === "en" ? null : rest.translation;
-			const consent_named = rest.credit_name ? rest.consent_named : false;
-			const photo_people = rest.photos.length ? rest.photo_people : null;
-			return { ...rest, translation, consent_named, photo_people, story_date: normalised, date_precision: precision };
+			const { confirm_named, confirm_photos, ...fields } = rest;
+			// Kay #11 / Dana D1: a credit name, a sign-off or a named photo credit all need consent_named.
+			const named = !!fields.credit_name || !!fields.sign_off || fields.photos.some((p) => isNamedPhotoCredit(p.credit));
+			const now = new Date().toISOString();
+
+			// Sig M1: a tick given for other content doesn't carry over unless the editor confirms again.
+			const namedStale = !!previous?.consent_named && namedContentChanged(previous, fields) && !confirm_named;
+			const consent_named = named && fields.consent_named && !namedStale;
+			const freshNamed = consent_named && (!previous?.consent_named || confirm_named);
+
+			const photosStale = !!previous?.photo_people && fields.photo_people === previous.photo_people && photosAdded(previous, fields) && !confirm_photos;
+			const photo_people = fields.photos.length && !photosStale ? fields.photo_people : null;
+			const freshPhotos = !!photo_people && (photo_people !== previous?.photo_people || confirm_photos);
+
+			return {
+				...fields,
+				translation,
+				consent_named,
+				photo_people,
+				// Only written when (re)confirmed in this save; otherwise the stored value stays (and the trigger checks it).
+				...(freshNamed ? { consent_named_at: now } : {}),
+				...(freshPhotos ? { photo_people_at: now } : {}),
+				// Shown to the editor by superRefine below.
+				named,
+				namedStale,
+				photosStale,
+				story_date: normalised,
+				date_precision: precision,
+			};
 		})
 		.superRefine((v, ctx) => {
 			if (v.status !== "published") return;
@@ -197,11 +253,20 @@ export function kwentoSaveSchema(entryId: string) {
 			v.photos.forEach((p, i) => {
 				if (!p.alt) ctx.addIssue({ code: "custom", path: ["photos", i, "alt"], message: `Photo ${i + 1} needs alt text.` });
 			});
-			if (v.photos.length && !v.photo_people) ctx.addIssue({ code: "custom", path: ["photo_people"], message: "Choose who is in the photos." });
-			if (v.credit_name && !v.consent_named) ctx.addIssue({ code: "custom", path: ["consent_named"], message: "A named credit needs their OK, or leave it empty for “a suki”." });
+			if (v.photosStale) ctx.addIssue({ code: "custom", path: ["confirm_photos"], message: "New photos: confirm again who is in them." });
+			else if (v.photos.length && !v.photo_people) ctx.addIssue({ code: "custom", path: ["photo_people"], message: "Choose who is in the photos." });
+			if (!v.story_people) ctx.addIssue({ code: "custom", path: ["story_people"], message: "Choose whether the story shows who it is about." });
+			if (v.namedStale) ctx.addIssue({ code: "custom", path: ["confirm_named"], message: "The name changed: confirm again that they agreed to this version." });
+			else if (v.named && !v.consent_named)
+				ctx.addIssue({ code: "custom", path: ["consent_named"], message: "A name in the credit, sign-off or a photo credit needs their OK. Leave the credit empty for “a suki”, or credit photos to “Merkado PH”." });
 		});
 }
+/** The parsed form. The action writes `toKwentoRow(input)` (the form-only flags dropped). */
 export type KwentoSaveInput = z.output<ReturnType<typeof kwentoSaveSchema>>;
+export function toKwentoRow({ named, namedStale, photosStale, ...row }: KwentoSaveInput) {
+	void [named, namedStale, photosStale];
+	return row;
+}
 
 /* ------------------------------ Public ------------------------------ */
 
@@ -213,8 +278,8 @@ export const getKwentoTags = cached(async (): Promise<string[]> => {
 }, "kwento:tags", ["kwento"]);
 
 /**
- * One page of the wall. `type` and `tag` must already be validated by the page (isTypeFilter, getKwentoTags);
- * "" = all. Past the end throws PastEndError (not cached); the page answers notFound().
+ * One page of the wall. Called only through getPublicKwento(), which validates `type` and `tag` first; "" = all.
+ * Past the end throws PastEndError (not cached); the page answers notFound().
  */
 async function queryWall(type: TypeFilter | "", tag: string, page: number = 1, perPage: number = KWENTO_PER_PAGE) {
 	const from = (page - 1) * perPage;
@@ -229,7 +294,17 @@ async function queryWall(type: TypeFilter | "", tag: string, page: number = 1, p
 	return { items: (data ?? []) as unknown as KwentoCard[], total: count ?? 0 };
 }
 const EMPTY_WALL = { items: [] as KwentoCard[], total: 0 };
-export const getPublicKwento = cachedPaged(queryWall, "kwento:wall", ["kwento"], EMPTY_WALL);
+const cachedWall = cachedPaged(queryWall, "kwento:wall", ["kwento"], EMPTY_WALL);
+
+/**
+ * The wall (spec §3). Unknown `type` and `tag` values are dropped here, before the cache (Sig m2): a stray value can't
+ * change the array filter or create a new cache key. `type`/`tag` as they came from the URL.
+ */
+export async function getPublicKwento(type: string, tag: string, page: number = 1) {
+	const t = isTypeFilter(type) ? type : "";
+	const g = tag && (await getKwentoTags()).includes(tag) ? tag : "";
+	return cachedWall(t, g, page);
+}
 
 export const getPublicKwentoBySlug = cache(
 	cached(async (slug: string): Promise<KwentoPage | null> => {
@@ -335,7 +410,7 @@ export function adminListKwento(opts: { q?: string; kind?: string; status?: stri
 			let q = query;
 			if (opts.kind && (["oneliner", "note", "photo"] as string[]).includes(opts.kind)) q = q.eq("kind", opts.kind);
 			if (opts.status && (["draft", "published", "archived"] as string[]).includes(opts.status)) q = q.eq("status", opts.status);
-			if (opts.tag) q = q.contains("tags", [opts.tag]);
+			if (opts.tag && !/[,{}"\\]/.test(opts.tag)) q = q.contains("tags", [opts.tag]); // Sig m2 (admin side)
 			return q;
 		},
 	});
@@ -346,5 +421,7 @@ export const adminGetKwento = (id: string) => adminGet<KwentoEntry>("kwento_entr
 
 // TODO(Finn + Bea, build step): save / publish / unpublish / withdraw / delete actions in src/app/admin/kwento/actions.ts
 // (upsertRow + onSlugChange, kind = kwentoKind(), purgeContent("kwento"), audit; withdraw order per spec §6.2.7),
-// media.ts changes (cacheControl, deletePrefix, "kwento" bucket), the 24-month clearing in maintenance.ts, the
-// kwento count in tags.ts / Tags admin, and a scheduled-refresh CHECKS entry if scheduled publishing is offered.
+// media.ts changes (Sig M3/M4/m5/m6), maintenance.ts (Kay #11: delete archived rows 24 months after archived_at with
+// status = 'archived', delete drafts untouched 12 months, both with their R2 prefix; Dana D3), Delete permanently
+// (Dana D4: audit summaries, redirects, R2), archived_at set on withdraw and null otherwise (DB check), the kwento count
+// in tags.ts / Tags admin, and a scheduled-refresh CHECKS entry if scheduled publishing is offered.

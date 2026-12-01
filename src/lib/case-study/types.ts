@@ -23,7 +23,6 @@ export const SKILL_IDS = [
 	"cloud-devops",
 	"security",
 	"migration",
-	"product",
 ] as const;
 export type SkillId = (typeof SKILL_IDS)[number];
 
@@ -91,10 +90,11 @@ export type ShowcaseFeature = {
 	flagship?: boolean;
 	skills: SkillId[];
 	updated: ISODate;
-	problem: string;
-	solution: string;
-	/** Directory card image; none = typographic card (no placeholder art, Strict rule 7). */
-	cardShot?: Shot;
+	/** Required on a feature with a page; a directory-only card has none (nothing is invented for it). */
+	problem?: string;
+	solution?: string;
+	/** Directory card image (light and dark variants of one capture); none = typographic card (no placeholder art, Strict rule 7). */
+	cardShot?: Shot[];
 	/** 1200x630 JPEG in public/case-study/og/ for social previews. */
 	ogFile?: string;
 	/** A feature has its own page iff it has a walkthrough. */

@@ -10,7 +10,7 @@ const manifest = manifestJson as ShotManifest;
  * Files are served as they are (`unoptimized`: they are already final-size WebP, so no image-transform cost) with the real
  * width and height from the capture manifest, so nothing shifts while loading. Only `eager` ones load at once.
  */
-export function ShotFigure({ shots, eager = false, className = "" }: { shots: Shot[]; eager?: boolean; className?: string }) {
+export function ShotFigure({ shots, eager = false, className = "", captionless = false }: { shots: Shot[]; eager?: boolean; className?: string; captionless?: boolean }) {
 	const light = shots.find((s) => s.mode !== "dark") ?? shots[0];
 	const dark = shots.find((s) => s.mode === "dark");
 	const props = (s: Shot) => {
@@ -25,7 +25,7 @@ export function ShotFigure({ shots, eager = false, className = "" }: { shots: Sh
 				{darkSrc && <source media="(prefers-color-scheme: dark)" srcSet={darkSrc} />}
 				<img {...base} alt={light.alt} className="h-auto w-full border border-site-line bg-site-sunken" />
 			</picture>
-			<figcaption className="mt-2 text-sm text-site-muted">{light.caption}</figcaption>
+			{!captionless && <figcaption className="mt-2 text-sm text-site-muted">{light.caption}</figcaption>}
 		</figure>
 	);
 }

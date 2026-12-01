@@ -28,7 +28,7 @@ function isRealDate(d: string): boolean {
 
 function shotsOf(f: ShowcaseFeature): { where: string; shot: Shot }[] {
 	const out: { where: string; shot: Shot }[] = [];
-	if (f.cardShot) out.push({ where: `${f.slug}.cardShot`, shot: f.cardShot });
+	f.cardShot?.forEach((shot, i) => out.push({ where: `${f.slug}.cardShot[${i}]`, shot }));
 	for (const s of f.walkthrough ?? []) s.shots.forEach((shot, i) => out.push({ where: `${f.slug}.walkthrough.${s.id}[${i}]`, shot }));
 	for (const [id, h] of Object.entries(f.highlights ?? [])) h?.shots?.forEach((shot, i) => out.push({ where: `${f.slug}.highlights.${id}[${i}]`, shot }));
 	f.versions?.forEach((v, i) => {
@@ -61,6 +61,7 @@ export function checkCaseStudyIntegrity(d: CaseStudyData): string[] {
 
 	for (const f of d.features) {
 		checkDate(`${f.slug}.updated`, f.updated);
+		if (f.walkthrough?.length && !(f.problem && f.solution)) errors.push(`${f.slug}: a feature with a page needs problem and solution`);
 		for (const id of f.decisions ?? []) if (!decisionIds.has(id)) errors.push(`${f.slug}: unknown decision id "${id}"`);
 		for (const id of f.challenges ?? []) if (!challengeIds.has(id)) errors.push(`${f.slug}: unknown challenge id "${id}"`);
 		for (const s of f.related ?? []) if (!slugs.has(s)) errors.push(`${f.slug}: unknown related slug "${s}"`);

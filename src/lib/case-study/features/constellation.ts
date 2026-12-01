@@ -22,6 +22,8 @@ export const constellation: ShowcaseFeature = {
 	status: "live",
 	flagship: true,
 	skills: ["frontend", "state-url", "accessibility", "performance-edge"],
+	/** Card shot (Kay, 2026-12-01: Finn picks): the opened sky shows all seven Highlights at once, the clearest single view. */
+	cardShot: pair("open", "desktop", "Opened sky", "The opened sky: seven labelled Highlights, each with small photo tiles around it and thin lines between them.", "The opened sky."),
 	updated: DATE,
 	problem:
 		"Merkado PH is one business with seven very different strands: stories, events, a yearly record of community work, two service businesses, a taho cart and a bulletin board. The front page had to show them as one community, without a long menu.",

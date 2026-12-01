@@ -269,6 +269,27 @@ export async function deleteKwentoUrls(entryId: string, urls: string[]): Promise
 	return keys.length;
 }
 
+/**
+ * Tidy on save (spec §6.3, Sig m6): deletes files in one story's folder that `keepUrls` doesn't use and that were
+ * uploaded more than `minAgeMs` ago, so photos from a failed batch or an unsaved editor are cleared without racing
+ * an upload still waiting for its save in another tab. Returns the number deleted.
+ */
+export async function tidyKwentoPrefix(entryId: string, keepUrls: string[], minAgeMs = 60 * 60 * 1000): Promise<number> {
+	const full = kwentoPrefix(entryId);
+	const keep = new Set(keepUrls.map((u) => kwentoKeyOf(entryId, u)).filter(Boolean));
+	const store = await r2();
+	const cutoff = Date.now() - minAgeMs;
+	const stale: string[] = [];
+	let cursor: string | undefined;
+	do {
+		const page = await store.list({ prefix: full, cursor, limit: 1000 });
+		for (const o of page.objects) if (o.key.startsWith(full) && !keep.has(o.key) && o.uploaded.getTime() < cutoff) stale.push(o.key);
+		cursor = page.truncated ? page.cursor : undefined;
+	} while (cursor);
+	for (let i = 0; i < stale.length; i += 1000) await store.delete(stale.slice(i, i + 1000));
+	return stale.length;
+}
+
 export type KwentoUpload = { url: string; thumb_url: string; width: number; height: number };
 
 /**

@@ -103,3 +103,20 @@ export function photosAdded(prev: ConsentFields, next: ConsentFields): boolean {
 
 /** The credit line as shown. */
 export const creditLabel = (name: string | null | undefined) => name?.trim() || DEFAULT_CREDIT;
+
+/** How each card is named on the wall, the story page and in the admin. */
+export const KIND_LABEL: Record<KwentoKind, string> = { oneliner: "One-liner", note: "Counter note", photo: "Photo story" };
+/** Wall filter chips (spec §3), in this order; "" = all stories. */
+export const TYPE_FILTER_LABEL: Record<TypeFilter, string> = { "one-liners": "One-liners", notes: "Counter notes", photos: "Photo stories" };
+
+/** Languages a story can be told in (spec m5: the original gets lang=…, the English translation lang="en"). */
+export const KWENTO_LANGUAGES = [
+	{ value: "en", label: "English" },
+	{ value: "fil", label: "Filipino / Tagalog" },
+	{ value: "ceb", label: "Cebuano (Bisaya)" },
+	{ value: "sv", label: "Swedish" },
+] as const;
+export const kwentoLanguageLabel = (code: string) => KWENTO_LANGUAGES.find((l) => l.value === code)?.label ?? code;
+
+/** Public path of a story. */
+export const kwentoPath = (slug: string) => `/kwentong-sari-sari/${slug}`;

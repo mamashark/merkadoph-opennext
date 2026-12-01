@@ -177,7 +177,7 @@ export function kwentoSaveSchema(entryId: string, previous: PreviousConsent | nu
 	return z
 		.object({
 			title: z.string().trim().min(1, "Add a title.").max(200),
-			slug: z.string().trim().max(80).optional(), // TODO(Finn): auto from the title via uniqueSlug(); locked after first publish
+			slug: z.string().trim().max(80).optional(), // the action makes it unique (uniqueSlug) and locks it after first publish
 			body: z
 				.string()
 				.trim()
@@ -198,7 +198,7 @@ export function kwentoSaveSchema(entryId: string, previous: PreviousConsent | nu
 				.string()
 				.optional()
 				.transform((v) => (v && isHotspotId(v) ? v : null)),
-			tags: z.array(z.string()).max(20).default([]), // TODO(Finn): parse with readTags() like the other forms
+			tags: z.array(z.string()).max(20).default([]), // parsed with readTags() by the action, like the other forms
 			sort_order: z.coerce.number().int().min(-1000).max(1000).default(0),
 			featured_home: z.boolean().default(false),
 			status: z.enum(["draft", "published"]),
@@ -419,9 +419,5 @@ export function adminListKwento(opts: { q?: string; kind?: string; status?: stri
 /** The whole row, private columns included (service role, after requireAdmin()). */
 export const adminGetKwento = (id: string) => adminGet<KwentoEntry>("kwento_entries", id);
 
-// TODO(Finn + Bea, build step): save / publish / unpublish / withdraw / delete actions in src/app/admin/kwento/actions.ts
-// (upsertRow + onSlugChange, kind = kwentoKind(), purgeContent("kwento"), audit; withdraw order per spec §6.2.7),
-// media.ts changes (Sig M3/M4/m5/m6), maintenance.ts (Kay #11: delete archived rows 24 months after archived_at with
-// status = 'archived', delete drafts untouched 12 months, both with their R2 prefix; Dana D3), Delete permanently
-// (Dana D4: audit summaries, redirects, R2), archived_at set on withdraw and null otherwise (DB check), the kwento count
-// in tags.ts / Tags admin, and a scheduled-refresh CHECKS entry if scheduled publishing is offered.
+// Writes: src/app/admin/kwento/actions.ts (save, upload, withdraw, delete permanently). Erasure and retention:
+// src/lib/kwento-admin.ts. Media: src/lib/media.ts (uploadKwentoPhotos, deletePrefix, tidyKwentoPrefix).

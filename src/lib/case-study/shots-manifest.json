@@ -1,0 +1,266 @@
+{
+	"constellation--entry-open--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 43614
+	},
+	"constellation--entry-open--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 43680
+	},
+	"constellation--entry-open--mobile-dark.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 58204
+	},
+	"constellation--entry-open--mobile-light.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 59152
+	},
+	"constellation--folded--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 17018
+	},
+	"constellation--folded--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 18494
+	},
+	"constellation--folded--mobile-dark.webp": {
+		"width": 780,
+		"height": 1963,
+		"captured": "2026-11-27",
+		"bytes": 19196
+	},
+	"constellation--folded--mobile-light.webp": {
+		"width": 780,
+		"height": 1963,
+		"captured": "2026-11-27",
+		"bytes": 23808
+	},
+	"constellation--folded-cue-noli--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 17308
+	},
+	"constellation--folded-cue-noli--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 17452
+	},
+	"constellation--folded-cue-stage--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 17576
+	},
+	"constellation--folded-cue-stage--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 17710
+	},
+	"constellation--folded-cue-to-click--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 17278
+	},
+	"constellation--folded-cue-to-click--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 17420
+	},
+	"constellation--hub-preview-events--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 37714
+	},
+	"constellation--hub-preview-events--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 39362
+	},
+	"constellation--open--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 59064
+	},
+	"constellation--open--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 56346
+	},
+	"constellation--open--mobile-dark.webp": {
+		"width": 780,
+		"height": 1963,
+		"captured": "2026-11-27",
+		"bytes": 61894
+	},
+	"constellation--open--mobile-light.webp": {
+		"width": 780,
+		"height": 1963,
+		"captured": "2026-11-27",
+		"bytes": 60800
+	},
+	"constellation--world-bulletin--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 40426
+	},
+	"constellation--world-bulletin--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 40784
+	},
+	"constellation--world-bulletin--mobile-dark.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 69492
+	},
+	"constellation--world-bulletin--mobile-light.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 69720
+	},
+	"constellation--world-bygg--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 28828
+	},
+	"constellation--world-bygg--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 29280
+	},
+	"constellation--world-bygg--mobile-dark.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 44276
+	},
+	"constellation--world-bygg--mobile-light.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 44902
+	},
+	"constellation--world-digital--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 26034
+	},
+	"constellation--world-digital--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 25070
+	},
+	"constellation--world-digital--mobile-dark.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 41298
+	},
+	"constellation--world-digital--mobile-light.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 40090
+	},
+	"constellation--world-events--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 17050
+	},
+	"constellation--world-events--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 17608
+	},
+	"constellation--world-events--mobile-dark.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 28298
+	},
+	"constellation--world-events--mobile-light.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 28752
+	},
+	"constellation--world-impact-year--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 47404
+	},
+	"constellation--world-impact-year--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 48026
+	},
+	"constellation--world-impact-year--mobile-dark.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 59940
+	},
+	"constellation--world-impact-year--mobile-light.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 61568
+	},
+	"constellation--world-tahooo--desktop-dark.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 34874
+	},
+	"constellation--world-tahooo--desktop-light.webp": {
+		"width": 1440,
+		"height": 900,
+		"captured": "2026-11-27",
+		"bytes": 35092
+	},
+	"constellation--world-tahooo--mobile-dark.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 46562
+	},
+	"constellation--world-tahooo--mobile-light.webp": {
+		"width": 780,
+		"height": 1688,
+		"captured": "2026-11-27",
+		"bytes": 47634
+	}
+}

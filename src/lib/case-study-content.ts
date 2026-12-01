@@ -10,27 +10,34 @@
  * - The AI-assisted workflow gets one accurate sentence (`process`), with no details of the team, rules or playbook.
  */
 
-export type Fact = { label: string; value: string };
-export type Decision = { area: string; title: string; why: string; tradeoff: string };
-export type Feature = { title: string; body: string };
-export type Challenge = { area: string; title: string; problem: string; cause?: string; fix: string; result: string };
+import type { Challenge, Decision, Fact, Feature } from "./case-study/types";
+
+export type { Challenge, Decision, Fact, Feature };
 
 export const caseStudy = {
 	/** ISO date of the last content update, shown on the page. */
 	/** ISO date the page was first published (structured data). */
 	published: "2026-11-25",
-	updated: "2026-11-27",
-	title: "How this site was built",
+	updated: "2026-12-01",
+	title: "Behind the Build: how merkadoph.se was made",
 	description:
-		"A case study of merkadoph.se: why it was rebuilt, how it works, the decisions behind it and the problems solved along the way.",
+		"Behind the Build: the features, decisions, problems solved and skills behind merkadoph.se, a community site on Next.js, Cloudflare and Supabase.",
 	intro:
-		"Merkado PH started as a Filipino grocery shop and community hub in Gothenburg. When the groceries moved to a partner store, the business needed a new home for everything else: community events, stories, a record of its community work and three smaller business lines. I designed and built this site to replace the old Shopify store.",
+		"Merkado PH started as a Filipino grocery shop and community hub in Gothenburg. When the groceries moved to a partner store, the business needed a new home for everything else: community events, stories, a record of its community work and three smaller business lines. I designed and built this site to replace the old Shopify store. This is the behind-the-scenes: what the site does, why I chose each piece, what went wrong and how I fixed it.",
+	directoryIntro:
+		"Every part of the site, grouped by what it is for. A feature with a walkthrough opens on its own page with screenshots and how it works; the others are listed here with their status.",
+	/** Contact block. LinkedIn is read from Admin → SEO (social links) by the page, never typed here. No CV link (Kay, 2026-12-01). */
+	cta: {
+		heading: "Want to talk about the site or work with me?",
+		body: "I designed and built merkadoph.se. If something here is useful for your project, or you are hiring, I would be glad to hear from you.",
+		email: "hello@merkadoph.se",
+	},
 
 	facts: [
 		{ label: "Role", value: "Designed & built by KLA" },
 		{ label: "Timeline", value: "Oct 2026 – live 26 Nov 2026" },
 		{ label: "Stack", value: "Next.js 16 · Cloudflare · Supabase" },
-		{ label: "Hosting", value: "About $5 a month" },
+		{ label: "Hosting", value: "About $5 a month (Cloudflare Workers Paid)" },
 	] satisfies Fact[],
 
 	goals: [
@@ -48,65 +55,44 @@ export const caseStudy = {
 		{ title: "Delivery", body: "GitHub Actions for type checks, a security audit, a full build and end-to-end tests on every push. Production deploys only from a release branch." },
 	] satisfies Feature[],
 
-	features: [
-		{
-			title: "A homepage you can explore",
-			body: "The homepage is an interactive night sky: each part of the business is a star, its latest content are smaller stars, and items that share a tag are linked. It opens on the sky alone and the page scrolls once you click the sun. It works with a keyboard, with a screen reader and without animation.",
-		},
-		{
-			title: "One design system, two modes",
-			body: "Every page shares one look: an off-white page with olive text in light mode and a night-sky navy in dark mode, with a colour per section. It follows the device setting, and every colour pair was measured for contrast in both modes.",
-		},
-		{
-			title: "A content admin shaped around the business",
-			body: "Stories, events, offers, services and community projects each have their own editor. Every admin list has search, filters, sorting and pages that live in the URL, so a filtered view can be bookmarked or shared.",
-		},
-		{
-			title: "Magazine-style blog posts",
-			body: "Writers pick a layout (a header photo, or a photo pair mid-article), add a swipeable photo row or a video, and place them with a button. If they forget, sensible defaults apply, and publishing checks that every photo has alt text and a caption.",
-		},
-		{
-			title: "Search-friendly from the server",
-			body: "Every page sends its own title, description, canonical address, social preview and structured data from the server. A sitemap and RSS feed are generated from the same data, and renaming a page adds a redirect automatically.",
-		},
-		{
-			title: "Filters that work without JavaScript",
-			body: "Public lists (stories, events, community projects) filter by tag, year or date with plain links, so every filtered view has its own address and works even if scripts fail.",
-		},
-	] satisfies Feature[],
-
 	decisions: [
 		{
+			id: "cloudflare-over-vercel",
 			area: "Hosting",
 			title: "Next.js on Cloudflare Workers instead of Vercel",
 			why: "Cloudflare was cheaper at this size, already ran the domain's DNS, and includes storage, a small database, rate limiting and scheduled jobs on the same platform.",
 			tradeoff: "The adapter needs more setup by hand, and Workers have strict per-request CPU limits. That limit later caused the biggest production issue (see the challenges).",
 		},
 		{
+			id: "custom-admin",
 			area: "Content",
 			title: "A custom admin instead of a headless CMS",
 			why: "The content is specific: events in Swedish time, community projects grouped by year, tags shared across every type. A hosted CMS would add a vendor and a monthly bill.",
 			tradeoff: "More code to build and maintain, in exchange for no lock-in and an editor that fits how the business works.",
 		},
 		{
+			id: "cache-and-purge",
 			area: "Performance",
 			title: "Cache everything, purge precisely",
 			why: "Pages are rendered once and served from the edge. Each save purges only its content type, and a small scheduled job publishes or retires timed posts, offers and events on schedule.",
 			tradeoff: "Caching adds moving parts, so every content type has a clear purge path, and the admin can clear any group by hand.",
 		},
 		{
+			id: "defence-in-depth",
 			area: "Security",
 			title: "Defence in depth",
 			why: "No single layer is trusted: the admin is checked again on the server for every page and action, the database refuses unpublished or private rows to the public, every input is validated, and forms and log-in are rate limited.",
 			tradeoff: "The strictest Content Security Policy would make every page render per request and switch off the cache. I chose a slightly looser policy, locked down everywhere else, and documented why.",
 		},
 		{
+			id: "live-behind-a-gate",
 			area: "Release",
 			title: "Live on the real domain, behind a gate",
 			why: "The site was deployed to merkadoph.se early but showed visitors a coming-soon page until launch on 26 November 2026, so testing could happen on the real platform. Pages behind the gate were hidden from search engines.",
 			tradeoff: "Going live was one deliberate switch instead of something that happens whenever code is saved.",
 		},
 		{
+			id: "cookieless-analytics",
 			area: "Privacy",
 			title: "Cookieless analytics instead of Google Analytics",
 			why: "Google Analytics sets cookies, so it needs a consent banner and only counts the visitors who accept. Cloudflare Web Analytics counts visits without cookies or a visitor ID, so there is no banner and no gaps, and it adds almost nothing to the page.",
@@ -116,6 +102,7 @@ export const caseStudy = {
 
 	challenges: [
 		{
+			id: "error-1102",
 			area: "Production",
 			title: "Visitors getting a Cloudflare error page",
 			problem: "Some requests failed with Cloudflare's \"Error 1102\", clustered around a site crawl and busy editing sessions.",
@@ -124,6 +111,7 @@ export const caseStudy = {
 			result: "No CPU-limit errors since the upgrade so far, and it stays monitored. The lesson: read the metrics before guessing. It looked like a code bug but was a platform limit.",
 		},
 		{
+			id: "every-push-live",
 			area: "Release control",
 			title: "Every push was going live",
 			problem: "A new production version appeared that nobody had approved.",
@@ -132,6 +120,7 @@ export const caseStudy = {
 			result: "Saving work and publishing it are now two separate steps.",
 		},
 		{
+			id: "scanners",
 			area: "Security",
 			title: "Scanners probing the site",
 			problem: "Bots requested paths like /.env and /wp-login.php, and each one woke the app to render a full 404 page.",
@@ -139,6 +128,7 @@ export const caseStudy = {
 			result: "Less wasted work per day, and real visitors unaffected.",
 		},
 		{
+			id: "mobile-lighthouse",
 			area: "Performance",
 			title: "Mobile Lighthouse from 90 towards 100",
 			problem: "Desktop scored 100, but mobile Performance was 90, with the largest paint at about 3.6 s on a simulated slow phone.",
@@ -147,6 +137,7 @@ export const caseStudy = {
 			result: "Mobile 97 on the homepage at the time (production build, light mode); a later hero redesign brought it to 92, which is the next performance task. Skipping off-screen sections broke in-page links and the Back button at first; both were caught in review and fixed before release.",
 		},
 		{
+			id: "hidden-labels",
 			area: "Accessibility",
 			title: "Labels hidden behind photos",
 			problem: "On the homepage sky, some section names were partly covered by photos, and the hero title could sit on top of a cluster.",
@@ -155,6 +146,7 @@ export const caseStudy = {
 			result: "Checked on 44 random layouts in both modes: no label, photo or star inside the title, and labels still clickable.",
 		},
 		{
+			id: "shopify-migration",
 			area: "Migration",
 			title: "Moving years of content off Shopify",
 			problem: "Blog posts, images and event write-ups had to move without breaking a single old link.",
@@ -162,6 +154,7 @@ export const caseStudy = {
 			result: "Old addresses lead to the new pages, and nothing was published without a review.",
 		},
 		{
+			id: "shop-moved-out",
 			area: "Business change",
 			title: "The shop moved out mid-project",
 			problem: "A full shop (products, cart, checkout, payments, accounts) was already built when the groceries moved to a partner store.",
@@ -169,6 +162,7 @@ export const caseStudy = {
 			result: "The feature is safely unreachable, and can return if the business needs it.",
 		},
 		{
+			id: "dependency-update",
 			area: "Testing",
 			title: "A small dependency update that broke the homepage",
 			problem: "A routine update of libraries within their allowed versions passed lint, type checks and the build, but several end-to-end browser tests on the homepage graph started failing.",
@@ -177,6 +171,7 @@ export const caseStudy = {
 			result: "Caught before anything went live, and fixed at the cause instead of by holding the library back.",
 		},
 		{
+			id: "cookie-only-release",
 			area: "Release process",
 			title: "A release that only broke for logged-in visitors",
 			problem: "Right after a release, every request that carried a cookie crashed with a Cloudflare error, including the admin. Requests without cookies worked, so the automated tests and the health checks after the deploy were all green.",
@@ -185,6 +180,7 @@ export const caseStudy = {
 			result: "Down for logged-in visitors for about ten minutes. Every dependency update is now run on the Cloudflare runtime and requested with a cookie before release, and the checks after each deploy send cookies too.",
 		},
 		{
+			id: "launch-day",
 			area: "Launch",
 			title: "Launch day: two small details",
 			problem: "The last update before launch failed every accessibility test, although the same tests had passed an hour earlier. Then the launch build finished and the site still showed the coming-soon page.",
@@ -193,6 +189,7 @@ export const caseStudy = {
 			result: "Live on 26 November 2026. Right after launch, every public page and every sitemap address loaded, nothing blocked search engines, and Lighthouse Best Practices measured 100.",
 		},
 		{
+			id: "r2-bandwidth",
 			area: "Platform limits",
 			title: "The free database plan ran out of bandwidth",
 			problem: "The day after launch, the database host warned that the free plan's monthly bandwidth was used up more than twice over, and that the site's data would stop loading within three days. The database itself was tiny.",
@@ -205,7 +202,7 @@ export const caseStudy = {
 	results: [
 		{ label: "Lighthouse, desktop homepage", value: "100 / 100 / 100 / 100" },
 		{ label: "Lighthouse, mobile homepage (live site)", value: "90 performance, 100 accessibility" },
-		{ label: "Automated end-to-end tests", value: "103, on every push" },
+		{ label: "Automated end-to-end tests", value: "124, run in CI on pushes to main and on pull requests" },
 		{ label: "Database tables with Row Level Security", value: "All 26" },
 		{ label: "Accessibility checks (axe, WCAG 2.2 AA)", value: "0 violations on 14 page types, light and dark" },
 		{ label: "Codebase", value: "About 27,000 lines of TypeScript" },

@@ -172,7 +172,7 @@ export const constellation: ShowcaseFeature = {
 		{
 			label: "Colours",
 			body: "The engine reads its colours from the page's CSS custom properties, which have one set for the night sky (dark) and one for the day sky (light). When the visitor's colour scheme changes, it rebuilds the sky. No colour is written into the script.",
-			source: ["engine.ts", "highlights.module.css"],
+			source: ["engine.ts", "highlights.module.css", "page-theme.module.css"],
 			verified: DATE,
 		},
 		{

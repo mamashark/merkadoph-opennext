@@ -1,7 +1,7 @@
 /**
  * Motion tokens for the Highlights hero: zoom levels, how far each sky layer travels with the camera,
  * and the timings of the dive / zoom sequences. The matching CSS durations and easings live in
- * highlights.module.css (--ease-out, --ease-io, --dur-hover, the .graph / .sky transitions); change both together.
+ * page-theme.module.css and highlights.module.css (--ease-out, --ease-io, --dur-hover, the .graph / .sky transitions); change both together.
  * Reduced motion skips these sequences (see `reduced()` in highlights-stage.tsx).
  */
 export const MOTION = {

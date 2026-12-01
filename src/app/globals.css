@@ -128,7 +128,7 @@
 	--site-caramel: #9a5a2b;
 	--accent: var(--site-leaf);
 	--on-accent: #ffffff;
-	/* Homepage hero sky, one source for the sky (highlights.module.css) and the scroll-lock gutter below. */
+	/* Homepage hero sky, one source for the sky (page-theme.module.css, highlights.module.css) and the scroll-lock gutter below. */
 	--hero-sky-day: #141b4a;
 	--hero-sky-night: #03051a;
 }
@@ -414,7 +414,7 @@ html[data-hero-lock] {
 	overflow: hidden;
 	overscroll-behavior: none;
 	scrollbar-gutter: stable;
-	/* The gutter shows the root background: match the sky (the hero tokens on :root, used by highlights.module.css). */
+	/* The gutter shows the root background: match the sky (the hero tokens on :root, used by page-theme.module.css and highlights.module.css). */
 	background: var(--hero-sky-day);
 }
 @media (prefers-color-scheme: dark) {

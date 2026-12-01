@@ -1,6 +1,6 @@
 /*
  * Merkado Byggnadsavdelning (/bygg) in the homepage's theme. Sits inside the homepage's .root
- * (highlights.module.css), so it uses the same tokens: day sky in light mode, night sky in dark mode,
+ * (page-theme.module.css), so it uses the same tokens: day sky in light mode, night sky in dark mode,
  * brand palette, Bricolage + IBM Plex Mono. Accent: the Bygg Highlight's orange (--c).
  */
 

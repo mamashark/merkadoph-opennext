@@ -1,6 +1,6 @@
 /*
  * /our-story in the homepage's theme (like /tahooo, /bygg and /digital): it sits inside the homepage's .root
- * (highlights.module.css), so light/dark, the caramel accent (--c, --c-fill) and the Plex Mono labels come from there.
+ * (page-theme.module.css), so light/dark, the caramel accent (--c, --c-fill) and the Plex Mono labels come from there.
  * The only values of its own are the hotspot dot's cream and olive (Kay/spec: the same in both themes, so they read on the art).
  */
 .page {

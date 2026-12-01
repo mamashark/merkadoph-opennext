@@ -2,137 +2,30 @@
  * Highlights homepage: the constellation hero, an index, then one band per content type.
  * Night sky in dark mode, day sky in light mode. The graph reads these variables too (constellation/engine.ts).
  */
-/* Text and accents use the Merkado PH brand palette (olive #33331E, teal #19B796, yellow #FFCC3F, orange #F47E20,
-   red-orange #F05D22, red #E10606). Dark mode uses them as they are; light mode uses darker shades of the same hues so text passes 4.5:1. */
-.root {
-	/* Brand colours at full strength, for fills and highlighter marks (text on them is olive). */
-	--sun-fill: #ffcc3f;
-	--leaf-fill: #19b796;
-	--red-fill: #e10606;
-	--coral-fill: #f05d22;
-	--caramel-fill: #c9935f;
-	--orange-fill: #f47e20;
-	--blue-fill: color-mix(in srgb, var(--blue) 35%, transparent);
-	--violet-fill: color-mix(in srgb, var(--violet) 35%, transparent);
-	--night: #fafafa;
-	--night-2: #ffffff;
-	--night-3: #e6e3d6;
-	--ink: #33331e;
-	--ink-2: #48472f;
-	--muted: #5f5c4a;
-	--blue: #2f5bd8;
-	--sun: #856a21;
-	--red: #e10606;
-	--coral: #bb491b;
-	/* Tahooo caramel (its brand colour); reads 5.6:1 on the day sky. */
-	--caramel: #9a5a2b;
-	--leaf: #117c65;
-	--orange: #a85716;
-	--violet: #6b45d6;
-	--tile-bg: #e6e3d6;
-	--star: #9ea3c4;
-	--line: rgba(51, 51, 30, 0.12);
-	--line-2: rgba(51, 51, 30, 0.24);
-	--panel: rgba(255, 255, 255, 0.94);
-	--on-c: #ffffff;
-	--shadow: rgba(51, 51, 30, 0.16);
-	--font-display: var(--font-bricolage), "Avenir Next", "Segoe UI", system-ui, sans-serif;
-	--font-body: var(--font-atkinson), "Segoe UI", system-ui, sans-serif;
-	--font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-	--ease-io: cubic-bezier(0.7, 0, 0.2, 1);
-	/* Hover / focus feedback in the sky (motion tokens: see motion.ts for the camera timings). */
-	--dur-hover: 200ms;
-	--gutter: max(24px, env(safe-area-inset-left, 0px));
-
-	background: var(--night);
-	color: var(--ink);
-	/* Body text in Atkinson Hyperlegible, as on every page (Kay, 2026-11-25); headings stay Bricolage (below). */
-	font: 400 16px/1.55 var(--font-body);
-	-webkit-font-smoothing: antialiased;
-	color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-	.root {
-		--night: var(--hero-sky-night);
-		--night-2: #080c2a;
-		--night-3: #0b1030;
-		--ink: #f7f5ee;
-		--ink-2: #d9d5c7;
-		--muted: #a8a391;
-		--blue: #5b84ff;
-		--sun: #ffcc3f;
-		--red: #e73434;
-		--coral: #f05d22;
-		--caramel: #c9935f;
-		--leaf: #19b796;
-		--orange: #f47e20;
-		--violet: #a98bff;
-		--tile-bg: #0b1030;
-		--star: #8a90b8;
-		--line: rgba(247, 245, 238, 0.12);
-		--line-2: rgba(247, 245, 238, 0.24);
-		--panel: rgba(9, 13, 44, 0.9);
-		--on-c: #03051a;
-		--shadow: rgba(0, 0, 0, 0.45);
-		color-scheme: dark;
-	}
-}
-.root a {
-	color: inherit;
-}
-.root :focus-visible {
-	outline: 2px solid var(--sun);
-	outline-offset: 3px;
-}
-.root h2,
-.root h3 {
-	font-family: var(--font-display);
-}
-
-.mono {
-	font-family: var(--font-mono);
-	font-size: 11px;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-}
-.wrap {
-	max-width: 1320px;
-	margin: 0 auto;
-	padding: 0 var(--gutter);
-}
-.btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 40px;
-	font: 500 11px/1 var(--font-mono);
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--ink);
-	background: transparent;
-	border: 1px solid var(--line-2);
-	padding: 10px 14px;
-	text-decoration: none;
-	cursor: pointer;
-	transition: color 0.2s, border-color 0.2s, background 0.2s;
-}
-.btn:hover {
-	border-color: var(--sun);
-	color: var(--sun);
-}
-/* `.root a.btnSolid`: beats `.root a { color: inherit }`, so a solid link button keeps its text colour (else ink on sun, 2.5:1). */
-.btnSolid,
-.root a.btnSolid {
-	background: var(--sun);
-	border-color: var(--sun);
-	color: var(--on-c);
-}
-.btnSolid:hover,
-.root a.btnSolid:hover {
-	background: transparent;
-	color: var(--sun);
-}
+/* Shared page theme (page-theme.module.css). Each alias gives the homepage element both classes, so the homepage-only rules
+   below (.hint .btn, .root[data-js] [data-reveal], .world[data-arriving] .zoom, …) still match. */
+.root { composes: root from "./page-theme.module.css"; }
+.wrap { composes: wrap from "./page-theme.module.css"; }
+.mono { composes: mono from "./page-theme.module.css"; }
+.btn { composes: btn from "./page-theme.module.css"; }
+.btnSolid { composes: btnSolid from "./page-theme.module.css"; }
+.eyebrow { composes: eyebrow from "./page-theme.module.css"; }
+.about { composes: about from "./page-theme.module.css"; }
+.aboutTitle { composes: aboutTitle from "./page-theme.module.css"; }
+.aboutLede { composes: aboutLede from "./page-theme.module.css"; }
+.stats { composes: stats from "./page-theme.module.css"; }
+.world { composes: world from "./page-theme.module.css"; }
+.worldHead { composes: worldHead from "./page-theme.module.css"; }
+.kicker { composes: kicker from "./page-theme.module.css"; }
+.card { composes: card from "./page-theme.module.css"; }
+.num { composes: num from "./page-theme.module.css"; }
+.contact { composes: contact from "./page-theme.module.css"; }
+.contactGrid { composes: contactGrid from "./page-theme.module.css"; }
+.form { composes: form from "./page-theme.module.css"; }
+.signoff { composes: signoff from "./page-theme.module.css"; }
+.signoffRow { composes: signoffRow from "./page-theme.module.css"; }
+.signoffTitle { composes: signoffTitle from "./page-theme.module.css"; }
+.long { composes: long from "./page-theme.module.css"; }
 
 /* ------------------------------------------------------------------ */
 /* Hero stage                                                          */
@@ -271,23 +164,6 @@
 .panel {
 	position: absolute;
 	inset: 0;
-}
-.eyebrow {
-	margin: 0;
-	font-family: var(--font-mono);
-	font-size: 12px;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--sun);
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-.eyebrow::before {
-	content: "";
-	width: 8px;
-	height: 8px;
-	background: currentColor;
 }
 .hint {
 	position: absolute;
@@ -571,82 +447,6 @@
 /* About + index                                                       */
 /* ------------------------------------------------------------------ */
 
-.about {
-	padding: clamp(80px, 12vw, 150px) 0 clamp(60px, 8vw, 110px);
-	border-top: 1px solid var(--line);
-	border-bottom: 1px solid var(--line);
-	scroll-margin-top: 64px;
-}
-.aboutTitle {
-	margin: 14px 0 0;
-	font-size: clamp(40px, 7vw, 96px);
-	font-weight: 700;
-	line-height: 0.95;
-	letter-spacing: -0.03em;
-	max-width: 13ch;
-}
-/* Highlighted words: a brand-colour highlighter stripe in light mode, coloured text in dark mode. */
-.aboutTitle em,
-.worldHead h2 em,
-.contact h2 em {
-	font-style: normal;
-	color: var(--ink);
-	padding: 0 0.05em;
-	/* Softened so the olive letters that dip into the stripe stay readable (≥ 3:1 for large text). */
-	--mark: color-mix(in srgb, var(--c-fill, var(--sun-fill)) 60%, transparent);
-	background: linear-gradient(transparent 60%, var(--mark) 60%, var(--mark) 90%, transparent 90%);
-	-webkit-box-decoration-break: clone;
-	box-decoration-break: clone;
-}
-@media (prefers-color-scheme: dark) {
-	.aboutTitle em,
-	.worldHead h2 em,
-	.contact h2 em {
-		color: var(--c, var(--sun));
-		background: none;
-		padding: 0;
-	}
-}
-.aboutLede {
-	margin: 24px 0 0;
-	font-size: clamp(17px, 1.5vw, 20px);
-	line-height: 1.5;
-	max-width: 52ch;
-	color: var(--muted);
-}
-.stats {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 1px;
-	margin: clamp(44px, 6vw, 72px) 0 0;
-	background: var(--line);
-	border: 1px solid var(--line);
-}
-.stats div {
-	background: var(--night);
-	padding: 26px;
-}
-.stats dt {
-	color: var(--muted);
-	font-size: 14px;
-}
-.stats dd {
-	margin: 0 0 4px;
-	font-size: clamp(40px, 5vw, 60px);
-	font-weight: 700;
-	line-height: 1;
-	letter-spacing: -0.03em;
-}
-.stats div {
-	display: flex;
-	flex-direction: column-reverse;
-	justify-content: flex-end;
-}
-@media (max-width: 720px) {
-	.stats {
-		grid-template-columns: 1fr;
-	}
-}
 .index {
 	list-style: none;
 	margin: clamp(44px, 6vw, 72px) 0 0;
@@ -709,52 +509,6 @@
 /* Sections ("worlds")                                                 */
 /* ------------------------------------------------------------------ */
 
-.world {
-	position: relative;
-	isolation: isolate;
-	padding: clamp(90px, 11vw, 140px) 0 clamp(70px, 8vw, 110px);
-	border-bottom: 1px solid var(--line);
-	scroll-margin-top: 64px;
-}
-.world::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	background: radial-gradient(70% 45% at 85% 0%, color-mix(in srgb, var(--c) 12%, transparent), transparent 70%);
-}
-.worldHead {
-	display: grid;
-	grid-template-columns: 1fr auto;
-	gap: 24px;
-	align-items: end;
-	margin-bottom: clamp(34px, 5vw, 60px);
-}
-.kicker {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	color: var(--c);
-}
-.kicker::before {
-	content: "";
-	width: 10px;
-	height: 10px;
-	background: var(--c);
-}
-.worldHead h2 {
-	margin: 14px 0 0;
-	font-size: clamp(46px, 7.5vw, 108px);
-	font-weight: 700;
-	line-height: 0.92;
-	letter-spacing: -0.035em;
-}
-.worldHead p {
-	max-width: 48ch;
-	margin: 18px 0 0;
-	color: var(--ink-2);
-	font-size: clamp(16px, 1.3vw, 19px);
-}
 .worldLinks {
 	display: flex;
 	flex-wrap: wrap;
@@ -775,11 +529,6 @@
 }
 .all {
 	color: var(--c);
-}
-@media (max-width: 720px) {
-	.worldHead {
-		grid-template-columns: 1fr;
-	}
 }
 
 .zoom {
@@ -822,14 +571,6 @@
 	}
 }
 
-.card {
-	position: relative;
-	background: var(--night-2);
-	border: 1px solid var(--line);
-}
-.card:hover {
-	border-color: color-mix(in srgb, var(--c) 55%, transparent);
-}
 /* Whole card is the link; one real link per card for screen readers */
 .stretch {
 	text-decoration: none;
@@ -1144,9 +885,6 @@
 	align-content: start;
 	gap: 12px;
 }
-.num {
-	color: var(--c);
-}
 .service h3 {
 	margin: 0;
 	font-size: clamp(28px, 3vw, 40px);
@@ -1300,76 +1038,8 @@
 	}
 }
 
-/* Contact + sign-off */
-.contact {
-	padding: clamp(80px, 10vw, 130px) 0;
-	border-bottom: 1px solid var(--line);
-	scroll-margin-top: 64px;
-}
-.contactGrid {
-	display: grid;
-	gap: clamp(28px, 4vw, 56px);
-	align-items: start;
-}
-@media (min-width: 1000px) {
-	.contactGrid {
-		grid-template-columns: 1fr 1.3fr;
-	}
-}
-.contact h2 {
-	margin: 14px 0 0;
-	font-size: clamp(40px, 6vw, 80px);
-	font-weight: 700;
-	line-height: 0.95;
-	letter-spacing: -0.03em;
-}
-.form {
-	padding: clamp(22px, 3vw, 36px);
-	background: var(--night-2);
-	border: 1px solid var(--line);
-	font-family: var(--font-sans);
-}
-.signoff {
-	padding: 70px 0;
-	color: var(--muted);
-	/* Same colour as .root behind it (no visual change). Without it axe/Lighthouse read the link on /tahooo as on white (1.46:1, B57). */
-	background: var(--night);
-}
-.signoffRow {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 20px;
-	align-items: end;
-}
-.signoff .signoffTitle {
-	margin: 0;
-	font-size: clamp(34px, 5vw, 60px);
-	font-weight: 700;
-	letter-spacing: -0.03em;
-	line-height: 1;
-	color: var(--ink);
-}
-.signoff p {
-	margin: 8px 0 0;
-}
-.signoff a {
-	color: var(--ink-2);
-	text-decoration: none;
-}
-.signoff a:hover {
-	color: var(--sun);
-}
 
 @media (prefers-reduced-motion: reduce) {
-	.root *,
-	.root *::before,
-	.root *::after {
-		animation-duration: 0.001ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: 0.001ms !important;
-		transition-delay: 0s !important;
-	}
 	.root[data-js] [data-reveal]:not([data-in]) {
 		opacity: 1;
 		transform: none;
@@ -1978,11 +1648,6 @@
 		display: none;
 	}
 }
-/* One long word in a section title (e.g. "Byggnadsavdelning"): break it on narrow screens instead of overflowing. */
-.long {
-	hyphens: auto;
-	overflow-wrap: anywhere;
-}
 
 /* ------------------------------------------------------------------ */
 /* Phones held upright (PHONE_QUERY in constellation/types.ts): the title */
@@ -2052,31 +1717,6 @@
 	}
 }
 
-/* ------------------------------------------------------------------ */
-/* Below the fold (B14)                                                */
-/* ------------------------------------------------------------------ */
-/* The bands under the hero skip style, layout and paint until they near the viewport, so the first paint
-   only pays for the hero. They stay in the accessibility tree, in find-in-page and in tab order.
-   `auto` remembers each band's real height once it has rendered, so scrolling back up doesn't jump. */
-.about,
-.world,
-.contact {
-	content-visibility: auto;
-	contain-intrinsic-block-size: auto 900px;
-}
-/* Rendered for real once the visitor jumps within the page (index dive, #link), so the jump lands on its target
-   (B28, set by renderBands() in highlights-stage.tsx), and always when printing. On a reload or Back the bands get
-   the heights they had when the visitor left as their placeholder instead (B29, inline style, same file). */
-.root[data-cv-off] > :is(.about, .world, .contact) {
-	content-visibility: visible;
-}
-@media print {
-	.about,
-	.world,
-	.contact {
-		content-visibility: visible;
-	}
-}
 
 /* Upright phones: the chapter mark runs across, under the title and above the sky panel, so the panel keeps its width. */
 @media (max-width: 767px) and (orientation: portrait) {

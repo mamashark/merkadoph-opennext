@@ -39,6 +39,8 @@ const readView = (worlds: WorldInfo[], q: URLSearchParams) => {
 	return { w, group, entry };
 };
 
+/** Class names from `composes` are several classes joined by spaces; turn one into a selector that matches an element with all of them. */
+const sel = (cls: string) => "." + cls.trim().split(/\s+/).join(".");
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /**
@@ -48,7 +50,7 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
  * visit: the first paint has had its gain, and switching back would bring the placeholder jumps back.
  */
 const renderBands = (from: Element | null | undefined) => {
-	const root = from?.closest<HTMLElement>(`.${styles.root}`);
+	const root = from?.closest<HTMLElement>(sel(styles.root));
 	if (!root || "cvOff" in root.dataset) return;
 	root.dataset.cvOff = "";
 	void root.offsetHeight; // lay out at the real heights now, before anyone measures
@@ -75,7 +77,7 @@ const contentHeight = (el: HTMLElement) => {
 	const edges = ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"] as const;
 	return Math.round((el.getBoundingClientRect().height - edges.reduce((sum, k) => sum + (parseFloat(cs[k]) || 0), 0)) * 100) / 100;
 };
-const bandsOf = (root: Element) => [...root.querySelectorAll<HTMLElement>(`.${styles.about}, .${styles.world}, .${styles.contact}`)];
+const bandsOf = (root: Element) => [...root.querySelectorAll<HTMLElement>([styles.about, styles.world, styles.contact].map(sel).join(", "))];
 /** "#a%20b" → "a b"; a malformed escape (#%E0) is no target rather than a URIError. */
 const hashId = (hash: string) => {
 	try {
@@ -130,7 +132,7 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 	// for real instead, the B28 fallback.
 	const visitRef = useRef<ReturnType<typeof visitKind> | null>(null);
 	useLayoutEffect(() => {
-		const root = stageRef.current?.closest<HTMLElement>(`.${styles.root}`);
+		const root = stageRef.current?.closest<HTMLElement>(sel(styles.root));
 		if (!root) return;
 		const path = location.pathname; // on unmount the URL is already the next page's
 		const save = () => {
@@ -637,7 +639,7 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 	/* ------------------------- Page-wide behaviour ------------------------ */
 
 	useEffect(() => {
-		const root = stageRef.current?.closest<HTMLElement>(`.${styles.root}`);
+		const root = stageRef.current?.closest<HTMLElement>(sel(styles.root));
 		if (!root) return;
 		root.dataset.js = "";
 

@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { pastEnd, searchTerm } from "@/lib/content";
 
 /**
- * Shared tags for blogs, events, promotions, services, portfolios and bulletin items (public.tags).
+ * Shared tags for blogs, events, promotions, services, portfolios, bulletin items and kwento stories (public.tags).
  * Content rows keep their own `tags text[]`; a database trigger maps every saved tag to the shared
  * spelling and adds new names to this list (supabase/migrations/20261114000000_shared_tags.sql).
  * Product tags are separate (src/lib/shop-admin.ts).
@@ -20,6 +20,7 @@ export type TagUsage = {
 	services: number;
 	portfolios: number;
 	bulletin: number;
+	kwento: number;
 	total: number;
 };
 
@@ -30,6 +31,7 @@ export const TAG_USAGE_TYPES = [
 	{ key: "services", label: "Services", singular: "service", plural: "services", adminPath: "/admin/services" },
 	{ key: "portfolios", label: "Portfolio", singular: "project", plural: "projects", adminPath: "/admin/portfolio" },
 	{ key: "bulletin", label: "Bulletin", singular: "notice", plural: "notices", adminPath: "/admin/bulletin" },
+	{ key: "kwento", label: "Kwento", singular: "story", plural: "stories", adminPath: "/admin/kwento" },
 ] as const;
 export type TagUsageType = (typeof TAG_USAGE_TYPES)[number]["key"];
 

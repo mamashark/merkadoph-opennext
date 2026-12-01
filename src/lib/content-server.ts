@@ -36,7 +36,8 @@ export function optionalLink(formData: FormData, key: string): string | null {
 
 export function optionalUrl(formData: FormData, key: string): string | null {
 	const value = text(formData, key, 1000);
-	return value && isHttpUrl(value) ? value : null;
+	// Never a kwento story's photo (Sig M4): covers, sources and links elsewhere can't point into kwento/.
+	return value && isHttpUrl(value) && !isKwentoMediaUrl(value) ? value : null;
 }
 
 /**
@@ -70,10 +71,27 @@ export function isMediaUrl(value: string): boolean {
 	}
 }
 
+/**
+ * Kwentong Sari-Sari photos (`<MEDIA_URL>/kwento/…`) belong to one story and are deleted when it is withdrawn, with
+ * a one-day cache instead of a year (Sig M4). Other content must never point at them: a withdrawn story would break
+ * the post, and the photo couldn't reliably leave the caches.
+ */
+export function isKwentoMediaUrl(value: string): boolean {
+	try {
+		const u = new URL(value);
+		return u.origin === MEDIA_ORIGIN && /^\/kwento(\/|$)/i.test(decodeURIComponent(u.pathname));
+	} catch {
+		return false;
+	}
+}
+
+/** A media library URL other content may use: our media library, but not a kwento story's photos (Sig M4). */
+export const isSharedMediaUrl = (value: string) => isMediaUrl(value) && !isKwentoMediaUrl(value);
+
 /** A text field cut to `max` characters (never rejected, so a long caption doesn't lose the whole photo). */
 const clipped = (max: number) => z.unknown().transform((v) => (typeof v === "string" ? v.trim().slice(0, max) : ""));
 /** A media library URL, stored in its normalised form (Sig R3). */
-const mediaUrlSchema = z.string().trim().refine(isMediaUrl).transform((v) => toMediaUrl(new URL(v)));
+const mediaUrlSchema = z.string().trim().refine(isSharedMediaUrl).transform((v) => toMediaUrl(new URL(v)));
 /** Zod schemas for media inputs (Strict rule 5; Sig F5). Portfolio descriptions keep 500; blog captions use CAPTION_MAX. */
 export const galleryItemSchema = z.object({ url: mediaUrlSchema, alt: clipped(200), description: clipped(500) });
 export const blogPhotoSchema = z.object({ url: mediaUrlSchema, alt: clipped(200), caption: clipped(CAPTION_MAX) });
@@ -81,7 +99,7 @@ export const blogPhotoSchema = z.object({ url: mediaUrlSchema, alt: clipped(200)
 /** A URL from our media library, or null (anything else is dropped, never stored). */
 export function mediaUrl(formData: FormData, key: string): string | null {
 	const value = text(formData, key, 1000);
-	return isMediaUrl(value) ? toMediaUrl(new URL(value)) : null;
+	return isSharedMediaUrl(value) ? toMediaUrl(new URL(value)) : null;
 }
 
 /** A gallery field (GalleryField's JSON): media library images only, trimmed, at most `max`. Bad input → []. */

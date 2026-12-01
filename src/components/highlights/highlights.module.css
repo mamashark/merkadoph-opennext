@@ -1332,6 +1332,8 @@
 .signoff {
 	padding: 70px 0;
 	color: var(--muted);
+	/* Same colour as .root behind it (no visual change). Without it axe/Lighthouse read the link on /tahooo as on white (1.46:1, B57). */
+	background: var(--night);
 }
 .signoffRow {
 	display: flex;

@@ -6,6 +6,7 @@
 import type { ChangelogEntry } from "./types";
 
 export const CHANGELOG: ChangelogEntry[] = [
+	{ date: "2026-12-01", category: "New", text: "Our story: the original sari-sari store as a commissioned illustration, with seven hotspots that open short stories, a guided tour you can pause, and every story also as plain text." },
 	// Release day of the "Behind the Build" rebuild (Kay, 2026-12-01).
 	{ date: "2026-12-01", category: "Content", text: "This page was rebuilt as \"Behind the Build\", with a feature directory, a skills map, this changelog and the first full walkthrough (the homepage constellation).", feature: "constellation" },
 	{ date: "2026-11-27", category: "Infrastructure", text: "Images and videos now load from Cloudflare R2 on their own media address. All 483 files were copied and no old links remain." },

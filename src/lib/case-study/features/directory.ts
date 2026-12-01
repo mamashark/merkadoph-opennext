@@ -13,6 +13,14 @@ const card = (f: Omit<ShowcaseFeature, "status" | "updated"> & { updated?: strin
 
 export const DIRECTORY_FEATURES: ShowcaseFeature[] = [
 	card({
+		slug: "our-story",
+		title: "Our story: the illustrated store",
+		summary: "A commissioned illustration of the original store with seven hotspots that open short stories in native dialogs, a guided tour with a pause button and no motion when asked for less, and every story as plain text so it works without JavaScript.",
+		category: "experience",
+		skills: ["frontend", "accessibility"],
+		updated: "2026-12-01",
+	}),
+	card({
 		slug: "design-system",
 		title: "One design system, two modes",
 		summary: "One set of colour tokens for every page: cream in light mode, night-sky navy in dark mode, a colour per section, with contrast measured in both modes.",

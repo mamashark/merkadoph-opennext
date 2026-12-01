@@ -50,6 +50,8 @@ test.describe("our story", () => {
 
 	test("a point opens its dialog with Kay's text; Esc closes it and focus returns", async ({ page }) => {
 		await page.goto("/our-story", { waitUntil: "load" });
+		// Pause the tour first, so the picture is still while we click.
+		await page.getByRole("button", { name: "Pause tour" }).click();
 		for (const p of [POINTS[1], POINTS[6]]) {
 			const spot = page.getByRole("button", { name: p.title, exact: true });
 			await spot.click();
@@ -61,10 +63,33 @@ test.describe("our story", () => {
 			await expect(dialog).toBeHidden();
 			await expect(spot).toBeFocused();
 		}
+		// A click in the dialog's padding does not close it; a click on the backdrop does.
+		await page.getByRole("button", { name: POINTS[2].title, exact: true }).click();
+		const open = page.getByRole("dialog", { name: POINTS[2].title });
+		const box = (await open.boundingBox())!;
+		await page.mouse.click(box.x + 4, box.y + 4);
+		await expect(open).toBeVisible();
+		await page.mouse.click(2, 2);
+		await expect(open).toBeHidden();
 		// The Close button works too.
 		await page.getByRole("button", { name: POINTS[0].title, exact: true }).click();
 		await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
 		await expect(page.getByRole("dialog")).toBeHidden();
+	});
+
+	test("without JavaScript the picture, the list and the credit are there, with no dead buttons", async ({ browser }) => {
+		const ctx = await browser.newContext({ javaScriptEnabled: false });
+		const page = await ctx.newPage();
+		const res = await page.goto("/our-story", { waitUntil: "load" });
+		expect(res?.status()).toBe(200);
+		await expect(page.getByRole("img", { name: /Merkado PH Sari-Sari Store/ }).first()).toBeVisible();
+		const items = page.locator("section[aria-labelledby=our-story-list] li");
+		await expect(items).toHaveCount(POINTS.length);
+		for (const [i, p] of POINTS.entries()) await expect(items.nth(i).getByRole("heading", { level: 3 })).toHaveText(p.title);
+		await expect(page.getByText("Illustration by Ate Ethel's Fond Memories")).toBeVisible();
+		await expect(page.getByRole("button", { name: /(Pause|Play) tour/ })).toHaveCount(0);
+		await expect(page.locator("button[aria-haspopup=dialog]")).toHaveCount(0);
+		await ctx.close();
 	});
 
 	test.describe("reduced motion", () => {
@@ -74,7 +99,7 @@ test.describe("our story", () => {
 			await page.goto("/our-story", { waitUntil: "load" });
 			await expect(page.getByRole("button", { name: "Play tour" })).toBeVisible();
 			await expect(page.locator("[data-running]")).toHaveAttribute("data-running", "false");
-			await page.waitForTimeout(4000);
+			await page.waitForTimeout(3600); // longer than one tour step (3.2 s): the tour must not have moved
 			const scene = page.locator("[data-running] > div").first();
 			expect(await scene.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
 			const pulse = await page.locator("[data-running] button").first().evaluate((el) => getComputedStyle(el, "::after").animationName);

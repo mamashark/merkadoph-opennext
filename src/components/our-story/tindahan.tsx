@@ -84,8 +84,11 @@ export function Tindahan() {
 				}}
 			>
 				<div className={styles.scene} style={sceneStyle}>
-					<Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes="(max-width: 520px) 100vw, 480px" priority className={styles.art} />
-					{hotspots.map((h, i) => (
+					{/* The file is final-size WebP: served as it is, no optimiser re-encode (BtB-9). */}
+					<Image src={image.src} alt={image.alt} width={image.width} height={image.height} unoptimized preload className={styles.art} />
+					{/* Only once hydrated: without JS the buttons would do nothing; the list under the picture carries the content. */}
+					{hydrated &&
+						hotspots.map((h, i) => (
 						<button
 							key={h.id}
 							type="button"
@@ -119,21 +122,25 @@ export function Tindahan() {
 					if (e.target === e.currentTarget) e.currentTarget.close();
 				}}
 			>
-				<h2 id="our-story-dialog-title">{hotspots[current].title}</h2>
-				<p>{hotspots[current].text}</p>
-				<form method="dialog">
-					<button type="submit" className={styles.ctl}>
-						Close
-					</button>
-				</form>
+				{/* The padding lives on this wrapper, so a click beside the text isn't a click on the <dialog> (which would close it). */}
+				<div className={styles.dialogBody}>
+					<h2 id="our-story-dialog-title">{hotspots[current].title}</h2>
+					<p>{hotspots[current].text}</p>
+					<form method="dialog">
+						<button type="submit" className={styles.ctl}>
+							Close
+						</button>
+					</form>
+				</div>
 			</dialog>
-			{hydrated && (
-				<div className={styles.controls}>
+			{/* Always rendered with its height reserved, so the button appearing after hydration doesn't move the page. */}
+			<div className={styles.controls}>
+				{hydrated && (
 					<button type="button" className={styles.ctl} onClick={() => setChoice(running ? "pause" : "play")}>
 						{running ? "Pause tour" : "Play tour"}
 					</button>
-				</div>
-			)}
+				)}
+			</div>
 		</div>
 	);
 }

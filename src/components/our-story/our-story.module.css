@@ -23,7 +23,6 @@
 .panel {
 	--dot: #f7f5ee;
 	--dot-ring: #33331e;
-	--scrim: rgb(3 5 26 / 0.6);
 	max-width: 512px;
 	margin: clamp(24px, 4vw, 40px) auto 0;
 	background: var(--night-2);
@@ -136,6 +135,7 @@
 
 .controls {
 	margin-top: 12px;
+	min-height: 44px;
 }
 .ctl {
 	min-height: 44px;
@@ -196,13 +196,17 @@
 	max-height: calc(100dvh - 32px);
 	overflow: auto;
 	margin: auto;
-	padding: 20px 20px 16px;
+	padding: 0;
 	color: var(--ink);
 	background: var(--night-2);
 	border: 1px solid var(--line-2);
 }
 .dialog::backdrop {
-	background: var(--scrim);
+	/* The dark --night (#03051a) at 60%, written here because ::backdrop only inherits custom properties in recent engines. */
+	background: rgb(3 5 26 / 0.6);
+}
+.dialogBody {
+	padding: 20px 20px 16px;
 }
 .dialog h2 {
 	margin: 0 0 10px;

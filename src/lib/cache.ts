@@ -33,9 +33,9 @@ export const CACHE_GROUPS: Record<CacheGroupId, { label: string; description: st
 	home: { label: "Homepage", description: "The / page.", tags: [], paths: [{ path: "/" }] },
 	listings: {
 		label: "Listing pages",
-		description: "/blogs, /events, /promotions, /services, /impact, /bygg, /digital, /bulletin, /press, /tahooo and /search (all tabs and pages).",
+		description: "/blogs, /events, /promotions, /services, /impact, /bygg, /digital, /bulletin, /press, /tahooo, /our-story and /search (all tabs and pages).",
 		tags: [],
-		paths: [{ path: "/blogs" }, { path: "/events" }, { path: "/promotions" }, { path: "/services" }, { path: "/impact" }, { path: "/bygg" }, { path: "/digital" }, { path: "/bulletin" }, { path: "/press" }, { path: "/tahooo" }, { path: "/search" }],
+		paths: [{ path: "/blogs" }, { path: "/events" }, { path: "/promotions" }, { path: "/services" }, { path: "/impact" }, { path: "/bygg" }, { path: "/digital" }, { path: "/bulletin" }, { path: "/press" }, { path: "/tahooo" }, { path: "/our-story" }, { path: "/search" }],
 	},
 	blogs: {
 		label: "Blogs",

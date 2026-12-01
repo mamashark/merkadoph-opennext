@@ -1,0 +1,236 @@
+/*
+ * /our-story in the homepage's theme (like /tahooo, /bygg and /digital): it sits inside the homepage's .root
+ * (highlights.module.css), so light/dark, the caramel accent (--c, --c-fill) and the Plex Mono labels come from there.
+ * The only values of its own are the hotspot dot's cream and olive (Kay/spec: the same in both themes, so they read on the art).
+ */
+.page {
+	padding-block: clamp(28px, 5vw, 56px) clamp(48px, 8vw, 96px);
+}
+.head h1 {
+	margin: 14px 0 0;
+	font-family: var(--font-display);
+	font-size: clamp(2.8rem, 9vw, 6.5rem);
+	font-weight: 700;
+	line-height: 0.92;
+	letter-spacing: -0.03em;
+}
+.head h1 em {
+	font-style: normal;
+	color: var(--c);
+}
+
+/* The framed panel: mono caption above an outlined stage */
+.panel {
+	--dot: #f7f5ee;
+	--dot-ring: #33331e;
+	--scrim: rgb(3 5 26 / 0.6);
+	max-width: 512px;
+	margin: clamp(24px, 4vw, 40px) auto 0;
+	background: var(--night-2);
+	border: 1px solid var(--line-2);
+	padding: 14px;
+}
+.caption {
+	margin: 0 0 14px;
+	font: 400 clamp(15px, 2.2vw, 18px) / 1.35 var(--font-mono);
+	color: var(--ink);
+}
+.stage {
+	position: relative;
+	aspect-ratio: 3 / 4;
+	overflow: hidden;
+	background: var(--night);
+	border: 1px solid var(--line-2);
+}
+.scene {
+	position: absolute;
+	inset: 0;
+	transform-origin: 50% 50%;
+	transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.art {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Hotspots: a 44px target with a cream dot, an olive ring and a slow pulse (the pulse stops when the tour is paused) */
+.spot {
+	position: absolute;
+	width: 44px;
+	height: 44px;
+	margin: -22px 0 0 -22px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	cursor: pointer;
+}
+.spot::before {
+	content: "";
+	position: absolute;
+	inset: 15px;
+	border-radius: 50%;
+	background: var(--dot);
+	box-shadow: 0 0 0 2px var(--dot-ring);
+	transition: inset 0.2s, background 0.2s;
+}
+.spot::after {
+	content: "";
+	position: absolute;
+	inset: 7px;
+	border-radius: 50%;
+	border: 2px solid var(--dot);
+	box-shadow: 0 0 0 1px var(--dot-ring);
+	opacity: 0;
+}
+.stage[data-running="true"] .spot::after {
+	animation: pulse 2.2s ease-out infinite;
+}
+.spot[data-on="true"]::before,
+.spot:hover::before {
+	inset: 12px;
+	background: var(--c-fill);
+}
+.panel .spot:focus-visible {
+	outline: none;
+}
+.spot:focus-visible::before {
+	inset: 12px;
+	box-shadow: 0 0 0 2px var(--dot-ring), 0 0 0 5px var(--dot), 0 0 0 7px var(--dot-ring);
+}
+@keyframes pulse {
+	0% {
+		transform: scale(0.6);
+		opacity: 1;
+	}
+	100% {
+		transform: scale(1.35);
+		opacity: 0;
+	}
+}
+
+/* The label pill, one at a time, at the foot of the picture */
+.pill {
+	position: absolute;
+	left: 50%;
+	bottom: 10px;
+	max-width: calc(100% - 20px);
+	margin: 0;
+	transform: translateX(-50%);
+	padding: 6px 14px;
+	font: 500 12px / 1.35 var(--font-mono);
+	text-align: center;
+	color: var(--ink);
+	background: var(--panel);
+	border: 1.5px solid var(--c);
+	border-radius: 18px;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.3s;
+}
+.pill[data-on="true"] {
+	opacity: 1;
+}
+
+.controls {
+	margin-top: 12px;
+}
+.ctl {
+	min-height: 44px;
+	padding: 0 18px;
+	font: 500 12px / 1 var(--font-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--dot-ring);
+	background: var(--c-fill);
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+}
+.ctl:hover {
+	background: var(--sun-fill);
+}
+
+.credit {
+	margin: 12px 0 0;
+	font: 400 12px / 1.4 var(--font-mono);
+	color: var(--ink-2);
+}
+
+/* The same labels as plain text: works without JS and for screen readers */
+.list {
+	max-width: 512px;
+	margin: 28px auto 0;
+}
+.list h2 {
+	margin: 0 0 12px;
+	font-size: clamp(22px, 3vw, 28px);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+.list ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--line);
+}
+.list li {
+	padding: 16px 0;
+	border-bottom: 1px solid var(--line);
+}
+.list h3 {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+}
+.list li p {
+	margin: 6px 0 0;
+	color: var(--ink-2);
+}
+
+/* The native <dialog> for each point: title, Kay's text, a visible Close */
+.dialog {
+	width: min(28rem, calc(100% - 32px));
+	max-height: calc(100dvh - 32px);
+	overflow: auto;
+	margin: auto;
+	padding: 20px 20px 16px;
+	color: var(--ink);
+	background: var(--night-2);
+	border: 1px solid var(--line-2);
+}
+.dialog::backdrop {
+	background: var(--scrim);
+}
+.dialog h2 {
+	margin: 0 0 10px;
+	font-family: var(--font-display);
+	font-size: 1.35rem;
+	line-height: 1.15;
+}
+.dialog p {
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.55;
+}
+.dialog form {
+	margin-top: 16px;
+	text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scene {
+		transform: none !important;
+		transition: none;
+	}
+	.spot::after,
+	.stage[data-running="true"] .spot::after {
+		animation: none;
+	}
+	.pill,
+	.spot::before {
+		transition: none;
+	}
+}

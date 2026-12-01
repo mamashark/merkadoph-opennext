@@ -5,7 +5,7 @@ import { hasHorizontalScroll, watchErrors } from "./helpers";
 // /portfolio redirects (308), so the final status after following it is what counts.
 const ROUTES = [
 	"/", "/blogs", "/events", "/portfolio", "/services", "/promotions", "/privacy", "/terms", "/cookies",
-	"/bygg", "/digital", "/tahooo", "/bulletin", "/impact", "/search?q=taho", "/case-study", "/case-study/constellation",
+	"/bygg", "/digital", "/tahooo", "/our-story", "/bulletin", "/impact", "/search?q=taho", "/case-study", "/case-study/constellation",
 ];
 
 for (const route of ROUTES) {

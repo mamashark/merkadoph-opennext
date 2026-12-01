@@ -240,9 +240,14 @@ export function TahoooPage() {
 							</p>
 							<p>{T.brand}</p>
 						</div>
-						<p>
-							<Link href="/">← Merkado PH</Link>
-						</p>
+						<div>
+							<p>
+								<Link href="/our-story">Our story →</Link>
+							</p>
+							<p>
+								<Link href="/">← Merkado PH</Link>
+							</p>
+						</div>
 					</div>
 				</section>
 			</main>

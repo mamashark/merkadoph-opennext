@@ -141,11 +141,11 @@ export default async function CaseStudyPage() {
 										{CATEGORIES[c].label}
 									</h3>
 									<p className="mt-1 text-sm text-site-muted">{CATEGORIES[c].intro}</p>
-									<ul className="mt-4 grid gap-px border border-site-line bg-site-line sm:grid-cols-2 lg:grid-cols-3">
+									<ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 										{items.map((f) => {
 											const hasPage = !!f.walkthrough?.length;
 											return (
-												<li key={f.slug} className="cs-card flex flex-col bg-site-surface p-5 sm:p-6">
+												<li key={f.slug} className="cs-card flex flex-col border border-site-line bg-site-surface p-5 sm:p-6">
 													{f.cardShot && <ShotFigure shots={f.cardShot} captionless className="mb-4" />}
 													<p className={`${LABEL} text-site-muted`}>
 														<span className="text-accent">{STATUS_LABEL[f.status]}</span>

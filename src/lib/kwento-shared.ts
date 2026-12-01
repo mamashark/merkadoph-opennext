@@ -78,7 +78,8 @@ export function kwentoKind({ body, photos }: { body: string; photos: readonly un
  */
 export const HOUSE_PHOTO_CREDIT = "Merkado PH";
 const UNNAMED_CREDIT = /^[ \t\n\r]*(merkado ph)?[ \t\n\r]*$/i;
-export const isNamedPhotoCredit = (credit: string | null | undefined) => !UNNAMED_CREDIT.test(credit ?? "");
+/** A credit that isn't a string (or null/undefined) counts as named, as in the DB check; Zod only lets strings through. */
+export const isNamedPhotoCredit = (credit: unknown) => (typeof credit === "string" ? !UNNAMED_CREDIT.test(credit) : credit != null);
 
 type ConsentFields = { credit_name: string | null; sign_off: string | null; photos: readonly Pick<KwentoPhoto, "url" | "credit">[] };
 

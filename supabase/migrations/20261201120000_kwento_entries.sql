@@ -110,11 +110,14 @@ create table if not exists public.kwento_entries (
 	),
 	-- Consent (Arvid M3, spec §9, Kay #11). Drafts and archived rows may be incomplete.
 	constraint kwento_named_has_consent check (status <> 'published' or (credit_name is null and sign_off is null) or consent_named),
-	-- Sig O1: a photo credit that isn't empty or "Merkado PH" (any case, spaces around ignored) may name a person.
-	-- XSD regex \s = space, tab, CR, LF; the same set as isNamedPhotoCredit() and the trigger below.
+	-- Sig O1: a photo credit that isn't empty or "Merkado PH" (any case, spaces, tabs or line breaks around ignored)
+	-- may name a person.
+	-- jsonpath \s depends on the database locale, so the regex uses an explicit [ \t\n\r] class (the SQL literal keeps
+	-- the backslashes; jsonpath reads \t as a tab), the same set as isNamedPhotoCredit() and the trigger below.
+	-- A credit that is not a string or null (an object, number or boolean) counts as named.
 	constraint kwento_photo_credits_have_consent check (
 		status <> 'published' or consent_named
-		or not jsonb_path_exists(photos, '$[*].credit ? (!(@ like_regex "^\\s*(merkado ph)?\\s*$" flag "i"))')
+		or not jsonb_path_exists(photos, '$[*].credit ? ((@.type() != "string" && @.type() != "null") || !(@ like_regex "^[ \t\n\r]*(merkado ph)?[ \t\n\r]*$" flag "i"))')
 	),
 	constraint kwento_photos_have_attestation check (status <> 'published' or jsonb_array_length(photos) = 0 or photo_people is not null),
 	constraint kwento_story_has_attestation check (status <> 'published' or story_people is not null)
@@ -149,7 +152,8 @@ create index if not exists kwento_entries_home_idx on public.kwento_entries (kin
 -- re-confirmation keeps it: the save action stamps consent_named_at / photo_people_at with now(), and only a stamp
 -- later than the stored one counts (Sig O2; null, an older or the same stamp resets).
 --   * consent_named → false when credit_name or sign_off changes to a different non-null value, or a photo credit
---     appears that wasn't there before (empty and "Merkado PH", any case, don't count; same as isNamedPhotoCredit()).
+--     appears that wasn't there before (empty and "Merkado PH", any case, don't count; same as isNamedPhotoCredit()
+--     and kwento_photo_credits_have_consent; a non-string credit is compared as its JSON text, so it counts as named).
 --   * photo_people → null when photos gains a url that old.photos didn't have.
 -- Removing a name or a photo never resets anything (less is shown). SECURITY INVOKER, empty search_path, like
 -- set_updated_at() and content_tags_sync().

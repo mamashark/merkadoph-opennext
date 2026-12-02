@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { OUR_STORY } from "@/lib/our-story-content";
 import styles from "./our-story.module.css";
@@ -27,8 +28,9 @@ const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => 
  * its dialog (Esc or Close shuts it, focus returns to the point). The tour pauses while the visitor hovers or focuses
  * the picture or has a dialog open, has a Pause/Play button, and is off (no zoom, no pulsing) under
  * prefers-reduced-motion until Play is pressed.
+ * `kwento` maps a hotspot id to its Kwentong Sari-Sari story: the dialog then shows "Kwento about this →" (spec v3 §5.3).
  */
-export function Tindahan() {
+export function Tindahan({ kwento = {} }: { kwento?: Partial<Record<string, string>> }) {
 	const hydrated = useHydrated();
 	const reduced = usePrefersReducedMotion();
 	// "auto" follows the visitor's motion setting; Pause/Play overrides it.
@@ -127,6 +129,11 @@ export function Tindahan() {
 					<h2 id="our-story-dialog-title">{hotspots[current].title}</h2>
 					<p>{hotspots[current].text}</p>
 					<form method="dialog">
+						{kwento[hotspots[current].id] && (
+							<Link href={kwento[hotspots[current].id]!} className={styles.kwentoLink}>
+								Kwento about this →
+							</Link>
+						)}
 						<button type="submit" className={styles.ctl}>
 							Close
 						</button>

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { OUR_STORY } from "@/lib/our-story-content";
+import { getKwentoHotspotLinks, type HotspotId } from "@/lib/kwento";
+import { kwentoPath } from "@/lib/kwento-shared";
 import { breadcrumbs, pageMetadata } from "@/lib/seo";
 import { SiteShell } from "@/components/site/site-shell";
 import { JsonLd } from "@/components/site/json-ld";
@@ -20,8 +23,17 @@ export async function ourStoryMetadata(): Promise<Metadata> {
 /**
  * Our story (phase 1: Exhibit 2, the tindahan), in the homepage's theme like /tahooo.
  * Content: src/lib/our-story-content.ts. Spec: Buhay Merkado.
+ * A hotspot links to a Kwentong Sari-Sari story only when a published story is linked to it in the admin (spec v3 §5.3):
+ * in its dialog and in the list under the picture (the no-JS version). With no links the page looks as before, and a
+ * failed query never breaks the page (an empty map). Saving a story purges /our-story (the "kwento" cache group).
  */
-export function OurStoryPage() {
+export async function OurStoryPage() {
+	const links = await getKwentoHotspotLinks().catch((err: unknown) => {
+		// Contained (the page renders without links), but logged so an outage isn't silent (Arvid m5).
+		console.error("[our-story] Kwento hotspot links failed to load:", err instanceof Error ? err.message : err);
+		return {} as Partial<Record<HotspotId, string>>;
+	});
+	const hrefs: Partial<Record<string, string>> = Object.fromEntries(Object.entries(links).flatMap(([id, slug]) => (slug ? [[id, kwentoPath(slug)]] : [])));
 	return (
 		<SiteShell>
 			<JsonLd data={breadcrumbs([{ name: S.name, path: PATH }])} />
@@ -37,7 +49,7 @@ export function OurStoryPage() {
 						<p className={styles.caption}>
 							<span lang="tl">{S.caption.tl}</span> <span lang="sv">{S.caption.sv}</span> {S.caption.rest}
 						</p>
-						<Tindahan />
+						<Tindahan kwento={hrefs} />
 						<p className={styles.credit}>{S.credit}</p>
 					</section>
 
@@ -48,6 +60,13 @@ export function OurStoryPage() {
 								<li key={h.id}>
 									<h3>{h.title}</h3>
 									<p>{h.text}</p>
+									{hrefs[h.id] && (
+										<p className={styles.kwento}>
+											<Link href={hrefs[h.id]!}>
+												Kwento about this<span className="sr-only">: {h.title}</span> →
+											</Link>
+										</p>
+									)}
 								</li>
 							))}
 						</ul>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronRight, Folder, FolderPlus, HardDrive, ImageOff, Search, Trash2, Upload } from "lucide-react";
 import { createFolderAction, deleteMediaAction, uploadMediaAction } from "./actions";
 import { requireAdmin } from "@/lib/auth";
-import { cleanFolder, formatBytes, listBuckets, listFolder, type MediaListing } from "@/lib/media";
+import { cleanFolder, formatBytes, isListOnlyBucket, listBuckets, listFolder, type MediaListing } from "@/lib/media";
 import { PageHeader } from "@/components/admin/page-header";
 import { FlashMessage } from "@/components/ui/alert";
 import { ConfirmButton } from "@/components/ui/confirm-button";
@@ -30,8 +30,10 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
 	const params = await searchParams;
 	const str = (key: string) => (typeof params[key] === "string" ? (params[key] as string) : "");
 
-	const buckets = await listBuckets();
+	const buckets = await listBuckets({ listOnly: true });
 	const bucket = buckets.includes(str("bucket")) ? str("bucket") : buckets[0];
+	// Kwentong Sari-Sari photos are listed only (Sig M4): they are added and deleted from the story's editor.
+	const readOnly = !!bucket && isListOnlyBucket(bucket);
 
 	let listing: MediaListing | null = null;
 	let loadError = "";
@@ -112,36 +114,46 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
 								))}
 							</nav>
 
-							<div className="flex flex-col gap-2 sm:flex-row">
-								<form action={createFolderAction} className="flex gap-2">
-									<input type="hidden" name="bucket" value={bucket} />
-									<input type="hidden" name="path" value={path} />
-									<input name="name" required maxLength={60} placeholder="New folder" aria-label="New folder name" className={`${inputClass} h-10 sm:w-40`} />
-									<SubmitButton variant="secondary" pendingLabel="Creating…">
-										<FolderPlus className="h-4 w-4" aria-hidden /> Create
-									</SubmitButton>
-								</form>
-								<form action={uploadMediaAction} className="flex flex-col gap-1.5">
-									<div className="flex gap-2">
+							{readOnly ? (
+								<p className="max-w-md text-sm text-slate-600 dark:text-slate-400">
+									Story photos are listed here only. Add, remove or withdraw them in{" "}
+									<Link href="/admin/kwento" className="font-medium text-teal-700 underline dark:text-teal-300">
+										Kwentong Sari-Sari
+									</Link>
+									, so they leave the site and its caches when a story is withdrawn.
+								</p>
+							) : (
+								<div className="flex flex-col gap-2 sm:flex-row">
+									<form action={createFolderAction} className="flex gap-2">
 										<input type="hidden" name="bucket" value={bucket} />
 										<input type="hidden" name="path" value={path} />
-										<input
-											type="file"
-											name="files"
-											multiple
-											required
-											accept={UPLOAD_ACCEPT}
-											aria-label="WebP images to upload"
-											aria-describedby="upload-rules"
-											className="block w-full min-w-0 text-sm text-slate-600 dark:text-slate-400 file:mr-3 file:h-10 file:rounded-lg file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:px-3 file:text-sm file:font-medium file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 dark:hover:file:bg-slate-700 sm:w-56"
-										/>
-										<SubmitButton variant="accent" pendingLabel="Uploading…">
-											<Upload className="h-4 w-4" aria-hidden /> Upload
+										<input name="name" required maxLength={60} placeholder="New folder" aria-label="New folder name" className={`${inputClass} h-10 sm:w-40`} />
+										<SubmitButton variant="secondary" pendingLabel="Creating…">
+											<FolderPlus className="h-4 w-4" aria-hidden /> Create
 										</SubmitButton>
-									</div>
-									<UploadRulesNote id="upload-rules" />
-								</form>
-							</div>
+									</form>
+									<form action={uploadMediaAction} className="flex flex-col gap-1.5">
+										<div className="flex gap-2">
+											<input type="hidden" name="bucket" value={bucket} />
+											<input type="hidden" name="path" value={path} />
+											<input
+												type="file"
+												name="files"
+												multiple
+												required
+												accept={UPLOAD_ACCEPT}
+												aria-label="WebP images to upload"
+												aria-describedby="upload-rules"
+												className="block w-full min-w-0 text-sm text-slate-600 dark:text-slate-400 file:mr-3 file:h-10 file:rounded-lg file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:px-3 file:text-sm file:font-medium file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 dark:hover:file:bg-slate-700 sm:w-56"
+											/>
+											<SubmitButton variant="accent" pendingLabel="Uploading…">
+												<Upload className="h-4 w-4" aria-hidden /> Upload
+											</SubmitButton>
+										</div>
+										<UploadRulesNote id="upload-rules" />
+									</form>
+								</div>
+							)}
 						</div>
 
 						{/* Search + sort (URL-driven) */}
@@ -180,7 +192,7 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
 									<div className="flex flex-col items-center justify-center py-16 text-center">
 										<ImageOff className="h-10 w-10 text-slate-400 dark:text-slate-600" aria-hidden />
 										<p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">{q ? "No files match your search" : "This folder is empty"}</p>
-										<p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{q ? "Try a different name." : "Upload images or create a folder to get started."}</p>
+										<p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{q ? "Try a different name." : readOnly ? "Story photos appear here once they are added in a story." : "Upload images or create a folder to get started."}</p>
 									</div>
 								) : (
 									<ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -209,20 +221,22 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
 														<p className="text-[11px] text-slate-500 dark:text-slate-400">{formatBytes(file.size)}</p>
 													</div>
 													<CopyButton value={file.url} />
-													<form action={deleteMediaAction}>
-														<input type="hidden" name="bucket" value={bucket} />
-														<input type="hidden" name="path" value={path} />
-														<input type="hidden" name="file" value={file.path} />
-														<ConfirmButton
-															message={`Delete ${file.name}? Posts that use this image will show a broken image.`}
-															label="Delete image"
-															variant="secondary"
-															size="icon"
-															className={dangerIconClass}
-														>
-															<Trash2 className="h-4 w-4" aria-hidden />
-														</ConfirmButton>
-													</form>
+													{!readOnly && (
+														<form action={deleteMediaAction}>
+															<input type="hidden" name="bucket" value={bucket} />
+															<input type="hidden" name="path" value={path} />
+															<input type="hidden" name="file" value={file.path} />
+															<ConfirmButton
+																message={`Delete ${file.name}? Posts that use this image will show a broken image.`}
+																label="Delete image"
+																variant="secondary"
+																size="icon"
+																className={dangerIconClass}
+															>
+																<Trash2 className="h-4 w-4" aria-hidden />
+															</ConfirmButton>
+														</form>
+													)}
 												</div>
 											</li>
 										))}

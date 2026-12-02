@@ -5,6 +5,7 @@ import { getPublicEvents, type EventSummary } from "@/lib/events";
 import { entryYear, getImpactTimeline, portfolioCover, type PortfolioSummary } from "@/lib/portfolio";
 import { getPublicPromotions, type PromotionSummary } from "@/lib/promotions";
 import { getHomeBulletin, getPublicBulletin, type BulletinCard } from "@/lib/bulletin";
+import { getHomeKwento } from "@/lib/kwento";
 import { issuedBy, itemPath } from "@/lib/bulletin-shared";
 import { BUSINESSES, type Business, type BusinessId } from "@/lib/businesses";
 import { HIGHLIGHTS, type HighlightId } from "@/lib/highlights";
@@ -24,6 +25,7 @@ import type { ConstellationColor, ConstellationHub, ConstellationItem } from "@/
 import { HighlightsStage } from "./highlights-stage";
 import type { WorldInfo } from "./highlights-world";
 import { ChipFilter } from "./chip-filter";
+import { KwentoBand } from "./kwento-band";
 import styles from "./highlights.module.css";
 
 /** The old shop now lives here. */
@@ -35,7 +37,12 @@ const PER_TYPE = 10;
 /** Tags used for housekeeping, never shown as a category. */
 const HIDDEN_TAGS = new Set(["sample", ANNOUNCEMENT_TAG.toLowerCase()]);
 
-const safe = <T,>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
+/** A homepage section's data, or its fallback when the query fails: the page still renders, and the failure is logged (one line, no data; Arvid m5). */
+const safe = <T,>(p: Promise<T>, fallback: T) =>
+	p.catch((err: unknown) => {
+		console.error("[home] a section failed to load:", err instanceof Error ? err.message : err);
+		return fallback;
+	});
 /** A small, optimized cover for a 28px tile (Next image optimizer; 64px covers 2× screens). */
 const thumb = (url: string | null | undefined) => (url ? `/_next/image?url=${encodeURIComponent(url)}&w=64&q=75` : undefined);
 const firstTag = (tags: string[] | null | undefined) => (tags ?? []).find((t) => !HIDDEN_TAGS.has(t.toLowerCase()));
@@ -65,7 +72,7 @@ type Offering = { id: string; slug: string; title: string; excerpt: string; imag
 type Biz = { b: Business; excerpt: string; cover?: string; coverAlt: string; offerings: Offering[] };
 
 export async function HighlightsHome() {
-	const [blogsRes, pinned, notices, noticeCount, upcoming, past, impact, promotions, seo] = await Promise.all([
+	const [blogsRes, pinned, notices, noticeCount, upcoming, past, impact, promotions, kwento, seo] = await Promise.all([
 		safe(getPublishedBlogs(1, PER_TYPE), { blogs: [] as BlogSummary[], total: 0 }),
 		safe(getPublishedBlogByTitle(PINNED_BLOG_TITLE), null),
 		safe(getHomeBulletin(6), [] as BulletinCard[]),
@@ -73,7 +80,9 @@ export async function HighlightsHome() {
 		safe(getPublicEvents("upcoming", 1, PER_TYPE), { events: [] as EventSummary[], total: 0 }),
 		safe(getPublicEvents("past", 1, RECENT_EVENTS), { events: [] as EventSummary[], total: 0 }),
 		safe(getImpactTimeline(), [] as PortfolioSummary[]),
-safe(getPublicPromotions("current", 1, 4), { promotions: [] as PromotionSummary[], total: 0 }),
+		safe(getPublicPromotions("current", 1, 4), { promotions: [] as PromotionSummary[], total: 0 }),
+		// Kwentong Sari-Sari band: nothing is shown when no story is published, or when the query fails.
+		safe(getHomeKwento(), { text: null, photo: null }),
 		getSeoSettings(),
 	]);
 
@@ -690,6 +699,9 @@ safe(getPublicPromotions("current", 1, 4), { promotions: [] as PromotionSummary[
 						</div>
 					</section>
 				)}
+
+				{/* Kwentong Sari-Sari: one text story and one photo story (spec v3 §3); renders nothing when there are none */}
+				<KwentoBand text={kwento.text} photo={kwento.photo} />
 
 				{/* Contact (the business pages' default button links to /#contact) */}
 				<section className={styles.contact} id="contact" aria-labelledby="contact-title">

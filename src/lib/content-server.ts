@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { CAPTION_MAX } from "@/lib/blog-layout";
 import { MEDIA_URL, SUPABASE_URL, toSitePath } from "@/lib/env";
+import { markdownUrls, mediaUrlRules } from "@/lib/media-urls";
 import { revalidatePath } from "next/cache";
 import { purgeContent, type ContentTag } from "@/lib/cache";
 import { audit } from "@/lib/audit";
@@ -36,44 +37,32 @@ export function optionalLink(formData: FormData, key: string): string | null {
 
 export function optionalUrl(formData: FormData, key: string): string | null {
 	const value = text(formData, key, 1000);
-	return value && isHttpUrl(value) ? value : null;
-}
-
-/**
- * Our media library. Since 2026-11-27 it lives in Cloudflare R2 at MEDIA_URL (`<MEDIA_URL>/<bucket>/<path>`); before
- * that it was Supabase Storage (`<SUPABASE_URL>/storage/v1/object/public/<bucket>/<path>`). Old URLs are still
- * accepted (an admin form opened before the move) and stored in the new form, see `toMediaUrl`.
- */
-const MEDIA_ORIGIN = new URL(MEDIA_URL).origin;
-const LEGACY_ORIGIN = new URL(SUPABASE_URL).origin;
-const LEGACY_PATH = "/storage/v1/object/public/";
-
-/** The R2 form of a media URL: legacy Supabase public URLs are moved to MEDIA_URL with the same `<bucket>/<path>`. */
-export function toMediaUrl(u: URL): string {
-	if (u.origin === LEGACY_ORIGIN && u.pathname.startsWith(LEGACY_PATH)) return `${MEDIA_ORIGIN}/${u.pathname.slice(LEGACY_PATH.length)}${u.search}`;
-	return `${u.origin}${u.pathname}${u.search}`;
-}
-
-/**
- * True for a public file in our media library. Parsed, not prefix-matched (Sig F4): our origin, a path below the
- * root, and no path tricks (`..`, encoded dots/slashes, backslashes, whitespace) that could point elsewhere.
- */
-export function isMediaUrl(value: string): boolean {
-	if (!value || value.length > 1000 || /[\s\\]|\.\.|%2e|%2f|%5c/i.test(value)) return false;
+	// Never a kwento story's photo (Sig M4): covers, sources and links elsewhere can't point into kwento/.
+	if (!value || !isHttpUrl(value) || isKwentoMediaUrl(value)) return null;
+	// Stored as the browser reads it (Sig R1): "https:host/…" and similar shorthands become their normal form.
 	try {
-		const u = new URL(value);
-		if (u.username || u.password) return false;
-		if (u.origin === MEDIA_ORIGIN) return u.pathname.length > 1;
-		return u.origin === LEGACY_ORIGIN && u.pathname.startsWith(LEGACY_PATH) && u.pathname.length > LEGACY_PATH.length;
+		return new URL(value).href;
 	} catch {
-		return false;
+		return null;
 	}
+}
+
+/** Media library URL rules (src/lib/media-urls.ts, unit-tested): normalising, our library, and never a kwento photo. */
+export const { toMediaUrl, isMediaUrl, isKwentoMediaUrl, isSharedMediaUrl } = mediaUrlRules(MEDIA_URL, SUPABASE_URL);
+
+/**
+ * A Markdown body (blog posts and the other content types) may not link or embed a kwento photo either (Sig S1).
+ * Throws like "Title is required." does, so nothing is saved (the admin error page shows; the reason is in the log).
+ * The Markdown renderer drops such images and links as well (src/components/blog/markdown.tsx).
+ */
+export function assertNoKwentoUrls(markdown: string): void {
+	if (markdownUrls(markdown).some(isKwentoMediaUrl)) throw new Error("The text links to a Kwentong Sari-Sari photo. Story photos can't be used elsewhere: remove that link or image and save again.");
 }
 
 /** A text field cut to `max` characters (never rejected, so a long caption doesn't lose the whole photo). */
 const clipped = (max: number) => z.unknown().transform((v) => (typeof v === "string" ? v.trim().slice(0, max) : ""));
 /** A media library URL, stored in its normalised form (Sig R3). */
-const mediaUrlSchema = z.string().trim().refine(isMediaUrl).transform((v) => toMediaUrl(new URL(v)));
+const mediaUrlSchema = z.string().trim().refine(isSharedMediaUrl).transform((v) => toMediaUrl(new URL(v)));
 /** Zod schemas for media inputs (Strict rule 5; Sig F5). Portfolio descriptions keep 500; blog captions use CAPTION_MAX. */
 export const galleryItemSchema = z.object({ url: mediaUrlSchema, alt: clipped(200), description: clipped(500) });
 export const blogPhotoSchema = z.object({ url: mediaUrlSchema, alt: clipped(200), caption: clipped(CAPTION_MAX) });
@@ -81,7 +70,7 @@ export const blogPhotoSchema = z.object({ url: mediaUrlSchema, alt: clipped(200)
 /** A URL from our media library, or null (anything else is dropped, never stored). */
 export function mediaUrl(formData: FormData, key: string): string | null {
 	const value = text(formData, key, 1000);
-	return isMediaUrl(value) ? toMediaUrl(new URL(value)) : null;
+	return isSharedMediaUrl(value) ? toMediaUrl(new URL(value)) : null;
 }
 
 /** A gallery field (GalleryField's JSON): media library images only, trimmed, at most `max`. Bad input → []. */
@@ -138,10 +127,12 @@ export function resolvePublishing(formData: FormData, existing: { status: Conten
 
 /** Fields every content type shares. */
 export function commonFields(formData: FormData) {
+	const content = String(formData.get("content") ?? "").slice(0, 200_000);
+	assertNoKwentoUrls(content);
 	return {
 		title: text(formData, "title", 200),
 		excerpt: optional(text(formData, "excerpt", 500)),
-		content: String(formData.get("content") ?? "").slice(0, 200_000),
+		content,
 		cover_image_url: optionalUrl(formData, "cover_image_url"),
 		cover_image_alt: optional(text(formData, "cover_image_alt", 200)),
 		tags: readTags(formData.get("tags")),

@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { runKwentoRetention } from "@/lib/kwento-admin";
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Unpaid Stripe/PayPal orders older than this were abandoned at the payment page. */
@@ -8,6 +9,13 @@ const ABANDONED_AFTER_MS = DAY;
 const LOG_RETENTION_DAYS = 180;
 /** Contact form messages: 24 months, as stated in the privacy policy. */
 const MESSAGE_RETENTION_DAYS = 730;
+/**
+ * Kwentong Sari-Sari retention (Kay #11, Dana D3; src/lib/kwento-admin.ts runKwentoRetention): withdrawn stories are
+ * deleted 24 months after withdrawal, never-published drafts after 12 months untouched, each with its R2 photos,
+ * redirects and audit summaries. Off until Kay's OK: switch it on here. Until then the Mon/Thu cron runs it as a dry
+ * run (Kay 2026-12-02, Arvid m10): it only counts what would be deleted and logs the counts; nothing is deleted.
+ */
+const KWENTO_RETENTION_ENABLED = false;
 
 /**
  * Housekeeping run by the scheduled cron (cloudflare-worker.js → /api/cron/keepalive).
@@ -48,5 +56,10 @@ export async function runMaintenance(): Promise<Record<string, number | string>>
 	// Guest wishlists: 60 days after saving (the device cookie lasts 30 days from last use).
 	const wish = await db.from("wishlist_items").delete({ count: "exact" }).not("guest_token_hash", "is", null).lt("created_at", ago(60));
 	out.wishlist_items = wish.error ? `error: ${wish.error.message}` : (wish.count ?? 0);
+
+	const kwento = await runKwentoRetention({ dryRun: !KWENTO_RETENTION_ENABLED }).catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
+	for (const [k, v] of Object.entries(kwento)) out[`kwento_${k}`] = typeof v === "boolean" ? String(v) : v;
+	// Counts only (no ids, no titles): what the switch would delete, so Kay can decide on evidence.
+	if (!KWENTO_RETENTION_ENABLED) console.log("[maintenance] kwento retention dry run", JSON.stringify(kwento));
 	return out;
 }

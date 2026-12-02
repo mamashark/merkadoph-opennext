@@ -1,5 +1,10 @@
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { MEDIA_URL, SUPABASE_URL } from "@/lib/env";
+import { mediaUrlRules } from "@/lib/media-urls";
+
+/** Kwento story photos are never shown or linked from other content (Sig M4/S1); the save actions refuse them too. */
+const { isKwentoMediaUrl } = mediaUrlRules(MEDIA_URL, SUPABASE_URL);
 
 const isImageOnly = (node: { children?: Array<{ type: string; tagName?: string; value?: string }> } | undefined) =>
 	!!node?.children?.length &&
@@ -18,7 +23,7 @@ const components: Components = {
 		return <p>{children}</p>;
 	},
 	img({ src, alt }) {
-		if (typeof src !== "string" || !src) return null;
+		if (typeof src !== "string" || !src || isKwentoMediaUrl(src)) return null;
 		return (
 			<figure>
 				{/* eslint-disable-next-line @next/next/no-img-element -- dimensions of content images are unknown */}
@@ -28,6 +33,7 @@ const components: Components = {
 		);
 	},
 	a({ href, children }) {
+		if (typeof href === "string" && isKwentoMediaUrl(href)) return <>{children}</>;
 		const external = typeof href === "string" && /^https?:\/\//.test(href);
 		return (
 			<a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>

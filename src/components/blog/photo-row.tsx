@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { BlogPhoto } from "@/lib/blog-layout";
+import { useSnapTrack } from "@/components/site/use-snap-track";
 
 const MONO = "font-[family-name:var(--font-plex-mono)]";
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -12,57 +13,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * The post's photo row (Kay, 2026-11-24: Nike "Related Stories" style, replacing the one-at-a-time slideshow).
  * Big photos in a row with the caption under each; round ‹ › top right; a slim position bar under it.
  * Native scroll with snap points, so swipe and trackpad work; focus the row and use ← → / Home / End. No autoplay and
- * no zoom (approved rules). Rendered on the server too (client component), so every photo is in the HTML.
+ * no zoom (approved rules). The scrolling logic is shared with the Kwentong Sari-Sari carousel (useSnapTrack). Rendered on the server too (client component), so every photo is in the HTML.
  */
 export function PhotoRow({ photos, heading = "Mga larawan" }: { photos: BlogPhoto[]; heading?: string }) {
-	const track = useRef<HTMLUListElement>(null);
-	const [edges, setEdges] = useState({ start: true, end: photos.length <= 1 });
-	const [bar, setBar] = useState({ left: 0, width: 100 });
+	const { track, edges, bar, measure, step, onKeyDown } = useSnapTrack(photos.length);
 	const headingId = useId();
-	/** Where a button or key press last sent the row, until the scroll gets there: a fast double press moves two photos. */
-	const target = useRef<number | null>(null);
-	const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-	const measure = useCallback(() => {
-		const el = track.current;
-		if (!el) return;
-		const max = el.scrollWidth - el.clientWidth;
-		setEdges({ start: el.scrollLeft <= 2, end: el.scrollLeft >= max - 2 });
-		// Arrived (or the visitor scrolled themselves): read the position from the row again.
-		clearTimeout(settle.current);
-		settle.current = setTimeout(() => (target.current = null), 150);
-		const width = el.scrollWidth ? (el.clientWidth / el.scrollWidth) * 100 : 100;
-		setBar({ width, left: max > 0 ? (el.scrollLeft / max) * (100 - width) : 0 });
-	}, []);
-
-	useEffect(() => {
-		const el = track.current;
-		if (!el) return;
-		measure();
-		const ro = new ResizeObserver(measure);
-		ro.observe(el);
-		return () => ro.disconnect();
-	}, [measure]);
-
-	/** Scroll so photo `i` starts at the row's left edge. */
-	const goTo = (i: number) => {
-		const el = track.current;
-		const item = el?.children[Math.max(0, Math.min(photos.length - 1, i))] as HTMLElement | undefined;
-		if (!el || !item) return;
-		target.current = Math.max(0, Math.min(photos.length - 1, i));
-		el.scrollTo({ left: item.offsetLeft - el.offsetLeft, behavior: reduce() ? "auto" : "smooth" });
-	};
-	/** The photo currently at the left edge. */
-	const current = () => {
-		if (target.current !== null) return target.current;
-		const el = track.current;
-		if (!el) return 0;
-		const items = [...el.children] as HTMLElement[];
-		const x = el.scrollLeft + el.offsetLeft;
-		return items.reduce((best, it, i) => (Math.abs(it.offsetLeft - x) < Math.abs((items[best]?.offsetLeft ?? 0) - x) ? i : best), 0);
-	};
-	const step = (dir: 1 | -1) => goTo(current() + dir);
 
 	if (!photos.length) return null;
 
@@ -93,12 +48,7 @@ export function PhotoRow({ photos, heading = "Mga larawan" }: { photos: BlogPhot
 				onScroll={measure}
 				tabIndex={0}
 				aria-label={`${heading}: ${photos.length} photos. Use the left and right arrow keys.`}
-				onKeyDown={(e) => {
-					const to = { ArrowLeft: current() - 1, ArrowRight: current() + 1, Home: 0, End: photos.length - 1 }[e.key];
-					if (to === undefined) return;
-					e.preventDefault();
-					goTo(to);
-				}}
+				onKeyDown={onKeyDown}
 				className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-smooth scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
 			>
 				{photos.map((p, i) => (

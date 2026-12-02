@@ -79,3 +79,15 @@ export function formatDayRange(start: string | null | undefined, end: string | n
 	if (start) return `From ${formatDate(start, { dateStyle: "medium" })}`;
 	return "Ongoing";
 }
+
+/**
+ * A date known to the day, the month or the year (Kwentong Sari-Sari story dates; spec m6): "12 Mar 2024", "Mar 2024",
+ * "2024". `date` is a plain "YYYY-MM-DD" (no time zone), so it is formatted in UTC and never shifts a day.
+ */
+export function formatPartialDate(date: string | null | undefined, precision: "day" | "month" | "year" | "none", fallback = ""): string {
+	if (!date || precision === "none" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return fallback;
+	if (precision === "year") return date.slice(0, 4);
+	const d = new Date(`${date}T00:00:00Z`);
+	const opts: Intl.DateTimeFormatOptions = precision === "month" ? { month: "short", year: "numeric" } : { day: "numeric", month: "short", year: "numeric" };
+	return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...opts }).format(d);
+}

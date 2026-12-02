@@ -92,6 +92,12 @@ export async function SiteShell({
 					<div>
 						<p className="font-display text-base font-bold text-site-ink">{seo.business_name}</p>
 						<p className="mt-1 max-w-xs">Connecting ideas, people and possibilities. A Filipino-rooted creative and community platform in Sweden.</p>
+						<p className="mt-3">
+							<Link href="/kwentong-sari-sari" className="font-medium text-site-ink underline decoration-site-line-2 underline-offset-4 hover:decoration-current">
+								Kwentong Sari-Sari
+							</Link>
+							<span className="block text-xs text-site-muted">Stories from our shop at Torslanda torg</span>
+						</p>
 						<address className="mt-3 space-y-0.5 not-italic">
 							{addressLines.map((line) => (
 								<span key={line} className="block">

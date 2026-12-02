@@ -1,7 +1,8 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { MEDIA_URL } from "@/lib/env";
-import { MAX_FILES_PER_UPLOAD, uploadProblem, VIDEO_TYPES, videoProblem } from "@/lib/upload-rules";
+import { MAX_FILES_PER_UPLOAD, MAX_UPLOAD_BYTES, uploadProblem, VIDEO_TYPES, videoProblem } from "@/lib/upload-rules";
+import { storePhotoPairs, type FailedPhotoPair, type StoredPhotoPair } from "@/lib/kwento-photos";
 
 // Callers must have passed requireAdmin(): everything here writes to the public media bucket.
 
@@ -28,9 +29,17 @@ const PLACEHOLDER = ".emptyFolderPlaceholder";
  * the one R2 bucket `merkadoph-media` (binding MEDIA), so every old Supabase path kept its place: `blogs/<path>`.
  */
 const BUCKETS = ["blogs"] as const;
+/**
+ * Prefixes shown in Admin → Media but never written there (Sig M4): no upload, new folder or delete. Kwentong
+ * Sari-Sari photos are written only by the kwento upload action (random keys, a one-day cache) and deleted only by
+ * the kwento withdraw / delete / tidy steps, so a photo can always leave the caches within a day after withdrawal.
+ */
+const LIST_ONLY_BUCKETS = ["kwento"] as const;
 
 /** One year, never revalidated: file names are never reused (uploads never overwrite). */
 const CACHE_CONTROL = "public, max-age=31536000, immutable";
+/** Kwento photos (Arvid B1, Kay #8): a day, no `immutable`, so a withdrawn photo leaves edge and browser caches within 24 h. */
+export const KWENTO_CACHE_CONTROL = "public, max-age=86400";
 
 async function r2(): Promise<R2Bucket> {
 	const bucket = getCloudflareContext().env.MEDIA as R2Bucket | undefined;
@@ -77,10 +86,14 @@ function cleanFileName(name: string): string {
 	return `${base || "image"}${ext ? "." + ext : ""}`;
 }
 
-export async function listBuckets(): Promise<string[]> {
-	return [...BUCKETS];
+/** The writable buckets; with `listOnly`, also the ones Admin → Media may only list (the media page, not the picker). */
+export async function listBuckets(opts: { listOnly?: boolean } = {}): Promise<string[]> {
+	return opts.listOnly ? [...BUCKETS, ...LIST_ONLY_BUCKETS] : [...BUCKETS];
 }
 
+export const isListOnlyBucket = (bucket: string) => (LIST_ONLY_BUCKETS as readonly string[]).includes(bucket);
+
+/** A bucket uploads, deletes and new folders may write to. List-only buckets are refused here (Sig M4). */
 export async function assertBucket(bucket: string): Promise<string> {
 	if (!(BUCKETS as readonly string[]).includes(bucket)) throw new Error(`Unknown media bucket: ${bucket}`);
 	return bucket;
@@ -123,10 +136,10 @@ export async function listFolder(bucket: string, folder: string): Promise<MediaL
 }
 
 /** Writes a new object only if the key is free (If-None-Match: *). Returns false on a name clash. */
-async function putNew(key: string, body: ArrayBuffer | Blob, contentType: string): Promise<boolean> {
+async function putNew(key: string, body: ArrayBuffer | Blob, contentType: string, opts: { cacheControl?: string } = {}): Promise<boolean> {
 	const store = await r2();
 	const written = await store.put(key, body, {
-		httpMetadata: { contentType, cacheControl: CACHE_CONTROL },
+		httpMetadata: { contentType, cacheControl: opts.cacheControl ?? CACHE_CONTROL },
 		onlyIf: new Headers({ "If-None-Match": "*" }),
 	});
 	return written !== null;
@@ -200,6 +213,103 @@ export async function createFolder(bucket: string, parent: string, name: string)
 	const path = cleanFolder(parent ? `${parent}/${slug}` : slug);
 	await (await r2()).put(`${bucket}/${path}/${PLACEHOLDER}`, new Uint8Array(0), { httpMetadata: { contentType: "text/plain" } });
 	return path;
+}
+
+/* ------------------------------ Kwentong Sari-Sari ------------------------------ */
+
+const UUID_RE = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+/** The only prefix shape the kwento code may delete (Sig M3): one story's folder, never `kwento/` or `kwento//`. */
+const KWENTO_PREFIX = new RegExp(`^kwento/${UUID_RE}/$`);
+const KWENTO_KEY = new RegExp(`^kwento/(${UUID_RE})/${UUID_RE}(-thumb)?\\.webp$`);
+
+/** The R2 folder of one story. Built only from the DB row's id. */
+export function kwentoPrefix(entryId: string): string {
+	const prefix = `kwento/${entryId}/`;
+	if (!KWENTO_PREFIX.test(prefix)) throw new Error("Invalid story id for media.");
+	return prefix;
+}
+
+/** A kwento photo URL → its R2 key, or null when it isn't a photo file of `entryId`. */
+export function kwentoKeyOf(entryId: string, url: string): string | null {
+	const base = `${MEDIA_URL}/`;
+	if (!url.startsWith(base)) return null;
+	const key = url.slice(base.length);
+	const m = KWENTO_KEY.exec(key);
+	return m && m[1] === entryId ? key : null;
+}
+
+/**
+ * Deletes every object under `<bucket>/<prefix>` (R2 list + delete, paged, ≤ 1000 keys per delete). Only one kwento
+ * story's folder is allowed (Sig M3): the full prefix must be `kwento/<uuid>/`, checked here as well as by the caller,
+ * so an empty or malformed id can never delete every story's photos. Idempotent: an empty folder deletes nothing.
+ * Returns the number of objects deleted.
+ */
+export async function deletePrefix(bucket: string, prefix: string): Promise<number> {
+	const full = `${bucket}/${prefix}`;
+	if (!KWENTO_PREFIX.test(full)) throw new Error("deletePrefix: only a kwento/<story id>/ folder can be deleted.");
+	const store = await r2();
+	let deleted = 0;
+	let cursor: string | undefined;
+	do {
+		const page = await store.list({ prefix: full, cursor, limit: 1000 });
+		const keys = page.objects.map((o) => o.key).filter((k) => k.startsWith(full));
+		if (keys.length) {
+			await store.delete(keys);
+			deleted += keys.length;
+		}
+		cursor = page.truncated ? page.cursor : undefined;
+	} while (cursor);
+	return deleted;
+}
+
+/** Deletes the given kwento photo URLs of one story (tidy on save, Sig m6: only the photos this save removed). */
+export async function deleteKwentoUrls(entryId: string, urls: string[]): Promise<number> {
+	const keys = [...new Set(urls.map((u) => kwentoKeyOf(entryId, u)).filter((k): k is string => !!k))];
+	if (keys.length) await (await r2()).delete(keys);
+	return keys.length;
+}
+
+/**
+ * Tidy on save (spec §6.3, Sig m6): deletes files in one story's folder that `keepUrls` doesn't use and that were
+ * uploaded more than `minAgeMs` ago, so photos from a failed batch or an unsaved editor are cleared without racing
+ * an upload still waiting for its save in another tab. Returns the number deleted.
+ */
+export async function tidyKwentoPrefix(entryId: string, keepUrls: string[], minAgeMs = 60 * 60 * 1000): Promise<number> {
+	const full = kwentoPrefix(entryId);
+	const keep = new Set(keepUrls.map((u) => kwentoKeyOf(entryId, u)).filter(Boolean));
+	const store = await r2();
+	const cutoff = Date.now() - minAgeMs;
+	const stale: string[] = [];
+	let cursor: string | undefined;
+	do {
+		const page = await store.list({ prefix: full, cursor, limit: 1000 });
+		for (const o of page.objects) if (o.key.startsWith(full) && !keep.has(o.key) && o.uploaded.getTime() < cutoff) stale.push(o.key);
+		cursor = page.truncated ? page.cursor : undefined;
+	} while (cursor);
+	for (let i = 0; i < stale.length; i += 1000) await store.delete(stale.slice(i, i + 1000));
+	return stale.length;
+}
+
+export type KwentoUpload = StoredPhotoPair;
+
+/**
+ * Stores resized kwento photos: `pairs` of (slide, thumbnail) WebP files made by the admin's browser, each with the
+ * browser's upload key. The checks (real WebP, ≤ 2 MB, no EXIF/XMP chunk (Sig m5), slide ≤ 1200 and thumbnail ≤ 480
+ * on the longest side, the 2:1–1:2 shape and a matching thumbnail (Arvid m7)) and the idempotent writes are in
+ * storePhotoPairs() (unit-tested). Files go to `kwento/<id>/<key>.webp` + `…-thumb.webp` with a one-day cache and never
+ * over an existing key (B5).
+ */
+export async function uploadKwentoPhotos(entryId: string, pairs: Array<{ key: string; slide: File; thumb: File }>): Promise<{ stored: StoredPhotoPair[]; failed: FailedPhotoPair[] }> {
+	const prefix = kwentoPrefix(entryId);
+	if (pairs.length * 2 > MAX_FILES_PER_UPLOAD) throw new Error(`Upload up to ${Math.floor(MAX_FILES_PER_UPLOAD / 2)} photos at a time.`);
+	const opts = { cacheControl: KWENTO_CACHE_CONTROL };
+	const read = async (f: File) => (f.size > MAX_UPLOAD_BYTES ? new Uint8Array(MAX_UPLOAD_BYTES + 1) : new Uint8Array(await f.arrayBuffer()));
+	const bodies = await Promise.all(pairs.map(async (p) => ({ key: p.key, slide: await read(p.slide), thumb: await read(p.thumb) })));
+	return storePhotoPairs(bodies, {
+		base: `${MEDIA_URL}/${prefix}`,
+		maxBytes: MAX_UPLOAD_BYTES,
+		put: async (name, body) => ((await putNew(`${prefix}${name}`, body.buffer as ArrayBuffer, "image/webp", opts)) ? "created" : "exists"),
+	});
 }
 
 export function formatBytes(bytes: number): string {

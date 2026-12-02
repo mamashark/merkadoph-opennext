@@ -13,6 +13,14 @@ const card = (f: Omit<ShowcaseFeature, "status" | "updated"> & { updated?: strin
 
 export const DIRECTORY_FEATURES: ShowcaseFeature[] = [
 	card({
+		slug: "kwentong-sari-sari",
+		title: "Kwentong Sari-Sari: stories from the shop",
+		summary: "Short stories as paper signs, receipts and photo prints. Photos are made smaller in the browser, which also removes location data, and the database refuses to publish a credited name without a consent confirmation.",
+		category: "content",
+		skills: ["full-stack", "content-architecture", "security"],
+		updated: "2026-12-02",
+	}),
+	card({
 		slug: "our-story",
 		title: "Our story: the illustrated store",
 		summary: "A commissioned illustration of the original store with seven hotspots that open short stories in native dialogs, a guided tour with a pause button and no motion when asked for less, and every story as plain text so it works without JavaScript.",

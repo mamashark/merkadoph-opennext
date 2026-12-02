@@ -221,8 +221,39 @@
 	line-height: 1.55;
 }
 .dialog form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
 	margin-top: 16px;
-	text-align: right;
+}
+/* "Kwento about this →": only when a published Kwentong Sari-Sari story is linked to the point (spec v3 §5.3). */
+.kwentoLink {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	margin-right: auto;
+	padding: 0 16px;
+	font: 500 12px / 1 var(--font-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	text-decoration: none;
+	border: 1px solid var(--line-2);
+	border-radius: 999px;
+}
+.kwentoLink:hover {
+	border-color: var(--c);
+}
+.list li .kwento {
+	margin: 4px 0 0;
+}
+.kwento a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-weight: 700;
+	text-underline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

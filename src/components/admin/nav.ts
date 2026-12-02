@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, GalleryHorizontalEnd, CalendarDays, Tag, Database, FileText, Globe, Images, Inbox, LayoutDashboard, ScrollText, ShieldCheck, ShoppingBag, TicketPercent, Users, Zap, type LucideIcon, Megaphone } from "lucide-react";
+import { BriefcaseBusiness, NotebookPen, GalleryHorizontalEnd, CalendarDays, Tag, Database, FileText, Globe, Images, Inbox, LayoutDashboard, ScrollText, ShieldCheck, ShoppingBag, TicketPercent, Users, Zap, type LucideIcon, Megaphone } from "lucide-react";
 
 export type NavLeaf = { label: string; href: string };
 export type NavItem = { label: string; icon: LucideIcon; href?: string; children?: NavLeaf[] };
@@ -47,6 +47,14 @@ export const adminNav: NavSection[] = [
 					{ label: "New item", href: "/admin/bulletin/new" },
 					{ label: "Categories", href: "/admin/bulletin/categories" },
 					{ label: "Publishers", href: "/admin/bulletin/publishers" },
+				],
+			},
+			{
+				label: "Kwentong Sari-Sari",
+				icon: NotebookPen,
+				children: [
+					{ label: "All stories", href: "/admin/kwento" },
+					{ label: "New story", href: "/admin/kwento/new" },
 				],
 			},
 			{

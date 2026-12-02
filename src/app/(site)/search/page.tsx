@@ -7,6 +7,7 @@ import { searchPublicPortfolios } from "@/lib/portfolio";
 import { searchPublicServices } from "@/lib/services";
 import { searchPublicPromotions } from "@/lib/promotions";
 import { searchPublicBulletin } from "@/lib/bulletin";
+import { KIND_LABEL, kwentoPath, searchPublicKwento } from "@/lib/kwento";
 import { isPressType, itemPath } from "@/lib/bulletin-shared";
 import { BYGG } from "@/lib/bygg-content";
 import { DIGITAL } from "@/lib/digital-content";
@@ -33,7 +34,7 @@ const short = (s: string | null | undefined, n = 180) => {
 
 export async function generateMetadata({ searchParams }: PageProps<"/search">): Promise<Metadata> {
 	const q = await readQuery(searchParams);
-	const meta = await pageMetadata({ title: q ? `Search: ${q}` : "Search", description: "Search stories, events, projects, services and notices on Merkado PH.", path: "/search" });
+	const meta = await pageMetadata({ title: q ? `Search: ${q}` : "Search", description: "Search stories, events, projects, services, notices and shop kwento on Merkado PH.", path: "/search" });
 	// Result pages are views of other pages: keep them out of search engines.
 	return { ...meta, robots: { index: false, follow: true } };
 }
@@ -46,13 +47,14 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 	let groups: Group[] = [];
 	if (ready) {
 		const none = <T,>(p: Promise<T[]>) => p.catch((): T[] => []);
-		const [blogs, events, projects, services, offers, notices] = await Promise.all([
+		const [blogs, events, projects, services, offers, notices, stories] = await Promise.all([
 			none(searchPublicBlogs(term)),
 			none(searchPublicEvents(term)),
 			none(searchPublicPortfolios(term)),
 			none(searchPublicServices(term)),
 			none(searchPublicPromotions(term)),
 			none(searchPublicBulletin(term)),
+			none(searchPublicKwento(term)),
 		]);
 		// The Bygg page is fixed content in Swedish: search its sections directly.
 		const needle = term.toLowerCase();
@@ -88,6 +90,8 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 			{ id: "services", label: "Services", swatch: "bg-blue-600", hits: services.map((s) => ({ href: `/services/${s.slug}`, title: s.title, text: short(s.excerpt), meta: s.category ?? undefined })) },
 			{ id: "bulletin", label: "Bulletin Board", swatch: "bg-brand-promo", hits: notices.filter((n) => !isPressType(n.content_type)).map((n) => ({ href: itemPath(n), title: n.title, text: short(n.excerpt), meta: [n.category.name, n.published_at ? formatDate(n.published_at) : null].filter(Boolean).join(" · ") })) },
 			{ id: "press", label: "Press & Media", swatch: "bg-blue-600", hits: notices.filter((n) => isPressType(n.content_type)).map((n) => ({ href: itemPath(n), title: n.title, text: short(n.excerpt), meta: [n.category.name, n.published_at ? formatDate(n.published_at) : null].filter(Boolean).join(" · ") })) },
+			// Story text only, never the credit (Dana m3). The original's language is unknown here: no lang attribute.
+			{ id: "kwento", label: "Kwentong Sari-Sari", swatch: "bg-[var(--site-violet)]", hits: stories.map((k) => ({ href: kwentoPath(k.slug), title: k.title, text: short(k.body), meta: KIND_LABEL[k.kind] })) },
 			{ id: "offers", label: "Offers", swatch: "bg-brand-promo", hits: offers.map((p) => ({ href: `/promotions/${p.slug}`, title: p.title, text: short(p.excerpt), meta: p.ends_at ? `Until ${formatDate(p.ends_at)}` : undefined })) },
 		].filter((g) => g.hits.length > 0);
 	}

@@ -431,7 +431,16 @@ html[data-hero-lock] {
 .accent-promotions { --accent: var(--site-coral); }
 .accent-services { --accent: var(--site-orange); }
 .accent-press { --accent: var(--site-blue); }
+.accent-kwento { --accent: var(--site-violet); }
 .accent-case-study { --accent: var(--site-blue); }
+
+/* Controls that only work with JavaScript (story carousel arrows and Expand, Copy story link): removed when scripting
+   is off, so nothing visible is inert (Quinn Q3). Same approach as .wt-controls below. */
+@media (scripting: none) {
+	.js-only {
+		display: none !important;
+	}
+}
 
 /* Case-study walkthrough (src/components/case-study/walkthrough.tsx): the steps are server-rendered with all but the first
    marked data-off. Without JavaScript every step is shown and the controls (which would do nothing) are removed. */

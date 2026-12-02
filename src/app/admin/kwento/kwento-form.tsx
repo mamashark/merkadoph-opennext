@@ -153,7 +153,7 @@ export function KwentoForm({ item }: { item?: KwentoEntry }) {
 						<input type="checkbox" name="featured_home" defaultChecked={!!i?.featured_home} className="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500 dark:border-slate-700" />
 						<span>
 							<span className="block text-sm font-medium text-slate-800 dark:text-slate-200">Homepage pick</span>
-							<span className="block text-xs text-slate-600 dark:text-slate-400">Shown first in the homepage band (when it&rsquo;s built).</span>
+							<span className="block text-xs text-slate-600 dark:text-slate-400">Shown first in the homepage band.</span>
 						</span>
 					</label>
 					<Field id="sort_order" label="Weight" hint="Optional. Higher shows first on the wall (−1000 to 1000). Default 0.">

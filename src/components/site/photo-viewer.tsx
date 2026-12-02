@@ -186,6 +186,12 @@ export function PhotoViewer({
 								go(dx < 0 ? 1 : -1);
 							}
 						}}
+						// A native image drag (Safari, mouse) ends without pointerup: forget the start so the next click isn't a swipe (Quinn Q7).
+						onPointerCancel={() => (swipeX.current = null)}
+						onDragStart={(e) => {
+							e.preventDefault();
+							swipeX.current = null;
+						}}
 					>
 						<div className="absolute inset-0 flex items-center justify-center">
 							<div className={cn("relative h-full w-full transition-opacity duration-200", size ? "opacity-100" : "opacity-0")} style={size ? { maxWidth: size.w, maxHeight: size.h } : undefined}>
@@ -196,6 +202,7 @@ export function PhotoViewer({
 									fill
 									sizes="100vw"
 									className="object-contain"
+									draggable={false}
 									priority
 									// The optimiser keeps one frame of an animated GIF (and the local preview returns 500 for it, B27): serve the original.
 									unoptimized={unoptimized || /\.gif(\?|$)/i.test(img.url)}

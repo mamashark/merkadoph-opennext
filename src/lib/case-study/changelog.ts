@@ -6,6 +6,7 @@
 import type { ChangelogEntry } from "./types";
 
 export const CHANGELOG: ChangelogEntry[] = [
+	{ date: "2026-12-02", category: "New", text: "Kwentong Sari-Sari: short stories from the former shop as paper signs, receipts and photo prints, with a photo carousel and full-screen viewer. A credited name needs a consent confirmation before it can be published, and a story can be withdrawn together with its photos." },
 	{ date: "2026-12-02", category: "Performance", text: "The business pages and the coming-soon page load about 22% less CSS: the homepage stylesheet is no longer bundled into them. Every element was compared before and after with no visual change, and a test now guards the split." },
 	{ date: "2026-12-01", category: "New", text: "Our story: the original sari-sari store as a commissioned illustration, with seven hotspots that open short stories, a guided tour you can pause, and every story also as plain text." },
 	// Release day of the "Behind the Build" rebuild (Kay, 2026-12-01).

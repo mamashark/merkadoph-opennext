@@ -56,6 +56,8 @@ export function PhotoViewer({
 	/** Real size of the shown photo, to cap the display size (the optimizer never enlarges). */
 	const [natural, setNatural] = useState<{ url: string; w: number; h: number } | null>(null);
 	const swipeX = useRef<number | null>(null);
+	/** Set by a swipe, so the click that ends it doesn't count as a click on the backdrop. */
+	const swiped = useRef(false);
 	const open = index !== null;
 	const count = items.length;
 
@@ -88,9 +90,11 @@ export function PhotoViewer({
 		return () => window.clearTimeout(t);
 	}, [slideshow, open, playing, index, count, go]);
 
-	// Keep the active thumbnail in view.
+	// Keep the active thumbnail in view; instantly with prefers-reduced-motion (Ally 2).
 	useEffect(() => {
-		if (index !== null) thumbs.current[index]?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+		if (index === null) return;
+		const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+		thumbs.current[index]?.scrollIntoView({ block: "nearest", inline: "center", behavior });
 	}, [index]);
 
 	const img = index !== null ? items[index] : null;
@@ -117,8 +121,12 @@ export function PhotoViewer({
 					setPlaying((p) => !p);
 				}
 			}}
-			// A click on the backdrop area (not on controls or the photo) closes the viewer.
-			onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
+			// A click on the empty area around the photo closes the viewer (Quinn Q2): anything but the photo, a control,
+			// the title bar or the caption. The layout wrappers fill the dialog, so a target check alone never matched.
+			onClick={(e) => {
+				if (swiped.current) return void (swiped.current = false);
+				if (!(e.target as Element).closest("img, button, a, input, p, [data-viewer-keep]")) ref.current?.close();
+			}}
 			className="m-0 h-dvh max-h-none w-screen max-w-none bg-stone-950/95 p-0 text-white backdrop:bg-black/70"
 		>
 			{img && (
@@ -144,12 +152,18 @@ export function PhotoViewer({
 
 					<div
 						className="relative min-h-0 flex-1 touch-pan-y select-none"
-						onPointerDown={(e) => (swipeX.current = e.clientX)}
+						onPointerDown={(e) => {
+							swipeX.current = e.clientX;
+							swiped.current = false;
+						}}
 						onPointerUp={(e) => {
 							if (swipeX.current === null) return;
 							const dx = e.clientX - swipeX.current;
 							swipeX.current = null;
-							if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+							if (Math.abs(dx) > 50) {
+								swiped.current = true;
+								go(dx < 0 ? 1 : -1);
+							}
 						}}
 					>
 						<div className="absolute inset-0 flex items-center justify-center">
@@ -182,12 +196,12 @@ export function PhotoViewer({
 						)}
 					</div>
 
-					<div className="mx-auto w-full max-w-3xl px-4 pt-3 text-center text-sm leading-relaxed text-stone-200 sm:px-6" aria-live="polite">
+					<div data-viewer-keep="" className="mx-auto w-full max-w-3xl px-4 pt-3 text-center text-sm leading-relaxed text-stone-200 sm:px-6" aria-live="polite">
 						{caption || img.alt}
 					</div>
 
 					{count > 1 && (
-						<ul className="mx-auto flex max-w-full gap-2 overflow-x-auto px-4 py-3 sm:px-6" aria-label="All photos">
+						<ul data-viewer-keep="" className="mx-auto flex max-w-full gap-2 overflow-x-auto px-4 py-3 sm:px-6" aria-label="All photos">
 							{items.map((t, i) => (
 								<li key={`${t.url}-${i}`} className="shrink-0">
 									<button

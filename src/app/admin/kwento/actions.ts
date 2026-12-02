@@ -196,6 +196,14 @@ export async function uploadKwentoPhotosAction(formData: FormData): Promise<Resu
 			row.id,
 			slides.map((slide, i) => ({ key: keys[i], slide, thumb: thumbs[i] })),
 		);
+		// Sig S3: a Withdraw that landed during the upload has deleted the folder already; remove the new files too.
+		if (data.stored.length) {
+			const now = await adminGetKwento(row.id);
+			if (!now || now.status === "archived") {
+				await deleteKwentoUrls(row.id, data.stored.flatMap((p) => [p.url, p.thumb_url]));
+				return { ok: false, error: "This story was withdrawn. Restore it as a draft first." };
+			}
+		}
 		if (data.stored.length) {
 			await audit({ kind: "admin", action: "media.upload", entity: "kwento_entries", entityId: row.id, summary: `Uploaded ${data.stored.length} story photo${data.stored.length === 1 ? "" : "s"}.` });
 		}

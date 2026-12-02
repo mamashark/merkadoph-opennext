@@ -43,7 +43,7 @@ export function StoryView({ story, shareUrl, related = [] }: { story: StoryViewD
 						<li key={t}>
 							<Link
 								href={`/kwentong-sari-sari?${new URLSearchParams({ tag: t })}`}
-								className="inline-flex min-h-8 items-center px-3 font-label text-xs text-site-ink [background:var(--kwento-tape)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+								className="inline-flex min-h-11 items-center px-3.5 font-label text-xs text-site-ink [background:var(--kwento-tape)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 							>
 								{t}
 							</Link>

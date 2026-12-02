@@ -168,7 +168,8 @@ export async function saveKwento(formData: FormData) {
 
 	if (drifted) back(savedId, { error: "consent-reset" });
 	if (held) back(savedId, { error: held, notice: "held" });
-	const notice = !previous ? "created" : prev === "archived" ? "restored" : intent === "publish" ? "published" : intent === "unpublish" ? "unpublished" : "saved";
+	// "publish" before "created": a new story can be published straight from the New story page.
+	const notice = prev === "archived" ? "restored" : intent === "publish" ? "published" : !previous ? "created" : intent === "unpublish" ? "unpublished" : "saved";
 	redirect(`${editPath(savedId)}?notice=${notice}`);
 }
 

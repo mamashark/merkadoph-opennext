@@ -20,6 +20,7 @@ import {
 	STORY_PEOPLE,
 	TRANSLATION_MAX_CHARS,
 	TYPE_FILTERS,
+	firstStoryPerHotspot,
 	isNamedPhotoCredit,
 	isTypeFilter,
 	namedContentChanged,
@@ -366,11 +367,7 @@ export const getHomeKwento = cached(async (): Promise<{ text: KwentoCard | null;
 export const getKwentoHotspotLinks = cached(async (): Promise<Partial<Record<HotspotId, string>>> => {
 	const { data, error } = await editorialOrder(liveOnly(createPublicClient().from("kwento_entries").select("hotspot_id,slug")).not("hotspot_id", "is", null)).limit(500);
 	if (error) throw new Error(`Failed to load story links: ${error.message}`);
-	const links: Partial<Record<HotspotId, string>> = {};
-	for (const { hotspot_id, slug } of (data ?? []) as { hotspot_id: string; slug: string }[]) {
-		if (isHotspotId(hotspot_id) && !links[hotspot_id]) links[hotspot_id] = slug;
-	}
-	return links;
+	return firstStoryPerHotspot((data ?? []) as { hotspot_id: string | null; slug: string }[], HOTSPOT_IDS);
 }, "kwento-hotspots", ["kwento"]);
 
 /** Site search (/search): published stories whose title, body or translation contains `term` (already searchTerm()-cleaned). */

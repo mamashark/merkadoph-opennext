@@ -120,3 +120,15 @@ export const kwentoLanguageLabel = (code: string) => KWENTO_LANGUAGES.find((l) =
 
 /** Public path of a story. */
 export const kwentoPath = (slug: string) => `/kwentong-sari-sari/${slug}`;
+
+/**
+ * /our-story links (spec v3 §5.3): the first story per hotspot, from rows already in editorial order. Ids that aren't
+ * known hotspots (renamed or removed in our-story-content.ts) and empty slugs are ignored.
+ */
+export function firstStoryPerHotspot<Id extends string>(rows: { hotspot_id: string | null; slug: string }[], ids: readonly Id[]): Partial<Record<Id, string>> {
+	const links: Partial<Record<Id, string>> = {};
+	for (const { hotspot_id, slug } of rows) {
+		if (hotspot_id && slug && (ids as readonly string[]).includes(hotspot_id) && !links[hotspot_id as Id]) links[hotspot_id as Id] = slug;
+	}
+	return links;
+}

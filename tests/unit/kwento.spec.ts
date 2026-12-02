@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import { kwentoKind, wordCount, isNamedPhotoCredit, namedContentChanged, photosAdded, creditLabel, type KwentoPhoto } from "../../src/lib/kwento-shared";
+import { firstStoryPerHotspot, kwentoKind, wordCount, isNamedPhotoCredit, namedContentChanged, photosAdded, creditLabel, type KwentoPhoto } from "../../src/lib/kwento-shared";
 import { fitLongestSide, nextQuality, PHOTO_MESSAGES, shapeProblem, sniffImage, thumbSizeOf, webpHasMetadata, webpInfo } from "../../src/lib/kwento-photos";
 import { formatPartialDate } from "../../src/lib/datetime";
 
@@ -185,5 +185,29 @@ test.describe("formatPartialDate (story dates)", () => {
 	test("never shifts a day across time zones", () => {
 		expect(formatPartialDate("2024-12-31", "day")).toBe("31 Dec 2024");
 		expect(formatPartialDate("2025-01-01", "year")).toBe("2025");
+	});
+});
+
+test.describe("firstStoryPerHotspot (/our-story links)", () => {
+	const ids = ["pedro", "kay", "candy-jars"] as const;
+	test("no linked stories: no links (the page looks as before)", () => {
+		expect(firstStoryPerHotspot([], ids)).toEqual({});
+		expect(firstStoryPerHotspot([{ hotspot_id: null, slug: "a" }], ids)).toEqual({});
+	});
+	test("the first story in editorial order wins per hotspot", () => {
+		const rows = [
+			{ hotspot_id: "kay", slug: "first" },
+			{ hotspot_id: "pedro", slug: "p1" },
+			{ hotspot_id: "kay", slug: "second" },
+		];
+		expect(firstStoryPerHotspot(rows, ids)).toEqual({ kay: "first", pedro: "p1" });
+	});
+	test("unknown hotspot ids and empty slugs are ignored", () => {
+		const rows = [
+			{ hotspot_id: "removed-spot", slug: "x" },
+			{ hotspot_id: "candy-jars", slug: "" },
+			{ hotspot_id: "candy-jars", slug: "jars" },
+		];
+		expect(firstStoryPerHotspot(rows, ids)).toEqual({ "candy-jars": "jars" });
 	});
 });

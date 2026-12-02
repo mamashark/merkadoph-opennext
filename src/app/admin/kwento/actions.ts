@@ -94,7 +94,8 @@ export async function saveKwento(formData: FormData) {
 	const intent = (INTENTS as string[]).includes(String(formData.get("intent"))) ? (String(formData.get("intent")) as Intent) : "draft";
 
 	const previous: KwentoEntry | null = id ? await adminGetKwento(id) : null;
-	if (id && !previous) back(id, { error: "gone" });
+	// Erased in another tab: its edit page is a 404, so the message goes to the list (Arvid m8).
+	if (id && !previous) redirect("/admin/kwento?error=gone");
 	// New stories get their id here, so kwento/<id>/ exists from the first save (spec §6.3).
 	const entryId = previous?.id ?? crypto.randomUUID();
 	const prev = previous?.status ?? "draft";
@@ -141,6 +142,8 @@ export async function saveKwento(formData: FormData) {
 
 	// Tidy (spec §6.3, Sig m6): photos removed in this save go at once; unused files older than an hour (failed
 	// batches, an editor closed without saving) go too. Never fatal: the story is saved either way.
+	// Purge first (Arvid m5), so the cached page stops pointing at photos before they are deleted.
+	revalidateContent("/kwento", "/admin/kwento", [slug, previous?.slug]);
 	if (previous) {
 		const keep = new Set(photoUrls(row.photos));
 		const removed = photoUrls(previous.photos).filter((u) => !keep.has(u));
@@ -152,7 +155,6 @@ export async function saveKwento(formData: FormData) {
 	if (!previous || status !== prev) {
 		await audit({ kind: "admin", action: `kwento_entries.${status}`, entity: "kwento_entries", entityId: savedId, summary: `${previous ? prev : "new"} → ${status}` });
 	}
-	revalidateContent("/kwento", "/admin/kwento", [slug, previous?.slug]);
 
 	if (drifted) back(savedId, { error: "consent-reset" });
 	if (held) back(savedId, { error: held, notice: "held" });
@@ -235,7 +237,11 @@ export async function eraseKwento(formData: FormData) {
 
 	if (row.status === "published") {
 		const { error } = await createAdminClient().from("kwento_entries").update({ status: "archived", archived_at: new Date().toISOString() }).eq("id", row.id);
-		if (error) back(row.id, { error: "erase" });
+		if (error) {
+			// Still live and nothing deleted: never the "nothing public is left" message (Arvid M3).
+			console.error("[admin/kwento] erase hide", error.message);
+			back(row.id, { error: "erase-hide" });
+		}
 	}
 	purgeContent("kwento", [row.slug]);
 

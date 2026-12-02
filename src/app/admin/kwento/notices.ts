@@ -42,6 +42,7 @@ export const KWENTO_ERRORS: Record<string, string> = {
 	"withdraw-r2": "The story is hidden, but its photos couldn't be deleted yet. Press Withdraw again to retry.",
 	"withdraw-photos": "The photos were deleted, but the story still lists them. Press Withdraw again to finish.",
 	erase: "Couldn't delete the story. Nothing public is left; try again.",
+	"erase-hide": "Couldn't hide the story, so it is still live. Nothing was deleted. Try again, or use Revert to draft first.",
 	"erase-r2": "The story is hidden, but its photos couldn't be deleted, so the story was kept. Try Delete permanently again.",
 	invalid: "Some fields weren't valid. Check them and try again.",
 };

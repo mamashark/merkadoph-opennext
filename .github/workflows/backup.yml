@@ -1,8 +1,11 @@
 # Nightly encrypted database backup (security.md §11).
-# Needs two repository secrets (Settings → Secrets and variables → Actions):
+# The encrypted file goes to a private Cloudflare R2 bucket, never to a GitHub artifact: artifacts of a public repo can be
+# downloaded by any signed-in GitHub user. The bucket's lifecycle rule deletes files after 30 days (privacy policy).
+# Needs these repository secrets (Settings → Secrets and variables → Actions):
 #   SUPABASE_DB_URL     Session pooler connection string from Supabase → Connect (includes the DB password)
 #   BACKUP_PASSPHRASE   Long random passphrase; keep a copy somewhere safe, it's needed to restore
-# Restore: gpg -d backup.sql.gz.gpg | gunzip | psql "$DB_URL"
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY   R2 API token: Object Read & Write, this bucket only
+# Restore: download the file from R2 → merkadoph-backups → db/, then gpg -d backup.sql.gz.gpg | gunzip | psql "$DB_URL"
 name: Database backup
 
 on:
@@ -20,13 +23,21 @@ jobs:
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: merkadoph-backups
     steps:
       # A missing secret fails the run (red in Actions, email to the owner) instead of skipping with a green tick:
       # the backups silently never ran until 2026-12-02 because of that.
       - name: Check secrets
         run: |
-          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
-            echo "::error::No backup made: set the SUPABASE_DB_URL and BACKUP_PASSPHRASE repository secrets."
+          missing=""
+          for name in SUPABASE_DB_URL BACKUP_PASSPHRASE R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::No backup made: missing repository secrets:$missing"
             exit 1
           fi
       - uses: supabase/setup-cli@v1
@@ -40,8 +51,22 @@ jobs:
           cat roles.sql schema.sql data.sql | gzip -9 > backup.sql.gz
           gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o backup.sql.gz.gpg backup.sql.gz
           rm -f roles.sql schema.sql data.sql backup.sql.gz
-      - uses: actions/upload-artifact@v4
-        with:
-          name: db-backup-${{ github.run_id }}
-          path: backup.sql.gz.gpg
-          retention-days: 30
+      - name: Upload to the private R2 bucket and check it arrived
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # R2 does not support every default checksum of newer AWS CLI versions.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          key="db/$(date -u +%Y-%m-%dT%H%M%SZ)-${GITHUB_RUN_ID}.sql.gz.gpg"
+          aws s3api put-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key "$key" --body backup.sql.gz.gpg > /dev/null
+          local_size=$(stat -c %s backup.sql.gz.gpg)
+          remote_size=$(aws s3api head-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key "$key" --query ContentLength --output text)
+          if [ "$local_size" != "$remote_size" ]; then
+            echo "::error::Upload check failed: $local_size bytes here, $remote_size in R2."
+            exit 1
+          fi
+          echo "Backup stored: $key ($remote_size bytes)"

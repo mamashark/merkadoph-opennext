@@ -3,6 +3,7 @@ import { audit, type AuditEntry } from "@/lib/audit";
 import { deletePrefix, kwentoPrefix } from "@/lib/media";
 import { kwentoPath } from "@/lib/kwento-shared";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { runRetentionSteps } from "@/lib/kwento-retention";
 
 /*
  * Kwentong Sari-Sari: erasure and retention (spec v3 §6.2.8, Kay #11; Sig M3; Dana D3, D4). Service role: callers must
@@ -84,65 +85,54 @@ export async function eraseKwentoEntry(id: string, reason: "request" | "retentio
 }
 
 /**
- * Housekeeping for Kwentong Sari-Sari (Kay #11, Dana D3). NOT scheduled yet: runMaintenance() calls it only when
- * KWENTO_RETENTION_ENABLED is switched on in src/lib/maintenance.ts (Kay's OK). With `dryRun` (the default) it only
- * counts what would be deleted.
+ * Housekeeping for Kwentong Sari-Sari (Kay #11, Dana D3), run by runMaintenance() (src/lib/maintenance.ts) on the
+ * Mon/Thu cron. While KWENTO_RETENTION_ENABLED is off it runs with `dryRun` (the default): it only counts what would
+ * be deleted, for the cron log (Kay 2026-12-02, Arvid m10).
  *   - archived rows whose archived_at is more than 24 months ago (status = 'archived', Sig m7), with their R2 folder,
  *     redirects and audit summaries;
  *   - never-published drafts (status = 'draft', published_at is null) not updated for 12 months, the same way.
- * Each row is handled on its own; one failure doesn't stop the others. Returns counts (and errors) for the cron log.
+ * The loop itself is runRetentionSteps() (src/lib/kwento-retention.ts).
  */
 export async function runKwentoRetention({ dryRun = true, now = Date.now() }: { dryRun?: boolean; now?: number } = {}) {
 	const db = createAdminClient();
-	const out: Record<string, number | string | boolean> = { dryRun };
-	const steps = [
-		{
-			key: "archived",
-			reason: "retention-archived" as const,
-			query: () =>
-				db
-					.from("kwento_entries")
-					.select("id")
-					.eq("status", "archived")
-					.lt("archived_at", new Date(now - ARCHIVED_RETENTION_DAYS * DAY).toISOString())
-					.order("archived_at", { ascending: true })
-					.limit(RETENTION_BATCH),
-		},
-		{
-			key: "drafts",
-			reason: "retention-draft" as const,
-			query: () =>
-				db
-					.from("kwento_entries")
-					.select("id")
-					.eq("status", "draft")
-					.is("published_at", null)
-					.lt("updated_at", new Date(now - DRAFT_RETENTION_DAYS * DAY).toISOString())
-					.order("updated_at", { ascending: true })
-					.limit(RETENTION_BATCH),
-		},
-	];
-	for (const step of steps) {
-		const { data, error } = await step.query();
-		if (error) {
-			out[step.key] = `error: ${error.message}`;
-			continue;
-		}
-		const ids = ((data ?? []) as { id: string }[]).map((r) => r.id);
-		if (dryRun) {
-			out[step.key] = ids.length;
-			continue;
-		}
-		let done = 0;
-		const failures: string[] = [];
-		for (const id of ids) {
-			try {
-				if (await eraseKwentoEntry(id, step.reason, { id: null, email: null })) done++;
-			} catch (e) {
-				failures.push(e instanceof Error ? e.message : "failed");
-			}
-		}
-		out[step.key] = failures.length ? `${done} deleted, ${failures.length} failed: ${failures[0]}` : done;
-	}
-	return out;
+	const due = async (query: PromiseLike<{ data: { id: string }[] | null; error: { message: string } | null; count: number | null }>) => {
+		const { data, error, count } = await query;
+		if (error) return { error: error.message };
+		const ids = (data ?? []).map((r) => r.id);
+		return { ids, total: count ?? ids.length };
+	};
+	return runRetentionSteps(
+		[
+			{
+				key: "archived",
+				reason: "retention-archived",
+				due: () =>
+					due(
+						db
+							.from("kwento_entries")
+							.select("id", { count: "exact" })
+							.eq("status", "archived")
+							.lt("archived_at", new Date(now - ARCHIVED_RETENTION_DAYS * DAY).toISOString())
+							.order("archived_at", { ascending: true })
+							.limit(RETENTION_BATCH),
+					),
+			},
+			{
+				key: "drafts",
+				reason: "retention-draft",
+				due: () =>
+					due(
+						db
+							.from("kwento_entries")
+							.select("id", { count: "exact" })
+							.eq("status", "draft")
+							.is("published_at", null)
+							.lt("updated_at", new Date(now - DRAFT_RETENTION_DAYS * DAY).toISOString())
+							.order("updated_at", { ascending: true })
+							.limit(RETENTION_BATCH),
+					),
+			},
+		],
+		{ dryRun, erase: async (id, reason) => !!(await eraseKwentoEntry(id, reason, { id: null, email: null })) },
+	);
 }

@@ -12,8 +12,8 @@ const MESSAGE_RETENTION_DAYS = 730;
 /**
  * Kwentong Sari-Sari retention (Kay #11, Dana D3; src/lib/kwento-admin.ts runKwentoRetention): withdrawn stories are
  * deleted 24 months after withdrawal, never-published drafts after 12 months untouched, each with its R2 photos,
- * redirects and audit summaries. Off until Kay's OK: switch it on here (it then runs with the Mon/Thu cron). Until
- * then nothing is deleted; a dry run can be called from a one-off script or a test.
+ * redirects and audit summaries. Off until Kay's OK: switch it on here. Until then the Mon/Thu cron runs it as a dry
+ * run (Kay 2026-12-02, Arvid m10): it only counts what would be deleted and logs the counts; nothing is deleted.
  */
 const KWENTO_RETENTION_ENABLED = false;
 
@@ -57,9 +57,9 @@ export async function runMaintenance(): Promise<Record<string, number | string>>
 	const wish = await db.from("wishlist_items").delete({ count: "exact" }).not("guest_token_hash", "is", null).lt("created_at", ago(60));
 	out.wishlist_items = wish.error ? `error: ${wish.error.message}` : (wish.count ?? 0);
 
-	if (KWENTO_RETENTION_ENABLED) {
-		const kwento = await runKwentoRetention({ dryRun: false }).catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
-		for (const [k, v] of Object.entries(kwento)) out[`kwento_${k}`] = typeof v === "boolean" ? String(v) : v;
-	}
+	const kwento = await runKwentoRetention({ dryRun: !KWENTO_RETENTION_ENABLED }).catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
+	for (const [k, v] of Object.entries(kwento)) out[`kwento_${k}`] = typeof v === "boolean" ? String(v) : v;
+	// Counts only (no ids, no titles): what the switch would delete, so Kay can decide on evidence.
+	if (!KWENTO_RETENTION_ENABLED) console.log("[maintenance] kwento retention dry run", JSON.stringify(kwento));
 	return out;
 }

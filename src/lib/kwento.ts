@@ -148,7 +148,8 @@ function photoSchema(entryId: string) {
 			}
 		}, "Photo is not part of this story.")
 		.transform((v) => toMediaUrl(new URL(v)))
-		.refine((v) => v.startsWith(prefix), "Photo is not part of this story.");
+		// Sig S4: directly in the story's folder, named like an upload (`<uuid>.webp` / `<uuid>-thumb.webp`), no sub-paths.
+		.refine((v) => v.startsWith(prefix) && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(-thumb)?\.webp$/.test(v.slice(prefix.length)), "Photo is not part of this story.");
 	const dim = z.coerce.number().int().min(1).max(4000);
 	return z
 		.object({

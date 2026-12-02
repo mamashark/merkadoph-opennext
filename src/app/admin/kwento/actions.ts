@@ -245,7 +245,7 @@ export async function withdrawKwento(formData: FormData) {
 
 /**
  * Delete permanently, for an erasure request (spec §6.2.8, Sig M3, Dana D4): hide it first if it's live, purge, then
- * eraseKwentoEntry() deletes the R2 folder (before the row), the redirects, the row, and redacts the audit summaries.
+ * eraseKwentoEntry() deletes the R2 folder, the redirects, redacts the audit summaries, then deletes the row.
  */
 export async function eraseKwento(formData: FormData) {
 	await requireAdmin();

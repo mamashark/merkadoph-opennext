@@ -41,8 +41,9 @@ export type EraseResult = { slug: string; photosDeleted: number; redirectsDelete
 
 /**
  * Deletes one story for good (Dana D4 / Sig M3), in this order: its R2 folder (if that fails, nothing else happens
- * and the caller can retry) → redirects from or to any of its paths → the row → earlier audit summaries for it are
- * redacted to "[erased]" (who, when and what action stay) → one audit line with the id only.
+ * and the caller can retry) → redirects from or to any of its paths → earlier audit summaries for it are redacted to
+ * "[erased]" (who, when and what action stay) → the row → one audit line with the id only. Every step before the row
+ * delete throws on failure, so the row stays and the erase can be retried (Sig S2).
  * A published row must be hidden (archived) and purged by the caller first. Returns null when the row is gone already.
  */
 export async function eraseKwentoEntry(id: string, reason: "request" | "retention-archived" | "retention-draft", actor?: AuditEntry["actor"]): Promise<EraseResult | null> {
@@ -66,13 +67,16 @@ export async function eraseKwentoEntry(id: string, reason: "request" | "retentio
 	const { count: redirectsDeleted, error: redirectError } = await db.from("redirects").delete({ count: "exact" }).or(`from_path.in.(${list}),to_path.in.(${list})`);
 	if (redirectError) throw new Error(`Couldn't delete the story's redirects: ${redirectError.message}`);
 
-	// 3. The row.
+	// 3. Earlier audit lines carry the title in their summary (upsertRow): keep the line, drop the text. Before the row
+	// goes (Sig S2): if this fails the row is still there, so the admin sees the erase error and can retry.
+	const { error: redactError } = await db.from("audit_logs").update({ summary: "[erased]" }).eq("entity", "kwento_entries").eq("entity_id", id);
+	if (redactError) throw new Error(`Couldn't redact the story's audit lines: ${redactError.message}`);
+
+	// 4. The row.
 	const { error: deleteError } = await db.from("kwento_entries").delete().eq("id", id);
 	if (deleteError) throw new Error(`Couldn't delete the story: ${deleteError.message}`);
 
-	// 4. Earlier audit lines carry the title in their summary (upsertRow): keep the line, drop the text.
-	const { error: redactError } = await db.from("audit_logs").update({ summary: "[erased]" }).eq("entity", "kwento_entries").eq("entity_id", id);
-	if (redactError) console.error("[kwento] audit redaction failed", redactError.message);
+	// 5. One audit line with the id only.
 	await audit({
 		kind: "admin",
 		action: reason === "request" ? "kwento_entries.erase" : "kwento_entries.retention_delete",

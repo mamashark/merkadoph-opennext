@@ -28,7 +28,11 @@ export async function ourStoryMetadata(): Promise<Metadata> {
  * failed query never breaks the page (an empty map). Saving a story purges /our-story (the "kwento" cache group).
  */
 export async function OurStoryPage() {
-	const links = await getKwentoHotspotLinks().catch(() => ({}) as Partial<Record<HotspotId, string>>);
+	const links = await getKwentoHotspotLinks().catch((err: unknown) => {
+		// Contained (the page renders without links), but logged so an outage isn't silent (Arvid m5).
+		console.error("[our-story] Kwento hotspot links failed to load:", err instanceof Error ? err.message : err);
+		return {} as Partial<Record<HotspotId, string>>;
+	});
 	const hrefs: Partial<Record<string, string>> = Object.fromEntries(Object.entries(links).flatMap(([id, slug]) => (slug ? [[id, kwentoPath(slug)]] : [])));
 	return (
 		<SiteShell>

@@ -37,7 +37,12 @@ const PER_TYPE = 10;
 /** Tags used for housekeeping, never shown as a category. */
 const HIDDEN_TAGS = new Set(["sample", ANNOUNCEMENT_TAG.toLowerCase()]);
 
-const safe = <T,>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
+/** A homepage section's data, or its fallback when the query fails: the page still renders, and the failure is logged (one line, no data; Arvid m5). */
+const safe = <T,>(p: Promise<T>, fallback: T) =>
+	p.catch((err: unknown) => {
+		console.error("[home] a section failed to load:", err instanceof Error ? err.message : err);
+		return fallback;
+	});
 /** A small, optimized cover for a 28px tile (Next image optimizer; 64px covers 2× screens). */
 const thumb = (url: string | null | undefined) => (url ? `/_next/image?url=${encodeURIComponent(url)}&w=64&q=75` : undefined);
 const firstTag = (tags: string[] | null | undefined) => (tags ?? []).find((t) => !HIDDEN_TAGS.has(t.toLowerCase()));

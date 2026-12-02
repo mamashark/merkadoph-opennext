@@ -21,6 +21,23 @@ function realSize(el: HTMLImageElement) {
 	return { w: Math.round(el.naturalWidth * density), h: Math.round(el.naturalHeight * density) };
 }
 
+/**
+ * Whether a point is on the visible photo, not on the empty bands of a `fill` + object-contain <img> (Arvid M1):
+ * the photo is the natural shape scaled to fit the box, centred.
+ */
+function onPhoto(img: HTMLImageElement, x: number, y: number) {
+	const r = img.getBoundingClientRect();
+	const nw = img.naturalWidth;
+	const nh = img.naturalHeight;
+	if (!nw || !nh) return true; // not loaded yet: treat the whole box as the photo
+	const scale = Math.min(r.width / nw, r.height / nh);
+	const w = nw * scale;
+	const h = nh * scale;
+	const left = r.left + (r.width - w) / 2;
+	const top = r.top + (r.height - h) / 2;
+	return x >= left && x <= left + w && y >= top && y <= top + h;
+}
+
 const CONTROL =
 	"grid min-h-12 min-w-12 place-items-center border border-white/30 bg-black/45 text-white transition-colors hover:border-white hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
@@ -121,11 +138,18 @@ export function PhotoViewer({
 					setPlaying((p) => !p);
 				}
 			}}
-			// A click on the empty area around the photo closes the viewer (Quinn Q2): anything but the photo, a control,
-			// the title bar or the caption. The layout wrappers fill the dialog, so a target check alone never matched.
+			// A click on the empty area around the photo closes the viewer (Quinn Q2): anything but the photo itself, a
+			// control, the title bar text, the caption or the thumbnails. The layout wrappers fill the dialog, so a target
+			// check alone never matched.
+			// A new press starts fresh: a touch swipe often fires no click, so the flag can't wait for one (Arvid m1).
+			onPointerDown={() => (swiped.current = false)}
 			onClick={(e) => {
 				if (swiped.current) return void (swiped.current = false);
-				if (!(e.target as Element).closest("img, button, a, input, p, [data-viewer-keep]")) ref.current?.close();
+				const t = e.target as Element;
+				if (t.closest("button, a, input, p, [data-viewer-keep]")) return;
+				// The <img> box includes the empty bands beside or above the photo (fill + object-contain): only the photo counts.
+				if (t instanceof HTMLImageElement && onPhoto(t, e.clientX, e.clientY)) return;
+				ref.current?.close();
 			}}
 			className="m-0 h-dvh max-h-none w-screen max-w-none bg-stone-950/95 p-0 text-white backdrop:bg-black/70"
 		>
@@ -152,10 +176,7 @@ export function PhotoViewer({
 
 					<div
 						className="relative min-h-0 flex-1 touch-pan-y select-none"
-						onPointerDown={(e) => {
-							swipeX.current = e.clientX;
-							swiped.current = false;
-						}}
+						onPointerDown={(e) => (swipeX.current = e.clientX)}
 						onPointerUp={(e) => {
 							if (swipeX.current === null) return;
 							const dx = e.clientX - swipeX.current;

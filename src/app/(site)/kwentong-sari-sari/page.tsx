@@ -21,7 +21,12 @@ type Filters = { type: TypeFilter | ""; tag: string; page: number };
 /** Only known values are used (guidelines §0.5): an unknown ?type= or ?tag= is ignored, never an error. */
 async function readFilters(searchParams: PageProps<"/kwentong-sari-sari">["searchParams"]): Promise<Filters & { tags: string[] }> {
 	const params = await searchParams;
-	const tags = (await getKwentoTags().catch(() => [] as string[])).filter((t) => t.toLowerCase() !== "sample");
+	const tags = (
+		await getKwentoTags().catch((e) => {
+			console.error("[kwento] wall tags", e instanceof Error ? e.message : e);
+			return [] as string[];
+		})
+	).filter((t) => t.toLowerCase() !== "sample");
 	const rawType = param(params, "type");
 	const rawTag = param(params, "tag");
 	return { type: isTypeFilter(rawType) ? rawType : "", tag: tags.includes(rawTag) ? rawTag : "", page: pageParam(params), tags };
@@ -40,9 +45,15 @@ export async function generateMetadata({ searchParams }: PageProps<"/kwentong-sa
 
 export default async function KwentoWallPage({ searchParams }: PageProps<"/kwentong-sari-sari">) {
 	const { type, tag, page, tags } = await readFilters(searchParams);
-	const { items, total } = await getPublicKwento(type, tag, page).catch(() => ({ items: [] as KwentoCard[], total: 0 }));
+	// A database error is logged and shown as such (Arvid m11, Strict rule 6): never as "No stories here yet" or a 404.
+	const { items, total, failed } = await getPublicKwento(type, tag, page)
+		.then((r) => ({ ...r, failed: false }))
+		.catch((e) => {
+			console.error("[kwento] wall", e instanceof Error ? e.message : e);
+			return { items: [] as KwentoCard[], total: 0, failed: true };
+		});
 	// Past the last page: a 404, not an empty page (spec §3; PastEndError is answered with an empty page).
-	if (page > 1 && items.length === 0) notFound();
+	if (!failed && page > 1 && items.length === 0) notFound();
 	const filtered = !!(type || tag);
 
 	return (
@@ -64,7 +75,9 @@ export default async function KwentoWallPage({ searchParams }: PageProps<"/kwent
 				{filtered ? `${total} ${total === 1 ? "story" : "stories"}` : ""}
 			</p>
 
-			{items.length === 0 ? (
+			{failed ? (
+				<EmptyNotice title="Stories couldn't load right now" description="Please try again in a moment." />
+			) : items.length === 0 ? (
 				<>
 					<EmptyNotice
 						title="No stories here yet"
@@ -81,7 +94,7 @@ export default async function KwentoWallPage({ searchParams }: PageProps<"/kwent
 			) : (
 				<div className="pt-4">
 					<h2 className="sr-only">{type ? TYPE_FILTER_LABEL[type] : "All stories"}</h2>
-					<KwentoWall stories={items} label="Stories" priorityFirst={3} />
+					<KwentoWall stories={items} label="Stories" priorityFirst={1} />
 				</div>
 			)}
 

@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/ui";
 
 /**
  * A tiny client island on the story page: copies the story's link, or shows it to copy by hand when the clipboard
- * isn't available. Its own module (Arvid m1), so text stories don't download the carousel and viewer code.
+ * isn't available. Its own module (Arvid m1), so text stories don't download the carousel and viewer code. Removed
+ * without JavaScript (`.js-only` in globals.css, Quinn Q3): the button would do nothing.
  */
 export function CopyStoryLink({ url, className }: { url: string; className?: string }) {
 	const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
 	return (
-		<div className={className}>
+		<div className={cn("js-only", className)}>
 			<button
 				type="button"
 				onClick={async () => {

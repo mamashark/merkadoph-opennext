@@ -8,7 +8,7 @@ import { PhotoViewer } from "@/components/site/photo-viewer";
 import { useSnapTrack } from "@/components/site/use-snap-track";
 
 const BTN =
-	"inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-site-line-2 bg-site-surface px-3 font-label text-sm text-site-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-40 disabled:hover:border-site-line-2 disabled:hover:text-site-ink";
+	"inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-site-line-2 bg-site-surface px-3 font-label text-sm text-site-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-site-line-2 aria-disabled:hover:text-site-ink";
 
 /**
  * The story page's photos (spec v3 §5.1): one slide per view on the shared scroll-snap track (swipe and trackpad for
@@ -65,10 +65,13 @@ export function StoryCarousel({ photos, title }: { photos: KwentoPhoto[]; title:
 									fetchPriority={i === 0 ? "high" : undefined}
 								/>
 							) : (
-								<noscript>
+								<>
+									<span role="img" aria-label={p.alt || `Photo ${i + 1}`} className="js-only absolute inset-0" />
+									<noscript>
 									{/* eslint-disable-next-line @next/next/no-img-element -- no-JS fallback for a slide that isn't rendered yet */}
-									<img src={p.url} alt={p.alt} loading="lazy" className="absolute inset-0 h-full w-full object-contain" />
-								</noscript>
+										<img src={p.url} alt={p.alt} loading="lazy" className="absolute inset-0 h-full w-full object-contain" />
+									</noscript>
+								</>
 							)}
 						</div>
 					</li>
@@ -79,7 +82,7 @@ export function StoryCarousel({ photos, title }: { photos: KwentoPhoto[]; title:
 				ref={expand}
 				type="button"
 				onClick={() => setViewer(active)}
-				className="absolute top-5 right-5 inline-flex min-h-11 items-center gap-2 bg-site-ink/85 px-3 font-label text-xs tracking-[0.08em] text-site-bg uppercase hover:bg-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:top-6 sm:right-6"
+				className="js-only absolute top-5 right-5 inline-flex min-h-11 items-center gap-2 bg-site-ink/85 px-3 font-label text-xs tracking-[0.08em] text-site-bg uppercase hover:bg-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:top-6 sm:right-6"
 			>
 				<Expand className="h-4 w-4" aria-hidden /> Expand
 			</button>
@@ -87,14 +90,14 @@ export function StoryCarousel({ photos, title }: { photos: KwentoPhoto[]; title:
 			<p className="mx-1 mt-3 min-h-6 text-[0.9375rem] text-site-ink-2">{caption}</p>
 
 			{many && (
-				<div className="mt-3 flex items-center justify-between gap-3">
-					<button type="button" className={BTN} onClick={() => (setMoved(true), step(-1))} disabled={edges.start} aria-label="Previous photo">
+				<div className="js-only mt-3 flex items-center justify-between gap-3">
+					<button type="button" className={BTN} onClick={() => edges.start || (setMoved(true), step(-1))} aria-disabled={edges.start} aria-label="Previous photo">
 						<ChevronLeft className="h-5 w-5" aria-hidden />
 					</button>
 					<span className="font-label text-sm text-site-muted tabular-nums" aria-hidden>
 						{active + 1} / {photos.length}
 					</span>
-					<button type="button" className={BTN} onClick={() => (setMoved(true), step(1))} disabled={edges.end} aria-label="Next photo">
+					<button type="button" className={BTN} onClick={() => edges.end || (setMoved(true), step(1))} aria-disabled={edges.end} aria-label="Next photo">
 						<ChevronRight className="h-5 w-5" aria-hidden />
 					</button>
 				</div>

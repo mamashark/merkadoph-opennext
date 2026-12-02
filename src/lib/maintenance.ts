@@ -13,7 +13,7 @@ const MESSAGE_RETENTION_DAYS = 730;
  * Kwentong Sari-Sari retention (Kay #11, Dana D3; src/lib/kwento-admin.ts runKwentoRetention): withdrawn stories are
  * deleted 24 months after withdrawal, never-published drafts after 12 months untouched, each with its R2 photos,
  * redirects and audit summaries. On since 2026-12-02 (Kay's OK; the privacy policy promises it). Set it to false to go
- * back to the dry run: the Mon/Thu cron then only counts what would be deleted and logs the counts.
+ * back to the dry run: the Sun/Wed cron then only counts what would be deleted and logs the counts.
  */
 const KWENTO_RETENTION_ENABLED: boolean = true;
 

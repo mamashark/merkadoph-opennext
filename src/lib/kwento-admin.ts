@@ -90,7 +90,7 @@ export async function eraseKwentoEntry(id: string, reason: "request" | "retentio
 
 /**
  * Housekeeping for Kwentong Sari-Sari (Kay #11, Dana D3), run by runMaintenance() (src/lib/maintenance.ts) on the
- * Mon/Thu cron. While KWENTO_RETENTION_ENABLED is off it runs with `dryRun` (the default): it only counts what would
+ * Sun/Wed cron. While KWENTO_RETENTION_ENABLED is off it runs with `dryRun` (the default): it only counts what would
  * be deleted, for the cron log (Kay 2026-12-02, Arvid m10).
  *   - archived rows whose archived_at is more than 24 months ago (status = 'archived', Sig m7), with their R2 folder,
  *     redirects and audit summaries;

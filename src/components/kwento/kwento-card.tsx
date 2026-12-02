@@ -45,8 +45,11 @@ const WALL_SIZES = "(min-width: 1024px) 360px, (min-width: 640px) 45vw, 92vw";
 
 /**
  * One story on the wall, in the related list and in the admin preview. The card follows the content (spec §2):
- * Polaroid (photos), karatula (≤ 25 words) or resibo (26–150 words). The whole card is one link; `href={null}` renders
- * it without a link (admin preview). The story's own language is set on its text (spec m5).
+ * Polaroid (photos), karatula (≤ 25 words) or resibo (26–150 words). The whole card is clickable, but only the heading
+ * is the link (the ContentCard pattern, Arvid M2): its ::after is stretched over the card, so a screen reader's link
+ * list and each Tab stop read the title, not the whole story. A one-liner's heading is visually hidden: the heading is
+ * laid over the card and its link holds a sr-only title. `href={null}` renders the card without a link (admin preview). The story's own language is
+ * set on its text (spec m5).
  */
 export function KwentoCardView({
 	story,
@@ -65,12 +68,15 @@ export function KwentoCardView({
 	const H = headingLevel;
 	const date = storyDate(story);
 	const wrap = (className: string, children: React.ReactNode) =>
+		href ? <article className={cn(s.card, className)}>{children}</article> : <div className={cn(s.card, className)}>{children}</div>;
+	/** The heading's content: a stretched link when the card links somewhere. */
+	const title = (text: React.ReactNode) =>
 		href ? (
-			<Link href={href} className={cn(s.card, className)}>
-				{children}
+			<Link href={href} className={s.cardLink}>
+				{text}
 			</Link>
 		) : (
-			<div className={cn(s.card, className)}>{children}</div>
+			text
 		);
 	const tape = <span className={cn(s.tape, index % 2 === 1 && s.tape2)} aria-hidden />;
 
@@ -88,7 +94,7 @@ export function KwentoCardView({
 				) : (
 					<span className={cn(s.photo, "weave block aspect-[4/3]")} aria-hidden />
 				)}
-				<H className="mx-1 mt-3.5 mb-1 font-display text-xl leading-tight font-bold">{story.title}</H>
+				<H className="mx-1 mt-3.5 mb-1 font-display text-xl leading-tight font-bold">{title(story.title)}</H>
 				{story.body && (
 					<span lang={story.language} className="mx-1 line-clamp-2 text-[0.9375rem] text-site-muted">
 						{story.body}
@@ -106,7 +112,16 @@ export function KwentoCardView({
 			s.karatula,
 			<>
 				{tape}
-				<H className="sr-only">{story.title}</H>
+				{href ? (
+					// Out of the flex flow (the sign's text stays where it was): the heading itself covers the card.
+					<H className="absolute inset-0 z-[2] m-0">
+						<Link href={href} className={cn(s.cardLink, "block h-full")}>
+							<span className="sr-only">{story.title}</span>
+						</Link>
+					</H>
+				) : (
+					<H className="sr-only">{story.title}</H>
+				)}
 				<q lang={story.language} className={s.signText}>
 					{story.body}
 				</q>
@@ -126,7 +141,7 @@ export function KwentoCardView({
 				<span>{KIND_LABEL.note}</span>
 				<span>{date}</span>
 			</span>
-			<H className="mb-2.5 font-display text-[1.375rem] leading-tight font-bold">{story.title}</H>
+			<H className="mb-2.5 font-display text-[1.375rem] leading-tight font-bold">{title(story.title)}</H>
 			<span lang={story.language} className="mb-3.5 line-clamp-6 block">
 				{story.body}
 			</span>

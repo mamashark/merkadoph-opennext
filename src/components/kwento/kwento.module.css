@@ -73,12 +73,26 @@
 	box-shadow: var(--kwento-shadow);
 	transition: transform 0.2s;
 }
-a.card:focus-visible {
+/* The heading link covers the whole card (ContentCard pattern); the focus ring goes on the card. */
+.cardLink {
+	color: inherit;
+	text-decoration: none;
+}
+.cardLink::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2; /* above the tape and the photo badge, so they click through to the story */
+}
+.cardLink:focus-visible {
+	outline: none;
+}
+.card:has(.cardLink:focus-visible) {
 	outline: 3px solid var(--accent);
 	outline-offset: 6px;
 }
 @media (prefers-reduced-motion: no-preference) {
-	a.card:hover::before {
+	.card:has(.cardLink):hover::before {
 		transform: rotate(0deg) translateY(-3px);
 	}
 }

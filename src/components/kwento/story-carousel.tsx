@@ -13,8 +13,11 @@ const BTN =
 /**
  * The story page's photos (spec v3 §5.1): one slide per view on the shared scroll-snap track (swipe and trackpad for
  * free, ← → / Home / End, buttons), a counter, the current slide's caption and credit, and a polite "Photo 2 of 6"
- * announcement after the visitor moves. The first slide is the priority image, the second loads eagerly, the rest
- * lazily. Expand opens the viewer on the current slide; it comes back on the slide the viewer ended on.
+ * announcement after the visitor moves. Only the first slide loads eagerly (high priority). A slide's image is rendered
+ * only once it is the current slide or next to it (Arvid m4): browsers don't reliably defer images that are off-screen
+ * sideways inside a scroller, so a cold load fetches two photos, not the whole set. Without JavaScript every slide
+ * falls back to a lazy <img> in <noscript>. Expand opens the viewer on the current slide; it comes back on the slide
+ * the viewer ended on.
  * A single photo has no counter or arrows, but keeps Expand. Files are served as they are (unoptimized, Arvid B1).
  */
 export function StoryCarousel({ photos, title }: { photos: KwentoPhoto[]; title: string }) {
@@ -22,6 +25,10 @@ export function StoryCarousel({ photos, title }: { photos: KwentoPhoto[]; title:
 	const [viewer, setViewer] = useState<number | null>(null);
 	const [moved, setMoved] = useState(false);
 	const expand = useRef<HTMLButtonElement>(null);
+	// Slides whose image has been rendered: the current one and its neighbours, kept once seen.
+	const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set([0, 1]));
+	// Adjusted while rendering (no effect): only when the current slide reaches a slide not rendered yet.
+	if (!(seen.has(active - 1) && seen.has(active) && seen.has(active + 1))) setSeen(new Set([...seen, active - 1, active, active + 1]));
 	const many = photos.length > 1;
 	const current = photos[Math.min(active, photos.length - 1)];
 	if (!current) return null;
@@ -46,16 +53,23 @@ export function StoryCarousel({ photos, title }: { photos: KwentoPhoto[]; title:
 				{photos.map((p, i) => (
 					<li key={p.url} className="w-full shrink-0 snap-start" aria-roledescription="slide" aria-label={`${i + 1} of ${photos.length}`}>
 						<div className="relative aspect-[4/3] bg-site-sunken">
-							<Image
-								src={p.url}
-								alt={p.alt}
-								fill
-								unoptimized
-								sizes="(min-width: 1024px) 640px, 100vw"
-								className="object-contain"
-								priority={i === 0}
-								loading={i === 0 ? undefined : i === 1 ? "eager" : "lazy"}
-							/>
+							{seen.has(i) ? (
+								<Image
+									src={p.url}
+									alt={p.alt}
+									fill
+									unoptimized
+									sizes="(min-width: 1024px) 640px, 100vw"
+									className="object-contain"
+									loading={i === 0 ? "eager" : "lazy"}
+									fetchPriority={i === 0 ? "high" : undefined}
+								/>
+							) : (
+								<noscript>
+									{/* eslint-disable-next-line @next/next/no-img-element -- no-JS fallback for a slide that isn't rendered yet */}
+									<img src={p.url} alt={p.alt} loading="lazy" className="absolute inset-0 h-full w-full object-contain" />
+								</noscript>
+							)}
 						</div>
 					</li>
 				))}
@@ -65,7 +79,6 @@ export function StoryCarousel({ photos, title }: { photos: KwentoPhoto[]; title:
 				ref={expand}
 				type="button"
 				onClick={() => setViewer(active)}
-				aria-label="Open photo viewer"
 				className="absolute top-5 right-5 inline-flex min-h-11 items-center gap-2 bg-site-ink/85 px-3 font-label text-xs tracking-[0.08em] text-site-bg uppercase hover:bg-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:top-6 sm:right-6"
 			>
 				<Expand className="h-4 w-4" aria-hidden /> Expand
@@ -102,45 +115,6 @@ export function StoryCarousel({ photos, title }: { photos: KwentoPhoto[]; title:
 				opener={expand}
 				unoptimized
 			/>
-		</div>
-	);
-}
-
-/** A tiny client island: copies the story's link, or shows it to copy by hand when the clipboard isn't available. */
-export function CopyStoryLink({ url, className }: { url: string; className?: string }) {
-	const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
-	return (
-		<div className={className}>
-			<button
-				type="button"
-				onClick={async () => {
-					try {
-						if (!navigator.clipboard?.writeText) throw new Error("no clipboard");
-						await navigator.clipboard.writeText(url);
-						setState("copied");
-					} catch {
-						setState("manual");
-					}
-				}}
-				className="inline-flex min-h-11 items-center justify-center border border-site-ink bg-site-ink px-4 font-label text-sm text-site-bg transition-colors hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-			>
-				{state === "copied" ? "Link copied ✓" : "Copy story link"}
-			</button>
-			<p className="sr-only" aria-live="polite">
-				{state === "copied" ? "Story link copied" : ""}
-			</p>
-			{state === "manual" && (
-				<label className="mt-3 block text-sm text-site-ink-2">
-					Copy this link:
-					<input
-						readOnly
-						value={url}
-						onFocus={(e) => e.currentTarget.select()}
-						autoFocus
-						className="mt-1 block min-h-11 w-full border border-site-line-2 bg-site-surface px-3 font-label text-xs text-site-ink focus-visible:outline-2 focus-visible:outline-accent"
-					/>
-				</label>
-			)}
 		</div>
 	);
 }

@@ -1,4 +1,4 @@
-# Checks every push and pull request: types, production dependency audit, and a full build.
+# Checks every push and pull request: types, unit tests, production dependency audit, and a full build.
 # Deploys still happen with `npm run deploy` (or Cloudflare Workers Builds), not from here.
 name: CI
 
@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - name: Type-check
         run: npx next typegen && npx tsc --noEmit -p .
+      - name: Unit tests (no browser needed)
+        run: npm run test:unit
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
       - name: Build (OpenNext for Cloudflare)

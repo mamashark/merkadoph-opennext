@@ -55,6 +55,8 @@ const STORY_PEOPLE_LABEL: Record<StoryPeople, string> = {
 	consented_guardian: "It identifies a child, and a guardian agreed",
 };
 
+const LEAVE_MESSAGE = "Photos you added aren't saved yet. Leave this page anyway? They won't be part of the story.";
+
 type Upload = { key: string; name: string; status: "preparing" | "uploading" | "failed"; error?: string; prepared?: PreparedPhoto; file: File };
 
 function Section({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
@@ -127,6 +129,51 @@ export function KwentoStoryFields({ entryId, stored, archived }: { entryId: stri
 	const askPhotos = !!stored.photo_people && photoPeople === stored.photo_people && photosAdded(before, current);
 	const missingAlt = photos.filter((p) => !p.alt.trim()).length;
 	const busy = uploads.some((u) => u.status !== "failed");
+	// Uploaded but not saved yet: they aren't part of the story, and tidy deletes them an hour later (Arvid m9).
+	const unsaved = useMemo(() => {
+		const saved = new Set(stored.photos.map((p) => p.url));
+		return photos.some((p) => !saved.has(p.url));
+	}, [photos, stored.photos]);
+	const anchor = useRef<HTMLSpanElement>(null);
+	const [blocked, setBlocked] = useState(false);
+	if (blocked && !busy) setBlocked(false);
+
+	// Leaving the page (reload, close, another site) or following a link asks first while photos would be lost.
+	useEffect(() => {
+		if (!busy && !unsaved) return;
+		const onUnload = (e: BeforeUnloadEvent) => {
+			e.preventDefault();
+			e.returnValue = "";
+		};
+		const onClick = (e: MouseEvent) => {
+			if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+			const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+			if (!link || link.getAttribute("target") === "_blank" || link.hasAttribute("download")) return;
+			if (!window.confirm(LEAVE_MESSAGE)) {
+				e.preventDefault();
+				e.stopPropagation();
+			}
+		};
+		window.addEventListener("beforeunload", onUnload);
+		document.addEventListener("click", onClick, true);
+		return () => {
+			window.removeEventListener("beforeunload", onUnload);
+			document.removeEventListener("click", onClick, true);
+		};
+	}, [busy, unsaved]);
+
+	// While photos are still uploading, the editor's save buttons wait (the save would leave them out).
+	useEffect(() => {
+		const form = anchor.current?.closest("form");
+		if (!form || !busy) return;
+		const onSubmit = (e: SubmitEvent) => {
+			e.preventDefault();
+			e.stopPropagation();
+			setBlocked(true);
+		};
+		form.addEventListener("submit", onSubmit);
+		return () => form.removeEventListener("submit", onSubmit);
+	}, [busy]);
 
 	const preview = {
 		slug: stored.slug || "preview",
@@ -187,13 +234,13 @@ export function KwentoStoryFields({ entryId, stored, archived }: { entryId: stri
 			const chunkKeys = new Set(chunk.map((u) => u.key));
 			const res = await uploadKwentoPhotosAction(fd).catch(() => ({ ok: false as const, error: "Upload failed. Check the connection and retry." }));
 			if (res.ok) {
-				const { stored, failed } = res.data;
+				const { stored: added, failed } = res.data;
 				setPhotos((list) => {
 					const have = new Set(list.map((p) => p.url));
-					const added = stored.filter((d) => !have.has(d.url)).map(({ url, thumb_url, width, height }) => ({ url, thumb_url, width, height, alt: "", caption: "", credit: "" }));
-					return [...list, ...added].slice(0, MAX_PHOTOS);
+					const fresh = added.filter((d) => !have.has(d.url)).map(({ url, thumb_url, width, height }) => ({ url, thumb_url, width, height, alt: "", caption: "", credit: "" }));
+					return [...list, ...fresh].slice(0, MAX_PHOTOS);
 				});
-				const done = new Set(stored.map((d) => d.key));
+				const done = new Set(added.map((d) => d.key));
 				const errors = new Map(failed.map((f) => [f.key, f.error]));
 				setUploads((list) =>
 					list
@@ -210,6 +257,7 @@ export function KwentoStoryFields({ entryId, stored, archived }: { entryId: stri
 
 	return (
 		<>
+			<span ref={anchor} hidden />
 			<Section title="Story" id={`${ids}-story`}>
 				<div>
 					<label htmlFor="title" className={labelClass}>
@@ -455,6 +503,9 @@ export function KwentoStoryFields({ entryId, stored, archived }: { entryId: stri
 					</div>
 				</div>
 				{busy && <p className={hintClass}>Photos are still being added: wait before saving, or they won&rsquo;t be part of this save.</p>}
+				<p role="alert" className="text-sm text-red-700 empty:hidden dark:text-red-300">
+					{busy && blocked ? "Not saved yet: wait until the photos are added, then save." : ""}
+				</p>
 			</Section>
 		</>
 	);

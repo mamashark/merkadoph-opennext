@@ -1,14 +1,14 @@
 /*
  * Kwentong Sari-Sari cards (spec v3 §4; approved mock-up local/design/kwentong-sari-sari-mockup.html).
  * Site palette only (--site-* from globals.css); nothing new except mixes of existing tokens.
- * `.accent` is the section colour, the `.accent-kwento` of the spec: it lives here and not in globals.css while the
- * B56 CSS split is in progress (move it next to .accent-bulletin afterwards if a global class is wanted).
+ * `.accent` adds the Kwento-only variables to the section colour, `.accent-kwento` (globals.css, next to .accent-bulletin,
+ * spec §4), which it composes.
  * Only the paper rotates (a pseudo-element behind the text); the text stays straight. The lift on hover is off with
  * prefers-reduced-motion.
  */
 
 .accent {
-	--accent: var(--site-violet);
+	composes: accent-kwento from global;
 	--kwento-tape: color-mix(in srgb, var(--site-violet) 28%, var(--site-surface));
 	--kwento-tape-2: color-mix(in srgb, var(--site-leaf) 28%, var(--site-surface));
 	--kwento-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 18px rgb(0 0 0 / 0.08);

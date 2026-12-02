@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { DEFAULT_CREDIT, KIND_LABEL, kwentoLanguageLabel, type KwentoPhoto } from "@/lib/kwento-shared";
 import { cn } from "@/lib/ui";
-import { StoryCarousel } from "./story-carousel";
+import { StoryCarousel } from "./story-carousel-lazy";
 import { CopyStoryLink } from "./copy-story-link";
 import { KwentoWall, storyDate, type CardStory } from "./kwento-card";
 import s from "./kwento.module.css";

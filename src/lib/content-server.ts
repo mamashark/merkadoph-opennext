@@ -38,7 +38,13 @@ export function optionalLink(formData: FormData, key: string): string | null {
 export function optionalUrl(formData: FormData, key: string): string | null {
 	const value = text(formData, key, 1000);
 	// Never a kwento story's photo (Sig M4): covers, sources and links elsewhere can't point into kwento/.
-	return value && isHttpUrl(value) && !isKwentoMediaUrl(value) ? value : null;
+	if (!value || !isHttpUrl(value) || isKwentoMediaUrl(value)) return null;
+	// Stored as the browser reads it (Sig R1): "https:host/…" and similar shorthands become their normal form.
+	try {
+		return new URL(value).href;
+	} catch {
+		return null;
+	}
 }
 
 /** Media library URL rules (src/lib/media-urls.ts, unit-tested): normalising, our library, and never a kwento photo. */

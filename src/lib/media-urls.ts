@@ -48,17 +48,31 @@ export function mediaUrlRules(mediaUrl: string, supabaseUrl: string) {
 	 * and the legacy Supabase form of the same path. Protocol-relative values (`//host/…`) count as https.
 	 */
 	function isKwentoMediaUrl(value: string): boolean {
-		try {
-			const u = new URL(value.trim(), "https://relative.invalid");
-			let path = decodeURIComponent(u.pathname).replace(/\\/g, "/");
-			const h = host(u.hostname);
-			if (h === LEGACY_HOST && path.startsWith(LEGACY_PATH)) path = `/${path.slice(LEGACY_PATH.length)}`;
-			else if (h !== MEDIA_HOST) return false;
-			return /^\/+kwento(\/|$)/i.test(path);
-		} catch {
-			// Unparseable (a bad % escape): refuse it if it mentions kwento at all.
-			return /kwento/i.test(value);
+		const v = value.trim();
+		// Sig R1: parsed both on its own and against a base. With a base, "https:media…/kwento/…", "https:/media…" and
+		// "https:\\media…" read as relative paths, but on their own they are absolute URLs on our media host.
+		const parsed: URL[] = [];
+		for (const parse of [() => new URL(v), () => new URL(v, "https://relative.invalid")]) {
+			try {
+				parsed.push(parse());
+			} catch {
+				// Not a URL this way; the other parse decides.
+			}
 		}
+		try {
+			return parsed.some(isKwentoUrl);
+		} catch {
+			// Unparseable path (a bad % escape): refuse it if it mentions kwento at all.
+			return /kwento/i.test(v);
+		}
+	}
+
+	function isKwentoUrl(u: URL): boolean {
+		let path = decodeURIComponent(u.pathname).replace(/\\/g, "/");
+		const h = host(u.hostname);
+		if (h === LEGACY_HOST && path.startsWith(LEGACY_PATH)) path = `/${path.slice(LEGACY_PATH.length)}`;
+		else if (h !== MEDIA_HOST) return false;
+		return /^\/+kwento(\/|$)/i.test(path);
 	}
 
 	/** A media library URL other content may use: our media library, but never a kwento photo, also after normalising (Sig S1). */
@@ -87,7 +101,7 @@ export function markdownUrls(markdown: string): string[] {
 		.replace(/&#(\d{1,7});/g, (_, d: string) => safeChar(Number(d)))
 		.replace(/&#x([0-9a-f]{1,6});/gi, (_, h: string) => safeChar(parseInt(h, 16)))
 		.replace(/&([a-z]+);/gi, (m, n: string) => named[n.toLowerCase()] ?? m);
-	return [...text.matchAll(/(?:[a-z][a-z0-9+.-]*:)?\/\/[^\s<>()"'`\]]+/gi)].map((m) => m[0]);
+	return [...text.matchAll(/(?:[a-z][a-z0-9+.-]*:\/\/|\/\/|https?:)[^\s<>()"'`\]]+/gi)].map((m) => m[0]);
 }
 
 const safeChar = (code: number) => {

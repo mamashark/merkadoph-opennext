@@ -47,3 +47,11 @@ test("S1.3: kwento URLs in Markdown images and links are found, escaped or not",
 	expect(isKwentoInMarkdown(`![a](https:&sol;&sol;media.example.se&sol;kwento/${PHOTO})`)).toBe(true);
 	expect(isKwentoInMarkdown(`![a](${MEDIA}/blog/a.webp) and [our stories](/kwentong-sari-sari/lola) and kwento talk`)).toBe(false);
 });
+
+test("R1: scheme shorthands that a base URL would read as relative paths are refused", () => {
+	for (const u of [`https:media.example.se/kwento/${PHOTO}`, `https:/media.example.se/kwento/${PHOTO}`, `https:\\media.example.se\\kwento\\${PHOTO}`, `http:media.example.se./kwento/${PHOTO}`])
+		expect(isKwentoMediaUrl(u), u).toBe(true);
+	expect(isKwentoMediaUrl(`https:elsewhere.example/kwento/${PHOTO}`)).toBe(false);
+	expect(isKwentoInMarkdown(`![a](https:media.example.se/kwento/${PHOTO})`)).toBe(true);
+	expect(isKwentoInMarkdown(`![a](https:\\media.example.se\\kwento\\${PHOTO})`)).toBe(true);
+});

@@ -52,6 +52,7 @@
     "@axe-core/playwright": {
       "axe-core": "4.14.0",
       "playwright-core": "1.65.0"
-    }
+    },
+    "ws": "^8.23.0"
   }
 }

@@ -21,18 +21,18 @@ jobs:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
+      # A missing secret fails the run (red in Actions, email to the owner) instead of skipping with a green tick:
+      # the backups silently never ran until 2026-12-02 because of that.
       - name: Check secrets
         run: |
           if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
-            echo "::warning::Backup skipped: set SUPABASE_DB_URL and BACKUP_PASSPHRASE repository secrets."
-            echo "SKIP=1" >> "$GITHUB_ENV"
+            echo "::error::No backup made: set the SUPABASE_DB_URL and BACKUP_PASSPHRASE repository secrets."
+            exit 1
           fi
       - uses: supabase/setup-cli@v1
-        if: env.SKIP != '1'
         with:
           version: latest
       - name: Dump schema, data and roles
-        if: env.SKIP != '1'
         run: |
           supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
           supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
@@ -41,7 +41,6 @@ jobs:
           gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o backup.sql.gz.gpg backup.sql.gz
           rm -f roles.sql schema.sql data.sql backup.sql.gz
       - uses: actions/upload-artifact@v4
-        if: env.SKIP != '1'
         with:
           name: db-backup-${{ github.run_id }}
           path: backup.sql.gz.gpg

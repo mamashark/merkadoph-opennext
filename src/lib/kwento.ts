@@ -8,6 +8,7 @@ import { adminGet, adminList, isMediaUrl, toMediaUrl } from "@/lib/content-serve
 import { PastEndError, pastEnd, searchTerm, tagsByUse } from "@/lib/content";
 import { MEDIA_URL } from "@/lib/env";
 import { OUR_STORY } from "@/lib/our-story-content";
+import { photoPairProblem, shapeProblem } from "@/lib/kwento-photos";
 import {
 	BODY_MAX_CHARS,
 	BODY_MAX_WORDS,
@@ -149,15 +150,19 @@ function photoSchema(entryId: string) {
 		.transform((v) => toMediaUrl(new URL(v)))
 		.refine((v) => v.startsWith(prefix), "Photo is not part of this story.");
 	const dim = z.coerce.number().int().min(1).max(4000);
-	return z.object({
-		url: ownMedia,
-		thumb_url: ownMedia,
-		alt: z.string().trim().max(200).default(""),
-		caption: z.string().trim().max(300).default(""),
-		credit: z.string().trim().max(120).default(""),
-		width: dim,
-		height: dim,
-	}) satisfies z.ZodType<KwentoPhoto, unknown>;
+	return z
+		.object({
+			url: ownMedia,
+			thumb_url: ownMedia,
+			alt: z.string().trim().max(200).default(""),
+			caption: z.string().trim().max(300).default(""),
+			credit: z.string().trim().max(120).default(""),
+			width: dim,
+			height: dim,
+		})
+		// Arvid m6: the thumbnail is the slide's own; the stored shape still follows the 2:1–1:2 rule.
+		.refine((p) => !photoPairProblem(p.url, p.thumb_url), { message: "Photo is not part of this story.", path: ["url"] })
+		.refine((p) => !shapeProblem(p.width, p.height), { message: "Photo is not part of this story.", path: ["url"] }) satisfies z.ZodType<KwentoPhoto, unknown>;
 }
 
 /**

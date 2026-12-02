@@ -56,8 +56,18 @@ function readPhotos(raw: FormDataEntryValue | null): unknown[] {
 	}
 }
 
+/**
+ * A withdrawn story's photos were deleted. A stale tab that saves it afterwards may still post them: only photos the
+ * stored row still lists are kept, so dead URLs never come back on the restored draft (Arvid m6).
+ */
+function keptPhotos(raw: unknown[], previous: KwentoEntry | null): unknown[] {
+	if (previous?.status !== "archived") return raw;
+	const stored = new Set(previous.photos.map((p) => p.url));
+	return raw.filter((p) => !!p && typeof p === "object" && stored.has(String((p as { url?: unknown }).url ?? "")));
+}
+
 /** The editor's fields as Zod input. `status` comes from the button pressed, never from a field. */
-function formInput(formData: FormData, status: "draft" | "published") {
+function formInput(formData: FormData, status: "draft" | "published", previous: KwentoEntry | null) {
 	const str = (k: string) => String(formData.get(k) ?? "");
 	const choice = (k: string) => str(k) || null;
 	return {
@@ -66,7 +76,7 @@ function formInput(formData: FormData, status: "draft" | "published") {
 		body: str("body"),
 		language: str("language") || "en",
 		translation: str("translation"),
-		photos: readPhotos(formData.get("photos")),
+		photos: keptPhotos(readPhotos(formData.get("photos")), previous),
 		story_date: str("story_date"),
 		date_precision: str("date_precision") || "none",
 		credit_name: str("credit_name"),
@@ -104,7 +114,7 @@ export async function saveKwento(formData: FormData) {
 	let status: "draft" | "published" = prev === "archived" ? "draft" : intent === "publish" ? "published" : intent === "save" && prev === "published" ? "published" : "draft";
 
 	const schema = kwentoSaveSchema(entryId, previous);
-	let parsed = schema.safeParse(formInput(formData, status));
+	let parsed = schema.safeParse(formInput(formData, status, previous));
 	let held = "";
 	if (!parsed.success && status === "published") {
 		// A live story is never saved in a state that breaks a publish rule: nothing is written.
@@ -112,7 +122,7 @@ export async function saveKwento(formData: FormData) {
 		// A draft keeps what was typed (as a draft) and says what's missing to publish (Arvid M2, as Bulletin).
 		held = errorCodes(parsed.error);
 		status = "draft";
-		parsed = schema.safeParse(formInput(formData, status));
+		parsed = schema.safeParse(formInput(formData, status, previous));
 	}
 	if (!parsed.success) return back(previous?.id, { error: errorCodes(parsed.error) });
 
@@ -166,10 +176,11 @@ type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
 /**
  * Stores up to PHOTOS_PER_UPLOAD resized photos (slide + thumbnail each) for a saved story (spec §6.3: the editor
- * saves the draft first, then uploads in batches with progress). The editor adds them to its list; they are part of
- * the story once it's saved.
+ * saves the draft first, then uploads in batches with progress). Each photo carries the browser's upload key, so a
+ * retry never stores a second copy (Arvid m7). Returns the photos that were stored and, per key, the ones that
+ * weren't; the editor adds the stored ones to its list. They are part of the story once it's saved.
  */
-export async function uploadKwentoPhotosAction(formData: FormData): Promise<Result<KwentoUpload[]>> {
+export async function uploadKwentoPhotosAction(formData: FormData): Promise<Result<{ stored: KwentoUpload[]; failed: { key: string; error: string }[] }>> {
 	await requireAdmin();
 	const id = uuidOrNull(formData.get("id"));
 	if (!id) return { ok: false, error: "Save the story first." };
@@ -179,13 +190,20 @@ export async function uploadKwentoPhotosAction(formData: FormData): Promise<Resu
 		if (row.status === "archived") return { ok: false, error: "This story was withdrawn. Restore it as a draft first." };
 		const slides = formData.getAll("slide").filter((f): f is File => f instanceof File && f.size > 0);
 		const thumbs = formData.getAll("thumb").filter((f): f is File => f instanceof File && f.size > 0);
-		if (!slides.length || slides.length !== thumbs.length || slides.length > PHOTOS_PER_UPLOAD) return { ok: false, error: "Add the photos again." };
-		const data = await uploadKwentoPhotos(row.id, slides.map((slide, i) => ({ slide, thumb: thumbs[i] })));
-		await audit({ kind: "admin", action: "media.upload", entity: "kwento_entries", entityId: row.id, summary: `Uploaded ${data.length} story photo${data.length === 1 ? "" : "s"}.` });
+		const keys = formData.getAll("key").map(String);
+		if (!slides.length || slides.length !== thumbs.length || slides.length !== keys.length || slides.length > PHOTOS_PER_UPLOAD) return { ok: false, error: "Add the photos again." };
+		const data = await uploadKwentoPhotos(
+			row.id,
+			slides.map((slide, i) => ({ key: keys[i], slide, thumb: thumbs[i] })),
+		);
+		if (data.stored.length) {
+			await audit({ kind: "admin", action: "media.upload", entity: "kwento_entries", entityId: row.id, summary: `Uploaded ${data.stored.length} story photo${data.stored.length === 1 ? "" : "s"}.` });
+		}
+		if (data.failed.length) console.error("[admin/kwento] upload", data.failed.map((f) => f.error).join(" | "));
 		return { ok: true, data };
 	} catch (e) {
 		console.error("[admin/kwento] upload", e instanceof Error ? e.message : e);
-		return { ok: false, error: e instanceof Error && /^Photo \d|^Upload up to|^Couldn't store/.test(e.message) ? e.message : "Upload failed. Try again." };
+		return { ok: false, error: e instanceof Error && /^Upload up to/.test(e.message) ? e.message : "Upload failed. Try again." };
 	}
 }
 

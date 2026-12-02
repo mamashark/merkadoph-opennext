@@ -51,6 +51,39 @@ export function shapeProblem(w: number, h: number): string | null {
 	return ratio > MAX_ASPECT * TOLERANCE || ratio < 1 / (MAX_ASPECT * TOLERANCE) ? PHOTO_MESSAGES.shape : null;
 }
 
+/* ------------------------------ File names and pairs ------------------------------ */
+
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const SLIDE_NAME = new RegExp(`/(${UUID})\\.webp$`);
+/** A valid upload key (the browser makes one per photo; it is the stored file's name, so a retry never duplicates). */
+export const isUploadKey = (v: string) => new RegExp(`^${UUID}$`).test(v);
+
+/** A slide URL's thumbnail: `<uuid>.webp` → `<uuid>-thumb.webp` (spec §6.3). */
+export const thumbUrlOf = (slideUrl: string) => slideUrl.replace(/\.webp$/, "-thumb.webp");
+
+/**
+ * Ties a story photo's two files together (Arvid m6): the slide is `…/<uuid>.webp` (not a `-thumb` file) and the
+ * thumbnail is that same file's `-thumb.webp`. Null when they belong together, else the reason.
+ */
+export function photoPairProblem(url: string, thumbUrl: string): string | null {
+	if (!SLIDE_NAME.test(url)) return "The photo file isn't a story slide.";
+	if (thumbUrl !== thumbUrlOf(url)) return "The thumbnail doesn't belong to this photo.";
+	return null;
+}
+
+/**
+ * Server re-check of an uploaded pair from the sizes read from the files themselves (Arvid m7): the slide's shape is
+ * within 2:1–1:2 (shapeProblem) and the thumbnail is the same photo scaled down (same shape within 2%, not larger
+ * than the slide). Null when fine.
+ */
+export function uploadPairProblem(slide: { width: number; height: number }, thumb: { width: number; height: number }): string | null {
+	const shape = shapeProblem(slide.width, slide.height);
+	if (shape) return shape;
+	if (!(thumb.width > 0 && thumb.height > 0) || thumb.width > slide.width || thumb.height > slide.height) return "The thumbnail doesn't match the photo. Add it again.";
+	const drift = Math.abs(slide.width / slide.height / (thumb.width / thumb.height) - 1);
+	return drift > 0.02 ? "The thumbnail doesn't match the photo. Add it again." : null;
+}
+
 /** The thumbnail size stored for a slide of (width × height): what the wall's srcSet uses as its real width. */
 export function thumbSizeOf(slide: { width: number; height: number }) {
 	return fitLongestSide(slide.width, slide.height, THUMB_MAX);
@@ -111,3 +144,66 @@ export function webpInfo(b: Uint8Array): { chunks: string[]; width: number; heig
 
 /** True when a WebP carries metadata (EXIF or XMP chunk). */
 export const webpHasMetadata = (info: { chunks: string[] }) => info.chunks.some((c) => c === "EXIF" || c === "XMP");
+
+/* ------------------------------ Storing uploads ------------------------------ */
+
+export type PhotoPairUpload = { key: string; slide: Uint8Array; thumb: Uint8Array };
+export type StoredPhotoPair = { key: string; url: string; thumb_url: string; width: number; height: number };
+export type FailedPhotoPair = { key: string; error: string };
+/** Writes one file only if its name is free: "created", or "exists" when a file of that name is already stored. */
+export type PutIfAbsent = (name: string, body: Uint8Array) => Promise<"created" | "exists">;
+
+/** Checks one pair's bytes (Sig m5, Arvid m7). Returns the slide's real size, or the refusal message. */
+export function checkPhotoPair(n: number, slide: Uint8Array, thumb: Uint8Array): { width: number; height: number } | string {
+	const sizes: Array<{ width: number; height: number }> = [];
+	for (const [bytes, max] of [
+		[slide, SLIDE_MAX],
+		[thumb, THUMB_MAX],
+	] as const) {
+		const info = webpInfo(bytes);
+		if (!info) return `Photo ${n}: this isn't a WebP made by the photo picker. Add it again.`;
+		if (webpHasMetadata(info)) return `Photo ${n} still carries camera metadata. Add it again with the photo picker.`;
+		if (Math.max(info.width, info.height) > max) return `Photo ${n} wasn't resized. Add it again with the photo picker.`;
+		sizes.push({ width: info.width, height: info.height });
+	}
+	const problem = uploadPairProblem(sizes[0], sizes[1]);
+	return problem ? `Photo ${n}: ${problem}` : sizes[0];
+}
+
+/**
+ * Stores kwento photo pairs (spec §6.3, Arvid m7). Each pair is checked and written on its own, so one bad photo
+ * doesn't lose the others: the result lists what was stored and what failed, by the browser's upload key.
+ * Idempotent: the key is the file name (`<key>.webp` + `<key>-thumb.webp`) and nothing is ever overwritten, so a retry
+ * after a lost response, or after the slide was written but not the thumbnail, finds the stored file and reports the
+ * same URLs instead of storing a second copy. Width and height come from the slide file itself.
+ */
+export async function storePhotoPairs(pairs: PhotoPairUpload[], { base, put, maxBytes }: { base: string; put: PutIfAbsent; maxBytes: number }) {
+	const stored: StoredPhotoPair[] = [];
+	const failed: FailedPhotoPair[] = [];
+	const keys = new Set<string>();
+	for (const [i, { key, slide, thumb }] of pairs.entries()) {
+		const n = i + 1;
+		if (!isUploadKey(key) || keys.has(key)) {
+			failed.push({ key, error: "Add the photos again." });
+			continue;
+		}
+		keys.add(key);
+		if (slide.length > maxBytes || thumb.length > maxBytes) {
+			failed.push({ key, error: `Photo ${n} is too large after resizing. Try again.` });
+			continue;
+		}
+		const size = checkPhotoPair(n, slide, thumb);
+		if (typeof size === "string") {
+			failed.push({ key, error: size });
+			continue;
+		}
+		try {
+			await put(`${key}.webp`, slide);
+			await put(`${key}-thumb.webp`, thumb);
+			stored.push({ key, url: `${base}${key}.webp`, thumb_url: `${base}${key}-thumb.webp`, ...size });
+		} catch {
+			failed.push({ key, error: "Couldn't store this photo. Try again." });
+		}
+	}
+	return { stored, failed };
+}

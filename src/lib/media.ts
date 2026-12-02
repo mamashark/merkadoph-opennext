@@ -2,7 +2,7 @@ import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { MEDIA_URL } from "@/lib/env";
 import { MAX_FILES_PER_UPLOAD, MAX_UPLOAD_BYTES, uploadProblem, VIDEO_TYPES, videoProblem } from "@/lib/upload-rules";
-import { webpHasMetadata, webpInfo } from "@/lib/kwento-photos";
+import { storePhotoPairs, type FailedPhotoPair, type StoredPhotoPair } from "@/lib/kwento-photos";
 
 // Callers must have passed requireAdmin(): everything here writes to the public media bucket.
 
@@ -290,47 +290,26 @@ export async function tidyKwentoPrefix(entryId: string, keepUrls: string[], minA
 	return stale.length;
 }
 
-export type KwentoUpload = { url: string; thumb_url: string; width: number; height: number };
+export type KwentoUpload = StoredPhotoPair;
 
 /**
- * Stores resized kwento photos: `pairs` of (slide, thumbnail) WebP files made by the admin's browser. Checks every
- * file first (real WebP, ≤ 2 MB, no EXIF/XMP chunk (Sig m5), slide ≤ 1200 and thumbnail ≤ 480 on the longest side),
- * then writes `kwento/<id>/<uuid>.webp` + `…-thumb.webp` with a one-day cache and never over an existing key (B5).
- * Width and height come from the slide file itself. Each pair is written on its own: the result lists what worked.
+ * Stores resized kwento photos: `pairs` of (slide, thumbnail) WebP files made by the admin's browser, each with the
+ * browser's upload key. The checks (real WebP, ≤ 2 MB, no EXIF/XMP chunk (Sig m5), slide ≤ 1200 and thumbnail ≤ 480
+ * on the longest side, the 2:1–1:2 shape and a matching thumbnail (Arvid m7)) and the idempotent writes are in
+ * storePhotoPairs() (unit-tested). Files go to `kwento/<id>/<key>.webp` + `…-thumb.webp` with a one-day cache and never
+ * over an existing key (B5).
  */
-export async function uploadKwentoPhotos(entryId: string, pairs: Array<{ slide: File; thumb: File }>): Promise<KwentoUpload[]> {
+export async function uploadKwentoPhotos(entryId: string, pairs: Array<{ key: string; slide: File; thumb: File }>): Promise<{ stored: StoredPhotoPair[]; failed: FailedPhotoPair[] }> {
 	const prefix = kwentoPrefix(entryId);
 	if (pairs.length * 2 > MAX_FILES_PER_UPLOAD) throw new Error(`Upload up to ${Math.floor(MAX_FILES_PER_UPLOAD / 2)} photos at a time.`);
-	const checked: Array<{ slide: ArrayBuffer; thumb: ArrayBuffer; width: number; height: number }> = [];
-	for (const [n, { slide, thumb }] of pairs.entries()) {
-		const files = [
-			{ file: slide, max: 1200 },
-			{ file: thumb, max: 480 },
-		];
-		const bodies: ArrayBuffer[] = [];
-		let size = { width: 0, height: 0 };
-		for (const { file, max } of files) {
-			if (file.size > MAX_UPLOAD_BYTES) throw new Error(`Photo ${n + 1} is too large after resizing. Try again.`);
-			const body = await file.arrayBuffer();
-			const info = webpInfo(new Uint8Array(body));
-			if (!info) throw new Error(`Photo ${n + 1}: this isn't a WebP made by the photo picker. Add it again.`);
-			if (webpHasMetadata(info)) throw new Error(`Photo ${n + 1} still carries camera metadata. Add it again with the photo picker.`);
-			if (Math.max(info.width, info.height) > max) throw new Error(`Photo ${n + 1} wasn't resized. Add it again with the photo picker.`);
-			if (max === 1200) size = { width: info.width, height: info.height };
-			bodies.push(body);
-		}
-		checked.push({ slide: bodies[0], thumb: bodies[1], ...size });
-	}
-	const out: KwentoUpload[] = [];
-	for (const c of checked) {
-		const id = crypto.randomUUID();
-		const opts = { cacheControl: KWENTO_CACHE_CONTROL };
-		// A fresh UUID never clashes in practice; If-None-Match still guarantees nothing is overwritten.
-		if (!(await putNew(`${prefix}${id}.webp`, c.slide, "image/webp", opts))) throw new Error("Couldn't store a photo (key taken). Try again.");
-		if (!(await putNew(`${prefix}${id}-thumb.webp`, c.thumb, "image/webp", opts))) throw new Error("Couldn't store a thumbnail (key taken). Try again.");
-		out.push({ url: `${MEDIA_URL}/${prefix}${id}.webp`, thumb_url: `${MEDIA_URL}/${prefix}${id}-thumb.webp`, width: c.width, height: c.height });
-	}
-	return out;
+	const opts = { cacheControl: KWENTO_CACHE_CONTROL };
+	const read = async (f: File) => (f.size > MAX_UPLOAD_BYTES ? new Uint8Array(MAX_UPLOAD_BYTES + 1) : new Uint8Array(await f.arrayBuffer()));
+	const bodies = await Promise.all(pairs.map(async (p) => ({ key: p.key, slide: await read(p.slide), thumb: await read(p.thumb) })));
+	return storePhotoPairs(bodies, {
+		base: `${MEDIA_URL}/${prefix}`,
+		maxBytes: MAX_UPLOAD_BYTES,
+		put: async (name, body) => ((await putNew(`${prefix}${name}`, body.buffer as ArrayBuffer, "image/webp", opts)) ? "created" : "exists"),
+	});
 }
 
 export function formatBytes(bytes: number): string {

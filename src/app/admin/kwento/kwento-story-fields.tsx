@@ -156,7 +156,7 @@ export function KwentoStoryFields({ entryId, stored, archived }: { entryId: stri
 	async function addFiles(files: File[]) {
 		if (!entryId) return;
 		const room = MAX_PHOTOS - photos.length - uploads.filter((u) => u.status !== "failed").length;
-		const queued: Upload[] = files.slice(0, Math.max(0, room)).map((file, n) => ({ key: `${Date.now()}-${n}-${file.name}`, name: file.name, status: "preparing", file }));
+		const queued: Upload[] = files.slice(0, Math.max(0, room)).map((file) => ({ key: crypto.randomUUID(), name: file.name, status: "preparing", file }));
 		if (!queued.length) return;
 		setUploads((u) => [...u, ...queued]);
 		await run(queued);
@@ -181,15 +181,27 @@ export function KwentoStoryFields({ entryId, stored, archived }: { entryId: stri
 			for (const u of chunk) {
 				fd.append("slide", u.prepared!.slide, "slide.webp");
 				fd.append("thumb", u.prepared!.thumb, "thumb.webp");
+				// The upload key names the stored files, so Retry after a lost response finds them instead of copying.
+				fd.append("key", u.key);
 			}
+			const chunkKeys = new Set(chunk.map((u) => u.key));
 			const res = await uploadKwentoPhotosAction(fd).catch(() => ({ ok: false as const, error: "Upload failed. Check the connection and retry." }));
 			if (res.ok) {
-				setPhotos((list) => [...list, ...res.data.map((d) => ({ ...d, alt: "", caption: "", credit: "" }))].slice(0, MAX_PHOTOS));
-				const done = new Set(chunk.map((u) => u.key));
-				setUploads((list) => list.filter((x) => !done.has(x.key)));
+				const { stored, failed } = res.data;
+				setPhotos((list) => {
+					const have = new Set(list.map((p) => p.url));
+					const added = stored.filter((d) => !have.has(d.url)).map(({ url, thumb_url, width, height }) => ({ url, thumb_url, width, height, alt: "", caption: "", credit: "" }));
+					return [...list, ...added].slice(0, MAX_PHOTOS);
+				});
+				const done = new Set(stored.map((d) => d.key));
+				const errors = new Map(failed.map((f) => [f.key, f.error]));
+				setUploads((list) =>
+					list
+						.filter((x) => !done.has(x.key))
+						.map((x) => (chunkKeys.has(x.key) ? { ...x, status: "failed" as const, error: errors.get(x.key) ?? "Upload failed. Try again." } : x)),
+				);
 			} else {
-				const failed = new Set(chunk.map((u) => u.key));
-				setUploads((list) => list.map((x) => (failed.has(x.key) ? { ...x, status: "failed", error: res.error } : x)));
+				setUploads((list) => list.map((x) => (chunkKeys.has(x.key) ? { ...x, status: "failed", error: res.error } : x)));
 			}
 		}
 	}

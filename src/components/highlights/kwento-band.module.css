@@ -133,19 +133,22 @@
 	text-decoration: underline;
 	text-underline-offset: 4px;
 }
-.paper .link:focus-visible {
-	outline: none;
-}
-.paper:has(.link:focus-visible) {
-	outline: 2px solid var(--violet);
-	outline-offset: 6px;
+/* The ring goes on the card; the link keeps its own ring in browsers without :has() (Arvid m3). */
+@supports selector(:has(*)) {
+	.paper .link:focus-visible {
+		outline: none;
+	}
+	.paper:has(.link:focus-visible) {
+		outline: 2px solid var(--violet);
+		outline-offset: 6px;
+	}
 }
 /* A one-liner's heading is visually hidden; its link covers the card. */
-.hit {
+.paper .hit {
 	position: absolute;
 	inset: 0;
 	z-index: 2;
-	margin: 0;
+	margin: 0; /* beats `.paper h3`, so the link reaches the bottom edge (Arvid m2) */
 }
 .hit .link {
 	display: block;

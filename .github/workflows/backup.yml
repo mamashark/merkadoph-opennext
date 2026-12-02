@@ -60,7 +60,7 @@ jobs:
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |
-          endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          endpoint="https://${R2_ACCOUNT_ID}.eu.r2.cloudflarestorage.com" # the bucket has EU jurisdiction
           key="db/$(date -u +%Y-%m-%dT%H%M%SZ)-${GITHUB_RUN_ID}.sql.gz.gpg"
           aws s3api put-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key "$key" --body backup.sql.gz.gpg > /dev/null
           local_size=$(stat -c %s backup.sql.gz.gpg)

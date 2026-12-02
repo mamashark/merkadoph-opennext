@@ -21,7 +21,13 @@ function shareDescription(title: string, body: string, kind: keyof typeof KIND_L
 }
 
 export async function generateMetadata({ params }: PageProps<"/kwentong-sari-sari/[slug]">): Promise<Metadata> {
-	const story = await getPublicKwentoBySlug((await params).slug).catch(() => null);
+	let story: Awaited<ReturnType<typeof getPublicKwentoBySlug>>;
+	try {
+		story = await getPublicKwentoBySlug((await params).slug);
+	} catch {
+		// A database error is not a missing story (Quinn Q1): the page itself throws and error.tsx shows it.
+		return { title: "Story unavailable", robots: { index: false } };
+	}
 	if (!story) return { title: "Story not found", robots: { index: false } };
 	const cover = story.kind === "photo" ? (story.photos[0] ?? story.cover) : null;
 	return pageMetadata({
@@ -38,7 +44,16 @@ export async function generateMetadata({ params }: PageProps<"/kwentong-sari-sar
 }
 
 export default async function KwentoStoryPage({ params }: PageProps<"/kwentong-sari-sari/[slug]">) {
-	const story = await getPublicKwentoBySlug((await params).slug);
+	const { slug } = await params;
+	let story: Awaited<ReturnType<typeof getPublicKwentoBySlug>>;
+	try {
+		story = await getPublicKwentoBySlug(slug);
+	} catch (err) {
+		// Logged here (Workers Logs), then rethrown so the response is a 500 that ISR doesn't cache, shown by error.tsx
+		// as "couldn't load", never as "not found" (Quinn Q1). Only a slug with no published story is a 404.
+		console.error(`[kwento] story page ${JSON.stringify(slug.slice(0, 120))} failed to load:`, err instanceof Error ? err.message : err);
+		throw new Error("Story failed to load");
+	}
 	if (!story) notFound();
 	const path = kwentoPath(story.slug);
 	const related = await getRelatedKwento(story.slug, story.tags, story.kind).catch(() => [] as KwentoCard[]);

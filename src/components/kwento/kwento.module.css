@@ -143,6 +143,7 @@
 	font-size: clamp(1.625rem, 3vw, 2rem);
 	font-weight: 800;
 	line-height: 1.15;
+	white-space: pre-line; /* dialogue keeps its line breaks */
 	quotes: "“" "”";
 }
 .by {

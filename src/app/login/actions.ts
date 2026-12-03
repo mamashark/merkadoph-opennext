@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { checkSession, hasAuthenticator } from "@/lib/supabase/session-check";
 import { isAdmin } from "@/lib/auth-shared";
 import { getCurrentUser } from "@/lib/auth";
 import { verifyRecaptcha } from "@/lib/recaptcha";
@@ -50,8 +51,9 @@ export async function signIn(formData: FormData) {
 	}
 
 	// Second step for admins with an authenticator app.
-	const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-	if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect(`/login/mfa?${new URLSearchParams({ next })}`);
+	const session = await checkSession(supabase);
+	if (!session) back("invalid");
+	if (hasAuthenticator(session.user) && !session.passedMfa) redirect(`/login/mfa?${new URLSearchParams({ next })}`);
 
 	await audit({ kind: "security", action: "auth.login", summary: "Signed in", actor: { id: data.user.id, email } });
 	redirect(next);

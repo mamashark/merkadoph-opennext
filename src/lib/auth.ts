@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { checkSession, hasAuthenticator, type CheckedSession } from "@/lib/supabase/session-check";
 import { isAdmin } from "@/lib/auth-shared";
 
 export { ADMIN_ROLE, isAdmin } from "@/lib/auth-shared";
@@ -24,23 +25,29 @@ function toSessionUser(user: User): SessionUser {
 	};
 }
 
-/** Verified current user (validated against Supabase Auth, not just the cookie). Cached per request. */
-export const getCurrentUser = cache(async (): Promise<User | null> => {
-	const supabase = await createClient();
-	const { data } = await supabase.auth.getUser();
-	return data.user ?? null;
-});
+/** The current session (cache() only works while rendering, not in Server Actions). */
+const getCheckedSession = cache(async () => checkSession(await createClient()));
+
+/** Verified current user (validated against Supabase Auth, not just the cookie). */
+export async function getCurrentUser(): Promise<User | null> {
+	return (await getCheckedSession())?.user ?? null;
+}
+
+type MfaState = { enrolled: boolean; pending: boolean };
+
+const mfaStateOf = (session: CheckedSession): MfaState => {
+	const enrolled = hasAuthenticator(session.user);
+	return { enrolled, pending: enrolled && !session.passedMfa };
+};
 
 /**
  * MFA state of the current session (security.md §1.4). `pending` = the user has a verified
- * authenticator but this session hasn't passed the second step yet. Cached per request.
+ * authenticator but this session hasn't passed the second step yet.
  */
-export const getMfaState = cache(async (): Promise<{ enrolled: boolean; pending: boolean }> => {
-	const supabase = await createClient();
-	const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-	const enrolled = data?.nextLevel === "aal2";
-	return { enrolled, pending: enrolled && data?.currentLevel !== "aal2" };
-});
+export async function getMfaState(): Promise<MfaState> {
+	const session = await getCheckedSession();
+	return session ? mfaStateOf(session) : { enrolled: false, pending: false };
+}
 
 /**
  * Gate for every admin page and Server Action. The proxy already redirects anonymous
@@ -50,10 +57,11 @@ export const getMfaState = cache(async (): Promise<{ enrolled: boolean; pending:
  * (`allowMfaSetup`: the admin layout, the Security page and its enrolment actions).
  */
 export async function requireAdmin(opts: { allowMfaSetup?: boolean } = {}): Promise<SessionUser> {
-	const user = await getCurrentUser();
-	if (!user) redirect("/login");
+	const session = await getCheckedSession();
+	if (!session) redirect("/login");
+	const { user } = session;
 	if (!isAdmin(user)) redirect("/login?error=forbidden");
-	const mfa = await getMfaState();
+	const mfa = mfaStateOf(session);
 	if (mfa.pending) redirect("/login/mfa");
 	if (!mfa.enrolled && !opts.allowMfaSetup) redirect("/admin/security?setup=required");
 	return toSessionUser(user);

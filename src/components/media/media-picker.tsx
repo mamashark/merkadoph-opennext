@@ -5,7 +5,8 @@ import { Check, ChevronRight, Folder, HardDrive, ImageOff, Loader2, RefreshCw, U
 import { browseMedia, uploadFromPicker } from "@/app/admin/media/actions";
 import type { MediaFile, MediaListing } from "@/lib/media";
 import { buttonClass, cn } from "@/lib/ui";
-import { MAX_FILES_PER_UPLOAD, UPLOAD_ACCEPT, uploadProblem } from "@/lib/upload-rules";
+import { MAX_FILES_PER_UPLOAD, UPLOAD_PICK_ACCEPT, uploadProblem } from "@/lib/upload-rules";
+import { convertBatch } from "@/lib/webp-convert";
 import { UploadRulesNote } from "./upload-rules-note";
 import { WebpGuide } from "./webp-guide";
 
@@ -70,22 +71,26 @@ export function MediaPicker({ onSelect, onClose, title = "Choose an image", conf
 
 	const upload = (files: FileList | null) => {
 		if (!files?.length || !state) return;
-		// Same rules as the server, checked here first for instant feedback.
 		const list = Array.from(files);
-		const problem = list.length > MAX_FILES_PER_UPLOAD ? `Upload up to ${MAX_FILES_PER_UPLOAD} images at a time.` : list.map(uploadProblem).find(Boolean);
-		if (problem) {
-			setError(problem);
-			if (fileRef.current) fileRef.current.value = "";
-			return;
-		}
+		if (fileRef.current) fileRef.current.value = "";
+		if (list.length > MAX_FILES_PER_UPLOAD) return setError(`Upload up to ${MAX_FILES_PER_UPLOAD} images at a time.`);
 		setError("");
-		const form = new FormData();
-		form.set("bucket", state.bucket);
-		form.set("path", state.path);
-		Array.from(files).forEach((f) => form.append("files", f));
 		startUpload(async () => {
+			// JPG/PNG → WebP in the browser first; the server still accepts WebP only.
+			let webp: File[];
+			try {
+				webp = (await convertBatch(list)).map((c) => c.file);
+			} catch (err) {
+				return setError(err instanceof Error ? err.message : "These images couldn't be converted.");
+			}
+			// Same rules as the server, checked here first for instant feedback.
+			const problem = webp.map(uploadProblem).find(Boolean);
+			if (problem) return setError(problem);
+			const form = new FormData();
+			form.set("bucket", state.bucket);
+			form.set("path", state.path);
+			webp.forEach((f) => form.append("files", f));
 			const res = await uploadFromPicker(form);
-			if (fileRef.current) fileRef.current.value = "";
 			if (!res.ok) return setError(res.error);
 			await load(state.bucket, state.path);
 			setSelected(res.data[0] ?? null);
@@ -166,7 +171,7 @@ export function MediaPicker({ onSelect, onClose, title = "Choose an image", conf
 						<input
 							ref={fileRef}
 							type="file"
-							accept={UPLOAD_ACCEPT}
+							accept={UPLOAD_PICK_ACCEPT}
 							aria-describedby="picker-upload-rules"
 							multiple
 							className="sr-only"
@@ -175,7 +180,7 @@ export function MediaPicker({ onSelect, onClose, title = "Choose an image", conf
 						/>
 						<label htmlFor="media-picker-upload" className={cn(buttonClass("accent", "md"), "cursor-pointer", (!state || uploading) && "pointer-events-none opacity-60")}>
 							{uploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}
-							{uploading ? "Uploading…" : `Upload${segments.length ? ` to ${segments.at(-1)}` : ""}`}
+							{uploading ? "Converting and uploading…" : `Upload${segments.length ? ` to ${segments.at(-1)}` : ""}`}
 						</label>
 					</div>
 				</div>

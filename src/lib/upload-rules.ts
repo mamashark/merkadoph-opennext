@@ -1,13 +1,15 @@
 /**
  * Media upload rules, shared by the server check, the file inputs and the on-screen notes.
- * WebP only, 2 MB max, so every image on the site is already optimized.
+ * The library stores WebP only, 2 MB max, so every image on the site is already optimized. The upload buttons accept
+ * JPG and PNG too and convert them in the browser first (src/lib/webp-convert.ts).
  */
 export const MAX_UPLOAD_MB = 2;
 export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 export const MAX_FILES_PER_UPLOAD = 5;
 export const ALLOWED_IMAGE_TYPES = ["image/webp"];
-export const UPLOAD_ACCEPT = "image/webp,.webp";
-export const UPLOAD_RULES_TEXT = `WebP images only · ${MAX_UPLOAD_MB} MB max per file · up to ${MAX_FILES_PER_UPLOAD} files at a time`;
+/** What the upload buttons let you pick: JPG and PNG are converted to WebP in the browser first (src/lib/webp-convert.ts). */
+export const UPLOAD_PICK_ACCEPT = "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif";
+export const UPLOAD_RULES_TEXT = `JPG, PNG or WebP · JPG and PNG become WebP (max 1200px wide) automatically · up to ${MAX_FILES_PER_UPLOAD} files at a time`;
 
 /** Client- and server-side check. Returns an error message, or null when the file is acceptable. */
 export function uploadProblem(file: { name: string; type: string; size: number }): string | null {

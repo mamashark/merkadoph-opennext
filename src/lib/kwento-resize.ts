@@ -18,11 +18,11 @@ import {
 	sniffImage,
 } from "@/lib/kwento-photos";
 
-type Source = { image: CanvasImageSource; width: number; height: number; close: () => void };
+export type Source = { image: CanvasImageSource; width: number; height: number; close: () => void };
 
 const hasOffscreen = () => typeof OffscreenCanvas === "function" && typeof OffscreenCanvas.prototype.convertToBlob === "function";
 
-function canvasOf(w: number, h: number): OffscreenCanvas | HTMLCanvasElement {
+export function canvasOf(w: number, h: number): OffscreenCanvas | HTMLCanvasElement {
 	if (hasOffscreen()) return new OffscreenCanvas(w, h);
 	const c = document.createElement("canvas");
 	c.width = w;
@@ -30,7 +30,7 @@ function canvasOf(w: number, h: number): OffscreenCanvas | HTMLCanvasElement {
 	return c;
 }
 
-function encode(canvas: OffscreenCanvas | HTMLCanvasElement, quality: number): Promise<Blob> {
+export function encode(canvas: OffscreenCanvas | HTMLCanvasElement, quality: number): Promise<Blob> {
 	if ("convertToBlob" in canvas) return canvas.convertToBlob({ type: "image/webp", quality });
 	return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(PHOTO_MESSAGES.noWebp))), "image/webp", quality));
 }
@@ -51,7 +51,7 @@ export async function canEncodeWebp(): Promise<boolean> {
 	}
 }
 
-async function decode(file: File): Promise<Source> {
+export async function decode(file: File): Promise<Source> {
 	try {
 		const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
 		return { image: bmp, width: bmp.width, height: bmp.height, close: () => bmp.close() };

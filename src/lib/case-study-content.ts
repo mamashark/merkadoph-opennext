@@ -102,8 +102,8 @@ export const caseStudy = {
 			id: "webp-in-browser",
 			area: "Performance",
 			title: "Photos converted to WebP in the browser on upload",
-			why: "The media library only stores small WebP images, so every page stays light, but that meant converting each photo on another website before uploading it. The browser can do the conversion itself: the admin now takes a normal phone photo, resizes it and saves it as WebP before it is sent, and removes its location data on the way.",
-			tradeoff: "No new package and nothing extra running on the server, and the server still refuses anything that isn't a real WebP. The cost: Safari can't make WebP files this way, so uploads that need converting work in Chrome, Edge and Firefox, and Safari shows a clear message instead.",
+			why: "The media library only stores small WebP images, so every page stays light, but that meant converting each photo on another website before uploading it. The browser can do the conversion itself: the admin panel now takes a normal JPG or PNG photo, resizes it and saves it as WebP before it is sent, and removes its location data on the way.",
+			tradeoff: "No new package and nothing extra running on the server, and the server still refuses any image that isn't a real WebP. The cost: Safari can't make WebP files this way, so photos that need converting are uploaded from Chrome or Edge, and Safari asks you to convert the photo first.",
 		},
 	] satisfies Decision[],
 

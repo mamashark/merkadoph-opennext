@@ -5,7 +5,7 @@ import { Check, ChevronRight, Folder, HardDrive, ImageOff, Loader2, RefreshCw, U
 import { browseMedia, uploadFromPicker } from "@/app/admin/media/actions";
 import type { MediaFile, MediaListing } from "@/lib/media";
 import { buttonClass, cn } from "@/lib/ui";
-import { MAX_FILES_PER_UPLOAD, UPLOAD_PICK_ACCEPT, uploadProblem } from "@/lib/upload-rules";
+import { MAX_FILES_PER_UPLOAD, UPLOAD_PICK_ACCEPT } from "@/lib/upload-rules";
 import { convertBatch } from "@/lib/webp-convert";
 import { UploadRulesNote } from "./upload-rules-note";
 import { WebpGuide } from "./webp-guide";
@@ -76,16 +76,13 @@ export function MediaPicker({ onSelect, onClose, title = "Choose an image", conf
 		if (list.length > MAX_FILES_PER_UPLOAD) return setError(`Upload up to ${MAX_FILES_PER_UPLOAD} images at a time.`);
 		setError("");
 		startUpload(async () => {
-			// JPG/PNG → WebP in the browser first; the server still accepts WebP only.
+			// JPG/PNG → WebP in the browser first, checked against the server's rules; the server still accepts WebP only.
 			let webp: File[];
 			try {
 				webp = (await convertBatch(list)).map((c) => c.file);
 			} catch (err) {
 				return setError(err instanceof Error ? err.message : "These images couldn't be converted.");
 			}
-			// Same rules as the server, checked here first for instant feedback.
-			const problem = webp.map(uploadProblem).find(Boolean);
-			if (problem) return setError(problem);
 			const form = new FormData();
 			form.set("bucket", state.bucket);
 			form.set("path", state.path);
@@ -174,6 +171,7 @@ export function MediaPicker({ onSelect, onClose, title = "Choose an image", conf
 							accept={UPLOAD_PICK_ACCEPT}
 							aria-describedby="picker-upload-rules"
 							multiple
+							disabled={!state || uploading}
 							className="sr-only"
 							id="media-picker-upload"
 							onChange={(e) => upload(e.target.files)}
@@ -188,7 +186,7 @@ export function MediaPicker({ onSelect, onClose, title = "Choose an image", conf
 				{/* Grid */}
 				<div className="min-h-[300px] flex-1 overflow-y-auto p-5">
 					<WebpGuide className="mb-4" />
-					{error && <p className="mb-4 rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
+					{error && <p role="alert" className="mb-4 rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
 					{loading && !state ? (
 						<div className="flex h-60 items-center justify-center text-slate-400 dark:text-slate-500">
 							<Loader2 className="h-6 w-6 animate-spin" aria-label="Loading" />

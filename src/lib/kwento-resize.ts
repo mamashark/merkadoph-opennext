@@ -70,8 +70,11 @@ export async function decode(file: File): Promise<Source> {
 	}
 }
 
-async function resized(src: Source, max: number, budget: number): Promise<{ blob: Blob; width: number; height: number }> {
-	const { width, height } = fitLongestSide(src.width, src.height, max);
+/**
+ * Draws a decoded image at (width × height) and encodes it as WebP, stepping the quality down (WEBP_QUALITIES) while
+ * over `budget` bytes. Shared by the kwento photos and the media library upload (src/lib/webp-convert.ts).
+ */
+export async function encodeResized(src: Source, width: number, height: number, budget: number): Promise<Blob> {
 	const canvas = canvasOf(width, height);
 	const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
 	if (!ctx) throw new Error(PHOTO_MESSAGES.decode);
@@ -85,7 +88,12 @@ async function resized(src: Source, max: number, budget: number): Promise<{ blob
 		if (blob.type !== "image/webp") throw new Error(PHOTO_MESSAGES.noWebp);
 		quality = nextQuality(quality, blob.size, budget);
 	}
-	return { blob: blob!, width, height };
+	return blob!;
+}
+
+async function resized(src: Source, max: number, budget: number): Promise<{ blob: Blob; width: number; height: number }> {
+	const { width, height } = fitLongestSide(src.width, src.height, max);
+	return { blob: await encodeResized(src, width, height, budget), width, height };
 }
 
 export type PreparedPhoto = { slide: Blob; thumb: Blob; width: number; height: number };

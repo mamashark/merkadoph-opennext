@@ -24,7 +24,7 @@ export function WebpGuide({ defaultOpen = false, className }: { defaultOpen?: bo
 
 			<div className="border-t border-teal-200 px-4 pb-4 pt-3 dark:border-teal-900">
 				<p className="mb-3">
-					Pick JPG, PNG or WebP files and they are resized to {MAX_WIDTH.toLocaleString()}px wide at most and saved as WebP before upload. Location data is removed. This works in
+					Pick JPG, PNG or WebP files and they are resized to {MAX_WIDTH.toLocaleString()}px wide at most and saved as WebP before upload, which also removes location data from them. WebP files you prepared yourself are uploaded as they are. This works in
 					Chrome, Edge and Firefox. In Safari, or for iPhone HEIC photos, convert them yourself first:
 				</p>
 				<ol className="list-decimal space-y-2 pl-5 marker:font-semibold marker:text-teal-800 dark:marker:text-teal-300">

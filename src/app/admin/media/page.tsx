@@ -132,7 +132,7 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
 											<FolderPlus className="h-4 w-4" aria-hidden /> Create
 										</SubmitButton>
 									</form>
-									<MediaUploadForm action={uploadMediaAction} bucket={bucket} path={path} />
+									<MediaUploadForm key={`${bucket}/${path}/${str("notice")}/${str("error")}`} action={uploadMediaAction} bucket={bucket} path={path} />
 								</div>
 							)}
 						</div>

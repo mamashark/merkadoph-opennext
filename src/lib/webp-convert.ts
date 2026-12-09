@@ -1,38 +1,57 @@
 /**
  * Media library: turns a JPG or PNG into a WebP in the browser before upload, so nobody has to convert photos on
- * another website first. Same method as the Kwentong Sari-Sari photos (src/lib/kwento-resize.ts): no package and no
- * CSP change; createImageBitmap (EXIF orientation applied) → canvas → WebP, which also drops EXIF and GPS data.
- * The server still accepts real WebP only (src/lib/media.ts), so this is a convenience, never the check.
- * Browser only: import it from client components.
+ * another website first. Same method and helpers as the Kwentong Sari-Sari photos (src/lib/kwento-resize.ts): no
+ * package and no CSP change; createImageBitmap (EXIF orientation applied) → canvas → WebP, which also drops EXIF and
+ * GPS data. The server still accepts real WebP only (src/lib/media.ts), so this is a convenience, never the check.
+ * The browser parts run only when called; the small pure helpers are unit-tested (tests/unit/webp-convert.spec.ts).
  */
-import { canEncodeWebp, canvasOf, decode, encode } from "@/lib/kwento-resize";
-import { sniffImage } from "@/lib/kwento-photos";
-import { MAX_UPLOAD_BYTES } from "@/lib/upload-rules";
+import { canEncodeWebp, decode, encodeResized } from "@/lib/kwento-resize";
+import { MAX_INPUT_MB, PHOTO_MESSAGES, sniffImage } from "@/lib/kwento-photos";
+import { MAX_UPLOAD_BYTES, uploadProblem } from "@/lib/upload-rules";
 
 /** Widest image the library keeps (the same 1200px the old Squoosh guide asked for). Never enlarges. */
 export const CONVERT_MAX_WIDTH = 1200;
-/** Aim for this size; quality steps down 0.8 → 0.7 → 0.6 while over it. */
+/** Tallest: 2× the width (a 1:2 portrait), which keeps a converted file well under 2 MB and WebP's 16,383px limit. */
+export const CONVERT_MAX_HEIGHT = 2400;
+/** Aim for this size; quality steps down 0.8 → 0.7 → 0.6 (WEBP_QUALITIES) while over it. */
 const BUDGET = 300 * 1024;
-const QUALITIES = [0.8, 0.7, 0.6];
-/** Biggest original accepted (an unresized phone photo or camera export). */
-const MAX_INPUT_MB = 40;
 
 export const CONVERT_MESSAGES = {
 	safari: "This browser can't make WebP files (Safari). Use Chrome, Edge or Firefox, or upload WebP files.",
 	heic: "is an iPhone HEIC photo. Export it as JPG first (Photos → File → Export), then upload that.",
 	format: "only JPG, PNG or WebP images can be uploaded.",
 	decode: "couldn't be opened. Export it again as JPG and try once more.",
+	encode: "couldn't be converted. Export it smaller as JPG and try once more.",
 	tooBig: `is over ${MAX_INPUT_MB} MB. Export a smaller JPG first.`,
 } as const;
 
 export type Converted = { file: File; from: { name: string; size: number }; converted: boolean };
 
-const webpName = (name: string) => `${name.replace(/\.[^./]+$/, "") || "image"}.webp`;
+/** "IMG_1234.JPG" → "IMG_1234.webp". */
+export const webpName = (name: string) => `${name.replace(/\.[^./]+$/, "") || "image"}.webp`;
+
+/** Scales (w, h) to fit CONVERT_MAX_WIDTH × CONVERT_MAX_HEIGHT, keeping the shape. Never enlarges. */
+export function fitWithin(w: number, h: number): { width: number; height: number } {
+	const scale = Math.min(1, CONVERT_MAX_WIDTH / w, CONVERT_MAX_HEIGHT / h);
+	return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
+}
+
+/** 3.4 MB / 210 KB, for the status line. */
+export const formatSize = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+
+/** "photo.jpg 3.4 MB → photo.webp 210 KB". */
+export function describe(c: Converted): string {
+	return c.converted
+		? `${c.from.name} ${formatSize(c.from.size)} → ${c.file.name} ${formatSize(c.file.size)}`
+		: `${c.file.name} ${formatSize(c.file.size)} (already WebP)`;
+}
+
+let webpSupport: Promise<boolean> | null = null;
 
 /**
- * One picked file → a WebP ready for the media library. A WebP within the size limit is passed through untouched
- * (someone may have prepared it carefully); JPG, PNG and oversize WebP are resized to 1200px wide at most and
- * re-encoded. Throws an Error with a message for the person (file name first).
+ * One picked file → a WebP ready for the media library. A real WebP within the size limit is passed through
+ * untouched (someone may have prepared it carefully); JPG, PNG and oversize WebP are resized and re-encoded.
+ * Throws an Error with a message for the person (file name first).
  */
 export async function toWebp(file: File): Promise<Converted> {
 	const from = { name: file.name, size: file.size };
@@ -47,6 +66,10 @@ export async function toWebp(file: File): Promise<Converted> {
 		return { file: ok ? file : new File([file], webpName(file.name), { type: "image/webp" }), from, converted: false };
 	}
 
+	// Only now is the encoder needed (checked once per page; Safari returns PNG instead of WebP).
+	webpSupport ??= canEncodeWebp();
+	if (!(await webpSupport)) throw new Error(CONVERT_MESSAGES.safari);
+
 	let src;
 	try {
 		src = await decode(file);
@@ -54,22 +77,14 @@ export async function toWebp(file: File): Promise<Converted> {
 		throw fail(CONVERT_MESSAGES.decode);
 	}
 	try {
-		const scale = Math.min(1, CONVERT_MAX_WIDTH / src.width);
-		const width = Math.max(1, Math.round(src.width * scale));
-		const height = Math.max(1, Math.round(src.height * scale));
-		const canvas = canvasOf(width, height);
-		const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
-		if (!ctx) throw fail(CONVERT_MESSAGES.decode);
-		ctx.imageSmoothingEnabled = true;
-		ctx.imageSmoothingQuality = "high";
-		ctx.drawImage(src.image, 0, 0, width, height);
-		let blob: Blob | null = null;
-		for (const q of QUALITIES) {
-			blob = await encode(canvas, q);
-			if (blob.type !== "image/webp") throw new Error(CONVERT_MESSAGES.safari);
-			if (blob.size <= BUDGET) break;
+		const { width, height } = fitWithin(src.width, src.height);
+		let blob: Blob;
+		try {
+			blob = await encodeResized(src, width, height, BUDGET);
+		} catch (err) {
+			throw err instanceof Error && err.message === PHOTO_MESSAGES.noWebp ? new Error(CONVERT_MESSAGES.safari) : fail(CONVERT_MESSAGES.encode);
 		}
-		return { file: new File([blob!], webpName(file.name), { type: "image/webp" }), from, converted: true };
+		return { file: new File([blob], webpName(file.name), { type: "image/webp" }), from, converted: true };
 	} finally {
 		src.close();
 	}
@@ -77,18 +92,12 @@ export async function toWebp(file: File): Promise<Converted> {
 
 /**
  * Converts a picked batch, all or nothing: returns the WebP files in order, or the first problem as an Error.
- * Checks once that the browser can make WebP, so Safari gets one clear message instead of one per file.
+ * Each result is checked against the server's upload rules, so a problem shows before anything is sent.
  */
 export async function convertBatch(files: File[]): Promise<Converted[]> {
-	const needsEncoder = files.some((f) => !/\.webp$/i.test(f.name) || f.size > MAX_UPLOAD_BYTES);
-	if (needsEncoder && !(await canEncodeWebp())) throw new Error(CONVERT_MESSAGES.safari);
 	const out: Converted[] = [];
 	for (const f of files) out.push(await toWebp(f)); // one at a time: phone photos are big in memory
+	const problem = out.map((c) => uploadProblem(c.file)).find(Boolean);
+	if (problem) throw new Error(problem);
 	return out;
-}
-
-/** "photo.jpg 3.4 MB → photo.webp 210 KB" for the status line. */
-export function describe(c: Converted): string {
-	const size = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
-	return c.converted ? `${c.from.name} ${size(c.from.size)} → ${c.file.name} ${size(c.file.size)}` : `${c.file.name} ${size(c.file.size)} (already WebP)`;
 }

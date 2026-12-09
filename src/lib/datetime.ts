@@ -59,13 +59,13 @@ export function schemaDate(value: string | null | undefined): string | undefined
 }
 
 export function formatDate(value: string | null | undefined, opts: Intl.DateTimeFormatOptions = { dateStyle: "medium" }): string {
-	if (!value) return "—";
+	if (!value) return "-";
 	return new Intl.DateTimeFormat("en-PH", { timeZone: SITE_TIME_ZONE, ...opts }).format(new Date(value));
 }
 
 /** "Sat, Oct 18, 2026 · 9:00 AM – 5:00 PM" or across days "Oct 18, 9:00 AM – Oct 19, 2026, 5:00 PM". */
 export function formatRange(start: string | null | undefined, end: string | null | undefined): string {
-	if (!start) return end ? `Until ${formatDate(end, { dateStyle: "medium", timeStyle: "short" })}` : "—";
+	if (!start) return end ? `Until ${formatDate(end, { dateStyle: "medium", timeStyle: "short" })}` : "-";
 	if (!end) return formatStart(start);
 	const sameDay = formatDate(start, { dateStyle: "medium" }) === formatDate(end, { dateStyle: "medium" });
 	if (sameDay) return `${formatDate(start, { dateStyle: "full" })} · ${formatDate(start, { timeStyle: "short" })} – ${formatDate(end, { timeStyle: "short" })}`;

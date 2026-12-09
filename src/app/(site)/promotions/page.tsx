@@ -30,7 +30,7 @@ const listHref = (show: Show, tag: string, page = 1) => {
 export async function generateMetadata({ searchParams }: PageProps<"/promotions">): Promise<Metadata> {
 	const { show, tag, page } = await readFilters(searchParams);
 	return pageMetadata({
-		title: `${show === "ended" ? "Past promotions" : "Promotions"}${tag ? `: ${tag}` : ""}${page > 1 ? ` — Page ${page}` : ""}`,
+		title: `${show === "ended" ? "Past promotions" : "Promotions"}${tag ? `: ${tag}` : ""}${page > 1 ? ` · Page ${page}` : ""}`,
 		description,
 		path: listHref(show, tag, page),
 	});
@@ -59,7 +59,7 @@ export default async function PromotionsPage({ searchParams }: PageProps<"/promo
 			{promotions.length === 0 ? (
 				<EmptyNotice
 					title={tag ? `No promotions tagged “${tag}” here.` : show === "current" ? "No promotions running right now." : "No ended promotions yet."}
-					description={tag ? "Try another tag, or browse all promotions." : show === "current" ? "New deals drop here first — abangan!" : "Past offers will be listed here."}
+					description={tag ? "Try another tag, or browse all promotions." : show === "current" ? "New deals drop here first. Abangan!" : "Past offers will be listed here."}
 				/>
 			) : (
 				<>

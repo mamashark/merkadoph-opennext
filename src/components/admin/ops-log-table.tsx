@@ -93,12 +93,12 @@ export function OpsLogTable({ title, basePath, rows, total, page, perPage, value
 												<Badge>{r.source === "cron" ? "Cron" : "Manual"}</Badge>
 											</div>
 										</td>
-										<td className="hidden px-4 py-3 text-slate-700 dark:text-slate-300 md:table-cell">{r.scope ?? "—"}</td>
+										<td className="hidden px-4 py-3 text-slate-700 dark:text-slate-300 md:table-cell">{r.scope ?? "-"}</td>
 										<td className="px-4 py-3 text-slate-700 dark:text-slate-300">
-											{r.message ?? "—"}
+											{r.message ?? "-"}
 											{r.duration_ms != null && <span className="ml-1 text-xs text-slate-600 dark:text-slate-400">({r.duration_ms} ms)</span>}
 										</td>
-										<td className="hidden px-4 py-3 text-slate-600 dark:text-slate-400 lg:table-cell">{r.actor_email ?? (r.source === "cron" ? "Scheduler" : "—")}</td>
+										<td className="hidden px-4 py-3 text-slate-600 dark:text-slate-400 lg:table-cell">{r.actor_email ?? (r.source === "cron" ? "Scheduler" : "-")}</td>
 									</tr>
 								))}
 							</tbody>

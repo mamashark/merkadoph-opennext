@@ -104,7 +104,7 @@ export function BulletinForm({ item, choices, initialType = "community_notice" }
 								<div className="grid gap-4 sm:grid-cols-2">
 									<Field id="publisher_id" label="Publisher" hint="Required to publish. Add new ones under Bulletin → Publishers.">
 										<select id="publisher_id" name="publisher_id" defaultValue={i?.publisher_id ?? ""} className={inputClass}>
-											<option value="">— Choose —</option>
+											<option value="">Choose…</option>
 											{choices.publishers.map((p) => (
 												<option key={p.id} value={p.id}>
 													{p.name}
@@ -114,7 +114,7 @@ export function BulletinForm({ item, choices, initialType = "community_notice" }
 									</Field>
 									<Field id="media_type" label="Media type" hint="Required to publish.">
 										<select id="media_type" name="media_type" defaultValue={i?.media_type ?? ""} className={inputClass}>
-											<option value="">— Choose —</option>
+											<option value="">Choose…</option>
 											{MEDIA_TYPES.map((m) => (
 												<option key={m} value={m}>
 													{MEDIA_TYPE_LABEL[m]}
@@ -141,7 +141,7 @@ export function BulletinForm({ item, choices, initialType = "community_notice" }
 									</Field>
 									<Field id="source_language" label="Source language">
 										<select id="source_language" name="source_language" defaultValue={i?.source_language ?? ""} className={inputClass}>
-											<option value="">—</option>
+											<option value="">Not set</option>
 											{LANGUAGES.map((l) => (
 												<option key={l.value} value={l.value}>
 													{l.label}
@@ -194,7 +194,7 @@ export function BulletinForm({ item, choices, initialType = "community_notice" }
 						<div className="grid gap-4 sm:grid-cols-2">
 							<Field id="event_id" label="Event">
 								<select id="event_id" name="event_id" defaultValue={i?.event_id ?? ""} className={inputClass}>
-									<option value="">— None —</option>
+									<option value="">None</option>
 									{choices.events.map((e) => (
 										<option key={e.id} value={e.id}>
 											{e.title}
@@ -204,7 +204,7 @@ export function BulletinForm({ item, choices, initialType = "community_notice" }
 							</Field>
 							<Field id="portfolio_id" label="Community Impact project">
 								<select id="portfolio_id" name="portfolio_id" defaultValue={i?.portfolio_id ?? ""} className={inputClass}>
-									<option value="">— None —</option>
+									<option value="">None</option>
 									{choices.projects.map((p) => (
 										<option key={p.id} value={p.id}>
 											{p.title}

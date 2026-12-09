@@ -24,7 +24,7 @@ export async function saveTaxSettings(formData: FormData) {
 	if (error) back({ error: error.message });
 	await audit({ kind: "admin", action: "shop.tax_settings", entity: "site_settings", entityId: "tax", summary: `VAT ${enabled ? "ON" : "OFF"}, default class ${defaultClass}`, details: { before } });
 	purgeShop();
-	back({ notice: enabled ? "Saved. VAT is ON — prices are treated as including VAT." : "Saved. VAT is OFF." });
+	back({ notice: enabled ? "Saved. VAT is ON, so prices are treated as including VAT." : "Saved. VAT is OFF." });
 }
 
 const classSchema = z.object({

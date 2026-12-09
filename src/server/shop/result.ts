@@ -26,7 +26,7 @@ export const ok = <T>(data: T): Result<T> => ({ ok: true, data });
 const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
 	SHOP_CLOSED: "The shop is closed right now.",
 	AUTH_REQUIRED: "Please sign in to continue.",
-	EMAIL_NOT_VERIFIED: "Please confirm your email first — check your inbox for our link, or ask us to send a new one.",
+	EMAIL_NOT_VERIFIED: "Please confirm your email first. Check your inbox for our link, or ask us to send a new one.",
 	RECOVERY_REQUIRED: "This reset link has expired. Please request a new one.",
 	FORBIDDEN: "You don't have access to that.",
 	NOT_FOUND: "We couldn't find that.",

@@ -22,7 +22,7 @@ export type CardStory = {
 };
 
 export const storyDate = (c: Pick<CardStory, "story_date" | "date_precision">) => formatPartialDate(c.story_date, c.date_precision, "Undated");
-export const creditLine = (c: Pick<CardStory, "credit_name">) => `— ${c.credit_name?.trim() || DEFAULT_CREDIT}`;
+export const creditLine = (c: Pick<CardStory, "credit_name">) => `By ${c.credit_name?.trim() || DEFAULT_CREDIT}`;
 
 /**
  * The cover as a responsive, unoptimized image (spec §5.4, Arvid B1/m9): `srcSet` lists the thumbnail and the slide at

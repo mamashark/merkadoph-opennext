@@ -66,7 +66,7 @@ export function KwentoForm({ item }: { item?: KwentoEntry }) {
 						</Field>
 						<Field id="hotspot_id" label="Linked /our-story spot" hint="Optional. The spot's dialog links to the first published story linked to it.">
 							<select id="hotspot_id" name="hotspot_id" defaultValue={i?.hotspot_id ?? ""} className={inputClass}>
-								<option value="">— None —</option>
+								<option value="">None</option>
 								{OUR_STORY.hotspots.map((h) => (
 									<option key={h.id} value={h.id}>
 										{h.title}

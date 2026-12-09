@@ -29,7 +29,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/impact">): 
 	const year = years.includes(param(params, "year")) ? param(params, "year") : "";
 	const page = pageParam(params);
 	const meta = await pageMetadata({
-		title: `${tag || "Community Impact"}${year ? ` ${year}` : ""}${page > 1 ? ` — Page ${page}` : ""}`,
+		title: `${tag || "Community Impact"}${year ? ` ${year}` : ""}${page > 1 ? ` · Page ${page}` : ""}`,
 		description: year ? `What Merkado PH and the community did together in ${year}: events, markets and initiatives, with photos.` : description,
 		path: impactHref({ year, page }),
 	});

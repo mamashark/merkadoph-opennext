@@ -48,7 +48,7 @@ export function PortfolioImageGrid({
 			<ul className={cn("grid grid-flow-dense auto-rows-36 grid-cols-2 gap-3 sm:auto-rows-44 md:grid-cols-6 md:auto-rows-48", className)}>
 				{images.map((img, i) => {
 					const { tile, sizes } = PATTERN[i % PATTERN.length];
-					const label = img.alt || `${title} — photo ${i + 1}`;
+					const label = img.alt || `${title}, photo ${i + 1}`;
 					return (
 						<li key={`${img.url}-${i}`} className={tile}>
 							<figure className="relative h-full">

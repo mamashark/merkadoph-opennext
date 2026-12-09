@@ -43,8 +43,8 @@ export default async function CheckoutCompletePage({ searchParams }: PageProps<"
 					{paid
 						? `We've received ${formatMoney(order.total, currency)}. A confirmation will be sent to ${order.email}, and we'll be in touch about delivery.`
 						: failed
-							? "No money was taken. Your cart is still saved — you can try again or pick another payment method."
-							: `Your payment is being confirmed. We'll email ${order.email} as soon as it's through — no need to pay again.`}
+							? "No money was taken. Your cart is still saved, so you can try again or pick another payment method."
+							: `Your payment is being confirmed. We'll email ${order.email} as soon as it's through. No need to pay again.`}
 				</p>
 				<div className="mt-6 flex flex-wrap justify-center gap-3">
 					{failed ? (

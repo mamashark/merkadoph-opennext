@@ -52,4 +52,4 @@ export function layout({ preheader, en, sv, footerNote }: { preheader: string; e
 }
 
 /** Plain-text alternative (spam filters and accessibility like having one). */
-export const textVersion = (en: string[], sv: string[]) => [...en, "", "— På svenska —", "", ...sv, "", `Merkado PH · ${SITE_URL}`].join("\n");
+export const textVersion = (en: string[], sv: string[]) => [...en, "", "På svenska:", "", ...sv, "", `Merkado PH · ${SITE_URL}`].join("\n");

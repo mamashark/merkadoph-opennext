@@ -24,7 +24,7 @@ export async function runKeepAlive(source: "manual" | "cron", actorEmail: string
 		if (failed?.error) throw new Error(failed.error.message);
 		const counts = results.map((r) => r.count ?? 0);
 		const duration = Date.now() - started;
-		const message = `Database awake. Rows — blogs ${counts[0]}, events ${counts[1]}, promotions ${counts[2]}, services ${counts[3]}.`;
+		const message = `Database awake. Rows: blogs ${counts[0]}, events ${counts[1]}, promotions ${counts[2]}, services ${counts[3]}.`;
 		await logOp({ kind: "keepalive", source, scope: "database", status: "success", message, duration_ms: duration, actor_email: actorEmail });
 		return { ok: true as const, message, duration };
 	} catch (err) {

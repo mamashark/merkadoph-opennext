@@ -18,7 +18,7 @@ export async function verifyRecaptcha(token: FormDataEntryValue | null, action: 
 	try {
 		key = secret("RECAPTCHA_SECRET_KEY");
 	} catch {
-		console.warn("reCAPTCHA: RECAPTCHA_SECRET_KEY is not set — verification skipped.");
+		console.warn("reCAPTCHA: RECAPTCHA_SECRET_KEY is not set, verification skipped.");
 		return { ok: true, score: null };
 	}
 
@@ -40,9 +40,9 @@ export async function verifyRecaptcha(token: FormDataEntryValue | null, action: 
 		return { ok: true, score: data.score ?? null };
 	} catch {
 		// Google unreachable: don't lock real customers out.
-		console.warn("reCAPTCHA: verification request failed — allowing the submission.");
+		console.warn("reCAPTCHA: verification request failed, allowing the submission.");
 		return { ok: true, score: null };
 	}
 }
 
-export const RECAPTCHA_FAILED_MESSAGE = "We couldn't verify that you're human. Please try again — or contact us if this keeps happening.";
+export const RECAPTCHA_FAILED_MESSAGE = "We couldn't verify that you're human. Please try again, or contact us if this keeps happening.";

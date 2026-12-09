@@ -62,7 +62,7 @@ export async function savePaymentGateway(formData: FormData) {
 		settings,
 		Object.fromEntries(Object.keys(secrets).map((k) => [k, true])),
 	);
-	if (enabled && missing.length) back({ error: `${GATEWAY_NAMES[id]} can't be turned on yet — add the ${missing.join(" and ")}.` });
+	if (enabled && missing.length) back({ error: `${GATEWAY_NAMES[id]} can't be turned on yet. Add the ${missing.join(" and ")}.` });
 
 	// While the shop is live, never leave it without a working payment method.
 	const readiness = await getShopReadiness();
@@ -89,12 +89,12 @@ export async function testPaymentGateway(formData: FormData) {
 		if (id === "stripe") {
 			if (!config!.secrets.secret_key) back({ error: "Save a Stripe secret key first." });
 			const account = await stripeTest(config!.secrets.secret_key!);
-			back({ notice: `Stripe connection OK — account “${account}” (${config!.mode} mode).` });
+			back({ notice: `Stripe connection OK: account “${account}” (${config!.mode} mode).` });
 		}
 		if (id === "paypal") {
 			if (!config!.settings.client_id || !config!.secrets.client_secret) back({ error: "Save the PayPal client ID and secret first." });
 			const label = await paypalTest(config!.mode, config!.settings.client_id!, config!.secrets.client_secret!);
-			back({ notice: `PayPal connection OK — ${label}.` });
+			back({ notice: `PayPal connection OK: ${label}.` });
 		}
 	} catch (err) {
 		// redirect() throws too; let it through.

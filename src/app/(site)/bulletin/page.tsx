@@ -39,7 +39,7 @@ const listHref = ({ category, q, page }: Partial<Filters>) => {
 export async function generateMetadata({ searchParams }: PageProps<"/bulletin">): Promise<Metadata> {
 	const { category, q, page, categoryName, categoryDescription } = await readFilters(searchParams);
 	const label = categoryName ? `: ${categoryName}` : "";
-	const meta = pageMetadata({ title: `Bulletin Board${label}${page > 1 ? ` — Page ${page}` : ""}`, description: categoryDescription || description, path: listHref({ category, page }) });
+	const meta = pageMetadata({ title: `Bulletin Board${label}${page > 1 ? ` · Page ${page}` : ""}`, description: categoryDescription || description, path: listHref({ category, page }) });
 	// Search results aren't indexed (thin, endless variations).
 	return q ? { ...meta, robots: { index: false, follow: true } } : meta;
 }

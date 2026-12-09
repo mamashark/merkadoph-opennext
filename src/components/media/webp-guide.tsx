@@ -40,7 +40,7 @@ export function WebpGuide({ defaultOpen = false, className }: { defaultOpen?: bo
 							<ExternalLink className="h-3 w-3" aria-hidden />
 							<span className="sr-only">(opens in a new tab)</span>
 						</a>{" "}
-						and drag your photo onto the page (or click <em>Select an image</em>). It&apos;s free and runs in your browser — nothing is uploaded anywhere.
+						and drag your photo onto the page (or click <em>Select an image</em>). It&apos;s free and runs in your browser, so nothing is uploaded anywhere.
 					</li>
 					<li>
 						<strong>Resize if it&apos;s wide:</strong> if the width is over {MAX_WIDTH.toLocaleString()}px, turn on <em>Resize</em> in the right panel and set <em>Width</em> to{" "}
@@ -51,7 +51,7 @@ export function WebpGuide({ defaultOpen = false, className }: { defaultOpen?: bo
 						sharp.
 					</li>
 					<li>
-						<strong>Check the size</strong> shown under the image — it must be under {MAX_UPLOAD_MB} MB (most photos land around 100–300 KB). If it&apos;s too big, lower the quality
+						<strong>Check the size</strong> shown under the image. It must be under {MAX_UPLOAD_MB} MB (most photos land around 100–300 KB). If it&apos;s too big, lower the quality
 						a little.
 					</li>
 					<li>

@@ -109,7 +109,7 @@ export function TahoooPage() {
 						<div className={hl.worldHead}>
 							<div>
 								<span className={`${hl.kicker} ${hl.mono}`}>
-									01 — <Sv text={T.flavoursIntro.eyebrow} />
+									01 · <Sv text={T.flavoursIntro.eyebrow} />
 								</span>
 								<h2 id="tahooo-flavours">
 									Eight <em>flavours</em>
@@ -139,7 +139,7 @@ export function TahoooPage() {
 						<div className={hl.worldHead}>
 							<div>
 								<span className={`${hl.kicker} ${hl.mono}`}>
-									02 — <Sv text={T.occasionsEyebrow} />
+									02 · <Sv text={T.occasionsEyebrow} />
 								</span>
 								<h2 id="tahooo-occasions">
 									Every <em>celebration</em>
@@ -174,7 +174,7 @@ export function TahoooPage() {
 						<div className={hl.worldHead}>
 							<div>
 								<span className={`${hl.kicker} ${hl.mono}`}>
-									03 — <Sv text={T.howToBook.eyebrow} />
+									03 · <Sv text={T.howToBook.eyebrow} />
 								</span>
 								<h2 id="tahooo-steps">
 									Three <em>steps</em>

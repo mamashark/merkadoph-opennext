@@ -232,7 +232,7 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
 
 				<p className="text-xs text-slate-600 dark:text-slate-400">
 					{UPLOAD_RULES_TEXT}. Need it in a post? Use{" "}
-					<span className="font-medium">Choose from media</span> in the editor —{" "}
+					<span className="font-medium">Choose from media</span> in the editor, or start a{" "}
 					<Link href="/admin/blogs/new" className={buttonClass("ghost", "sm", "h-auto px-1 text-xs text-teal-700 dark:text-teal-300")}>
 						new post
 					</Link>

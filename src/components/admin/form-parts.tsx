@@ -135,7 +135,7 @@ export function PublishCard({ row, noun }: { row?: Base; noun: string }) {
 				label="Publish date"
 				hint={
 					state === "scheduled"
-						? "Scheduled — it goes live automatically at this time (Swedish time)."
+						? "Scheduled: it goes live automatically at this time (Swedish time)."
 						: "Swedish time. Leave blank to use the moment you publish. A future date schedules it."
 				}
 			>
@@ -190,7 +190,7 @@ export async function TagsCard({ row, placeholder }: { row?: Pick<Base, "tags">;
 				</label>
 				<TagInput id="tags" name="tags" defaultValue={row?.tags.join(", ")} placeholder={placeholder} suggestions={suggestions} describedBy="tags-hint" />
 				<p id="tags-hint" className={hintClass}>
-					Comma separated, up to 10. Shared with every content type —{" "}
+					Comma separated, up to 10. Shared with every content type.{" "}
 					<a href="/admin/tags" className="underline hover:text-teal-700 dark:hover:text-teal-300">
 						manage tags
 					</a>
@@ -233,6 +233,6 @@ export { UUID } from "@/lib/validation";
 export const saveNotices: Record<string, string> = {
 	created: "Draft created.",
 	saved: "Changes saved.",
-	published: "Published — it's now live (or scheduled, if the publish date is in the future).",
+	published: "Published. It's now live (or scheduled, if the publish date is in the future).",
 	unpublished: "Reverted to draft and hidden from the site.",
 };

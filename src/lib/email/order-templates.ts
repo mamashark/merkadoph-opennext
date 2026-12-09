@@ -89,7 +89,7 @@ export function orderConfirmationEmail(o: OrderEmailData): BuiltEmail {
 	const en = [
 		h1(paid ? `Salamat! Your payment is confirmed` : `Salamat! We've received your order`),
 		p(`${name ? `Hi ${esc(name)}, t` : "T"}hank you for ordering from Merkado PH. Your order number is <strong>${n}</strong>.`),
-		p(paid ? `We've received your payment of <strong>${esc(money(o, o.total))}</strong>. We'll let you know when your order is on its way.` : `You chose to pay later — we'll contact you about payment and delivery. No payment has been taken yet.`),
+		p(paid ? `We've received your payment of <strong>${esc(money(o, o.total))}</strong>. We'll let you know when your order is on its way.` : `You chose to pay later. We'll contact you about payment and delivery. No payment has been taken yet.`),
 		summary(o, "en"),
 		button(orderLink(o), L.en.view),
 	].join("");
@@ -102,7 +102,7 @@ export function orderConfirmationEmail(o: OrderEmailData): BuiltEmail {
 	].join("");
 	return {
 		subject: paid ? `Order ${n} confirmed / Beställning ${n} bekräftad` : `Order ${n} received / Beställning ${n} mottagen`,
-		html: layout({ preheader: `Order ${n} — ${money(o, o.total)}`, en, sv, footerNote: "Questions? Just reply to this email. · Frågor? Svara bara på det här mejlet." }),
+		html: layout({ preheader: `Order ${n}: ${money(o, o.total)}`, en, sv, footerNote: "Questions? Just reply to this email. · Frågor? Svara bara på det här mejlet." }),
 		text: textVersion(
 			[paid ? "Your payment is confirmed." : "We've received your order.", `Order: ${n}`, ...textSummary(o, "en"), `View your order: ${orderLink(o)}`],
 			[paid ? "Din betalning är bekräftad." : "Vi har tagit emot din beställning.", `Beställning: ${n}`, ...textSummary(o, "sv"), `Visa din beställning: ${orderLink(o)}`],
@@ -118,7 +118,7 @@ export function orderShippedEmail(o: OrderEmailData): BuiltEmail {
 		o.tracking_number ? small(`${lang === "en" ? "Tracking number" : "Spårningsnummer"}${o.carrier ? ` (${esc(o.carrier)})` : ""}: <strong>${esc(o.tracking_number)}</strong>`) : "";
 	const en = [
 		h1(pickup ? "Your order is ready for pickup" : "Your order is on its way"),
-		p(pickup ? `Order <strong>${n}</strong> is ready to collect at ${esc(o.shipping_method?.pickup_address ?? "our store")}.` : `Good news — order <strong>${n}</strong> has been sent.`),
+		p(pickup ? `Order <strong>${n}</strong> is ready to collect at ${esc(o.shipping_method?.pickup_address ?? "our store")}.` : `Good news! Order <strong>${n}</strong> has been sent.`),
 		trackLine("en"),
 		track ? button(track, "Track your parcel") : button(orderLink(o), L.en.view),
 	].join("");
@@ -130,7 +130,7 @@ export function orderShippedEmail(o: OrderEmailData): BuiltEmail {
 	].join("");
 	return {
 		subject: pickup ? `Order ${n} is ready for pickup / kan hämtas` : `Order ${n} is on its way / är på väg`,
-		html: layout({ preheader: pickup ? `Ready for pickup — ${n}` : `On its way — ${n}`, en, sv }),
+		html: layout({ preheader: pickup ? `Ready for pickup: ${n}` : `On its way: ${n}`, en, sv }),
 		text: textVersion(
 			[pickup ? "Your order is ready for pickup." : "Your order is on its way.", `Order: ${n}`, ...(o.tracking_number ? [`Tracking: ${o.tracking_number}`] : []), ...(track ? [track] : [])],
 			[pickup ? "Din beställning kan hämtas." : "Din beställning är på väg.", `Beställning: ${n}`, ...(o.tracking_number ? [`Spårning: ${o.tracking_number}`] : [])],
@@ -163,7 +163,7 @@ export function orderCancelledEmail(o: OrderEmailData): BuiltEmail {
 /** Internal alert to the shop (English only). */
 export function newOrderAlertEmail(o: OrderEmailData): BuiltEmail {
 	const n = formatOrderNumber(o.order_number);
-	const status = o.payment_status === "paid" ? "PAID" : o.payment_method === "manual" ? "Pay later — arrange payment" : o.payment_status.toUpperCase();
+	const status = o.payment_status === "paid" ? "PAID" : o.payment_method === "manual" ? "Pay later (arrange payment)" : o.payment_status.toUpperCase();
 	const adminUrl = `${SITE_URL}/admin/shop/orders/${o.id}`;
 	const html = layout({
 		preheader: `${n} · ${money(o, o.total)} · ${status}`,
@@ -171,8 +171,8 @@ export function newOrderAlertEmail(o: OrderEmailData): BuiltEmail {
 		sv: small("Intern avisering – endast på engelska."),
 	});
 	return {
-		subject: `New order ${n} — ${money(o, o.total)} (${status})`,
+		subject: `New order ${n}: ${money(o, o.total)} (${status})`,
 		html,
-		text: [`New order ${n}`, `${o.customer_name} <${o.email}> — ${status}`, ...textSummary(o, "en"), `Admin: ${adminUrl}`].join("\n"),
+		text: [`New order ${n}`, `${o.customer_name} <${o.email}> (${status})`, ...textSummary(o, "en"), `Admin: ${adminUrl}`].join("\n"),
 	};
 }

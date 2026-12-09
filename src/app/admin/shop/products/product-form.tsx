@@ -101,7 +101,7 @@ export function ProductForm({ product, categories, currency, tax }: { product?: 
 							hint={tax.enabled ? "Prices above include this VAT rate." : "VAT is switched off (Shop → Tax). The class is saved for when it's switched on."}
 						>
 							<select id="tax_class" name="tax_class" defaultValue={p?.tax_class ?? ""} className={`${inputClass} sm:w-72`}>
-								<option value="">Default — {tax.classes.find((c) => c.id === tax.defaultClass)?.name ?? "standard"}</option>
+								<option value="">Default ({tax.classes.find((c) => c.id === tax.defaultClass)?.name ?? "standard"})</option>
 								{tax.classes.map((c) => (
 									<option key={c.id} value={c.id}>
 										{c.name}

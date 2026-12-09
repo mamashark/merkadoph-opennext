@@ -122,7 +122,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
 														</span>
 														<div className="min-w-0">
 															<p className="truncate font-medium text-slate-900 dark:text-white">
-																{user.name || "—"} {isSelf && <span className="ml-1 text-xs font-normal text-slate-600 dark:text-slate-400">(you)</span>}
+																{user.name || "No name"} {isSelf && <span className="ml-1 text-xs font-normal text-slate-600 dark:text-slate-400">(you)</span>}
 															</p>
 															<p className="truncate text-xs text-slate-600 dark:text-slate-400">{user.email}</p>
 														</div>

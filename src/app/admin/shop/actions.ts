@@ -304,8 +304,8 @@ export async function saveShopSettings(formData: FormData) {
 	purgeShop();
 	// The public header shows/hides the Shop link, so every public page is affected.
 	revalidatePath("/", "layout");
-	if (blocked) redirect(`/admin/shop?${qs({ error: "Settings saved, but the shop stays OFF — set up and turn on at least one payment method in Shop → Payments first." })}`);
-	redirect(`/admin/shop?${qs({ notice: value.enabled ? "Settings saved. The shop is ON." : "Settings saved. The shop is OFF — shop pages, cart and checkout are hidden." })}`);
+	if (blocked) redirect(`/admin/shop?${qs({ error: "Settings saved, but the shop stays OFF. Set up and turn on at least one payment method in Shop → Payments first." })}`);
+	redirect(`/admin/shop?${qs({ notice: value.enabled ? "Settings saved. The shop is ON." : "Settings saved. The shop is OFF. Shop pages, cart and checkout are hidden." })}`);
 }
 
 export async function regenerateFeed() {

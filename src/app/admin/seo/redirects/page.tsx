@@ -20,10 +20,10 @@ export const metadata: Metadata = { title: "Redirects" };
 
 const PER_PAGE = 25;
 const TYPES = [
-	{ value: "301", label: "301 — Moved permanently (recommended)" },
-	{ value: "308", label: "308 — Moved permanently (keeps form posts)" },
-	{ value: "302", label: "302 — Temporary" },
-	{ value: "307", label: "307 — Temporary (keeps form posts)" },
+	{ value: "301", label: "301: Moved permanently (recommended)" },
+	{ value: "308", label: "308: Moved permanently (keeps form posts)" },
+	{ value: "302", label: "302: Temporary" },
+	{ value: "307", label: "307: Temporary (keeps form posts)" },
 ];
 
 export default async function RedirectsPage({ searchParams }: PageProps<"/admin/seo/redirects">) {

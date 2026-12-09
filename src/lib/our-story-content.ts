@@ -40,14 +40,14 @@ export const OUR_STORY = {
 		{
 			id: "little-tindera",
 			title: "Little Tindera",
-			text: "Our youngest tindera, who grew up alongside Merkado PH, helping around the store whenever she could. Of course, Fridays and Saturdays wouldn't be complete without asking for some Filipino godis — one of the perks of being the tindera's daughter!",
+			text: "Our youngest tindera, who grew up alongside Merkado PH, helping around the store whenever she could. Of course, Fridays and Saturdays wouldn't be complete without asking for some Filipino godis, one of the perks of being the tindera's daughter!",
 			x: 57.5,
 			y: 57.5,
 			at: { x: 57.5, y: 51 },
 		},
 		{
 			id: "candy-jars",
-			title: "Candy Jars — Pabili Po!",
+			title: "Candy Jars: Pabili Po!",
 			text: "Ah, Snow Bear, Maxx, Hany, Choc Nut, White Rabbit and those colourful Frutos candies! These little jars bring back memories of childhood, when a few pesos could buy us a little piece of happiness from the neighbourhood sari-sari store.",
 			x: 76,
 			y: 54.5,
@@ -55,7 +55,7 @@ export const OUR_STORY = {
 		{
 			id: "walis",
 			title: "Walis Tingting",
-			text: "Every Filipino household knows the legendary walis tingting — panglinis, at minsan, pamalo! Funny enough, we still find it more effective for certain cleaning tasks than Swedish floor brushes, and sometimes even the vacuum cleaner. Filipino ingenuity at its finest!",
+			text: "Every Filipino household knows the legendary walis tingting: panglinis, at minsan, pamalo! Funny enough, we still find it more effective for certain cleaning tasks than Swedish floor brushes, and sometimes even the vacuum cleaner. Filipino ingenuity at its finest!",
 			x: 87,
 			y: 77,
 		},
@@ -72,7 +72,7 @@ export const OUR_STORY = {
 			// One dot for both flags, on the Philippine flag (the right-hand one); the tour frames both.
 			id: "flags",
 			title: "Two Flags, Two Homes",
-			text: "The Philippines — where our roots, flavours, traditions and stories come from. Sweden — our new home, where we planted those roots and built Merkado PH. Two countries, two homes, and one story woven together.",
+			text: "The Philippines, where our roots, flavours, traditions and stories come from. Sweden, our new home, where we planted those roots and built Merkado PH. Two countries, two homes, and one story woven together.",
 			x: 82.7,
 			y: 12.2,
 			zoom: 1.15,

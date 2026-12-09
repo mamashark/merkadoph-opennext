@@ -15,7 +15,7 @@ export const UPLOAD_RULES_TEXT = `JPG, PNG or WebP · JPG and PNG become WebP (m
 export function uploadProblem(file: { name: string; type: string; size: number }): string | null {
 	const isWebp = ALLOWED_IMAGE_TYPES.includes(file.type) && /\.webp$/i.test(file.name);
 	if (!isWebp) return `${file.name}: only WebP images (.webp) are allowed. Convert it to WebP first.`;
-	if (file.size > MAX_UPLOAD_BYTES) return `${file.name}: is ${(file.size / 1024 / 1024).toFixed(1)} MB — images must be ${MAX_UPLOAD_MB} MB or smaller.`;
+	if (file.size > MAX_UPLOAD_BYTES) return `${file.name}: is ${(file.size / 1024 / 1024).toFixed(1)} MB. Images must be ${MAX_UPLOAD_MB} MB or smaller.`;
 	return null;
 }
 
@@ -31,6 +31,6 @@ export const VIDEO_RULES_TEXT = `MP4 or WebM · ${MAX_VIDEO_MB} MB max · vertic
 export function videoProblem(file: { name: string; size: number }): string | null {
 	const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
 	if (!VIDEO_TYPES[ext]) return `${file.name}: only MP4 or WebM videos are allowed.`;
-	if (file.size > MAX_VIDEO_BYTES) return `${file.name}: is ${(file.size / 1024 / 1024).toFixed(1)} MB — videos must be ${MAX_VIDEO_MB} MB or smaller. Export it at 720p or shorten it.`;
+	if (file.size > MAX_VIDEO_BYTES) return `${file.name}: is ${(file.size / 1024 / 1024).toFixed(1)} MB. Videos must be ${MAX_VIDEO_MB} MB or smaller. Export it at 720p or shorten it.`;
 	return null;
 }

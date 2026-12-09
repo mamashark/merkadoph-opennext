@@ -43,7 +43,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/s
 				)}
 				<ShopStatusAlert status={readiness} />
 				<p className="text-sm text-slate-600 dark:text-slate-400">
-					Secret keys are encrypted before they&apos;re stored and are never shown again — leave a key field blank to keep the saved one.
+					Secret keys are encrypted before they&apos;re stored and are never shown again. Leave a key field blank to keep the saved one.
 				</p>
 				{gateways.map((g) => (
 					<GatewayCard key={g.id} gateway={g} />
@@ -75,7 +75,7 @@ function GatewayCard({ gateway: g }: { gateway: GatewayAdminView }) {
 					</div>
 					<div className="flex flex-wrap items-center gap-2">
 						{g.id !== "manual" && <Badge tone={g.mode === "live" ? "published" : "warning"}>{g.mode === "live" ? "Live" : "Test mode"}</Badge>}
-						<Badge tone={live ? "published" : "neutral"}>{live ? "On" : g.enabled ? "On — not configured" : "Off"}</Badge>
+						<Badge tone={live ? "published" : "neutral"}>{live ? "On" : g.enabled ? "On (not configured)" : "Off"}</Badge>
 					</div>
 					<label className="ml-auto flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-200">
 						<input type="checkbox" name="enabled" defaultChecked={g.enabled} className="peer sr-only" />
@@ -122,7 +122,7 @@ function GatewayCard({ gateway: g }: { gateway: GatewayAdminView }) {
 								<input id="publishable_key" name="publishable_key" defaultValue={g.settings.publishable_key ?? ""} autoComplete="off" spellCheck={false} className={`${inputClass} font-mono`} />
 							</Field>
 							<SecretField name="secret_key" label="Secret key" hint="Starts with sk_test_/sk_live_ (or a restricted rk_ key with Checkout write access)." saved={!!g.hasSecret.secret_key} />
-							<SecretField name="webhook_secret" label="Webhook signing secret" hint="Starts with whsec_. Recommended — confirms payments even if the customer closes the tab." saved={!!g.hasSecret.webhook_secret} />
+							<SecretField name="webhook_secret" label="Webhook signing secret" hint="Starts with whsec_. Recommended: it confirms payments even if the customer closes the tab." saved={!!g.hasSecret.webhook_secret} />
 							<div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
 								<p className="font-semibold">Webhook endpoint (Stripe Dashboard → Developers → Webhooks)</p>
 								<p className="mt-1 flex items-center gap-2">
@@ -172,7 +172,7 @@ function SecretField({ name, label, hint, saved }: { name: string; label: string
 				type="password"
 				autoComplete="new-password"
 				spellCheck={false}
-				placeholder={saved ? "•••••••• saved — leave blank to keep" : "Paste key"}
+				placeholder={saved ? "•••••••• saved, leave blank to keep" : "Paste key"}
 				className={`${inputClass} font-mono`}
 			/>
 			<p className={hintClass}>{hint}</p>

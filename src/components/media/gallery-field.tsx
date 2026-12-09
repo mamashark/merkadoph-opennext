@@ -87,7 +87,7 @@ export function GalleryField({
 										captionRequired
 											? "Alt text (optional if the caption describes the photo)"
 											: withDescription
-												? "Alt text — required to publish: what's in the image"
+												? "Alt text (required to publish): what's in the image"
 												: "Alt text: what's in the image"
 									}
 									className={`${inputClass} h-9 py-1 ${withDescription && !captionRequired && !it.alt.trim() ? "border-amber-400 dark:border-amber-600" : ""}`}

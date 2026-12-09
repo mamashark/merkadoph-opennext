@@ -71,7 +71,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
 												<p className="truncate font-medium text-slate-900 dark:text-white">{c.name}</p>
 												<p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-slate-600 dark:text-slate-400">
 													<span className="font-mono">/shop/{c.slug}</span>
-													{c.parent_id && <span>in {nameOf.get(c.parent_id) ?? "—"}</span>}
+													{c.parent_id && <span>in {nameOf.get(c.parent_id) ?? "unknown"}</span>}
 													<span>
 														{c.product_count} live product{c.product_count === 1 ? "" : "s"}
 													</span>

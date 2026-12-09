@@ -22,7 +22,7 @@ const DESCRIPTION = "Discover Filipino stories, community events, Filipino-owned
 
 export const homeMetadata = async (): Promise<Metadata> => {
 	const seo = await getSeoSettings();
-	const title = `${seo.business_name || SITE_NAME} — Connecting Filipinos, celebrating community in Sweden`;
+	const title = `${seo.business_name || SITE_NAME} | Connecting Filipinos, celebrating community in Sweden`;
 	return { ...(await pageMetadata({ title, description: DESCRIPTION, path: "/" })), title: { absolute: title } };
 };
 

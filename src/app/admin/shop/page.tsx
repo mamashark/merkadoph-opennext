@@ -108,9 +108,9 @@ export default async function ShopAdminPage({ searchParams }: PageProps<"/admin/
 											When off, /shop, category and product pages, the cart, checkout, the Shop link and the product feed are all hidden. Products stay saved.
 											{!canEnable && !settings.enabled && (
 												<span className="mt-1 block font-medium text-amber-800 dark:text-amber-300">
-													Locked until a payment method is set up —{" "}
+													Locked until a payment method is set up.{" "}
 													<Link href="/admin/shop/payments" className="underline underline-offset-2">
-														go to Payments
+														Go to Payments
 													</Link>
 													.
 												</span>
@@ -208,7 +208,7 @@ export default async function ShopAdminPage({ searchParams }: PageProps<"/admin/
 									Product feed
 								</h2>
 								<p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
-									Google Merchant Center format (RSS 2.0) — also accepted by Meta/Facebook catalogs. It updates automatically when products change; regenerate to force a fresh copy.
+									Google Merchant Center format (RSS 2.0), also accepted by Meta/Facebook catalogs. It updates automatically when products change; regenerate to force a fresh copy.
 								</p>
 								<p className="mt-2 flex items-center gap-2">
 									<code className="truncate rounded bg-slate-100 px-2 py-1 font-mono text-xs text-slate-800 dark:bg-slate-800 dark:text-slate-200">{feedUrl}</code>

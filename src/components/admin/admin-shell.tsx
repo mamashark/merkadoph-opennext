@@ -95,13 +95,13 @@ export function AdminShell({ user, defaultCollapsed, children }: { user: ShellUs
 			<div
 				aria-hidden
 				onClick={() => setOpen(false)}
-				className={cn("fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[2px] transition-opacity", overlay ? "opacity-100" : "pointer-events-none opacity-0")}
+				className={cn("fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[2px] transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]", overlay ? "opacity-100" : "pointer-events-none opacity-0")}
 			/>
 
 			<aside
 				aria-label="Admin navigation"
 				className={cn(
-					"fixed inset-y-0 left-0 z-40 flex flex-col bg-[#0F172A] text-slate-300 shadow-xl transition-[width,transform] duration-200 ease-out",
+					"fixed inset-y-0 left-0 z-40 flex flex-col bg-[#0F172A] text-slate-300 shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
 					mini ? "w-[72px]" : "w-[260px]",
 					viewport === "mobile" && !open && "-translate-x-full",
 				)}
@@ -243,7 +243,7 @@ export function AdminShell({ user, defaultCollapsed, children }: { user: ShellUs
 
 			<div
 				className={cn(
-					"flex min-h-dvh flex-col transition-[padding] duration-200",
+					"flex min-h-dvh flex-col",
 					viewport === "tablet" && "pl-[72px]",
 					viewport === "desktop" && (collapsed ? "pl-[72px]" : "pl-[260px]"),
 				)}

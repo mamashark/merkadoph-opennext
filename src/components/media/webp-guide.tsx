@@ -6,7 +6,8 @@ const SQUOOSH = "https://squoosh.app/";
 const MAX_WIDTH = 1200;
 
 /**
- * Step-by-step guide for preparing images (WebP, ≤ 1200px wide, ≤ 2 MB) with Squoosh.
+ * Explains the automatic JPG/PNG → WebP conversion, with the manual Squoosh steps kept as the fallback (Safari can't
+ * make WebP files in the browser).
  * Uses <details>, so it works without JavaScript inside Server and Client Components alike.
  */
 export function WebpGuide({ defaultOpen = false, className }: { defaultOpen?: boolean; className?: string }) {
@@ -17,11 +18,15 @@ export function WebpGuide({ defaultOpen = false, className }: { defaultOpen?: bo
 		>
 			<summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-medium text-teal-900 marker:hidden dark:text-teal-200 [&::-webkit-details-marker]:hidden">
 				<Lightbulb className="h-4 w-4 shrink-0" aria-hidden />
-				<span className="flex-1">How to prepare images: convert to WebP with Squoosh (free)</span>
+				<span className="flex-1">JPG and PNG photos are converted to WebP for you. Using Safari? Read this</span>
 				<ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
 			</summary>
 
 			<div className="border-t border-teal-200 px-4 pb-4 pt-3 dark:border-teal-900">
+				<p className="mb-3">
+					Pick JPG, PNG or WebP files and they are resized to {MAX_WIDTH.toLocaleString()}px wide at most and saved as WebP before upload, which also removes location data from them. WebP files you prepared yourself are uploaded as they are. This works in
+					Chrome, Edge and Firefox. In Safari, or for iPhone HEIC photos, convert them yourself first:
+				</p>
 				<ol className="list-decimal space-y-2 pl-5 marker:font-semibold marker:text-teal-800 dark:marker:text-teal-300">
 					<li>
 						Open{" "}

@@ -18,11 +18,11 @@ import {
 	sniffImage,
 } from "@/lib/kwento-photos";
 
-type Source = { image: CanvasImageSource; width: number; height: number; close: () => void };
+export type Source = { image: CanvasImageSource; width: number; height: number; close: () => void };
 
 const hasOffscreen = () => typeof OffscreenCanvas === "function" && typeof OffscreenCanvas.prototype.convertToBlob === "function";
 
-function canvasOf(w: number, h: number): OffscreenCanvas | HTMLCanvasElement {
+export function canvasOf(w: number, h: number): OffscreenCanvas | HTMLCanvasElement {
 	if (hasOffscreen()) return new OffscreenCanvas(w, h);
 	const c = document.createElement("canvas");
 	c.width = w;
@@ -30,7 +30,7 @@ function canvasOf(w: number, h: number): OffscreenCanvas | HTMLCanvasElement {
 	return c;
 }
 
-function encode(canvas: OffscreenCanvas | HTMLCanvasElement, quality: number): Promise<Blob> {
+export function encode(canvas: OffscreenCanvas | HTMLCanvasElement, quality: number): Promise<Blob> {
 	if ("convertToBlob" in canvas) return canvas.convertToBlob({ type: "image/webp", quality });
 	return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(PHOTO_MESSAGES.noWebp))), "image/webp", quality));
 }
@@ -51,7 +51,7 @@ export async function canEncodeWebp(): Promise<boolean> {
 	}
 }
 
-async function decode(file: File): Promise<Source> {
+export async function decode(file: File): Promise<Source> {
 	try {
 		const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
 		return { image: bmp, width: bmp.width, height: bmp.height, close: () => bmp.close() };
@@ -70,8 +70,11 @@ async function decode(file: File): Promise<Source> {
 	}
 }
 
-async function resized(src: Source, max: number, budget: number): Promise<{ blob: Blob; width: number; height: number }> {
-	const { width, height } = fitLongestSide(src.width, src.height, max);
+/**
+ * Draws a decoded image at (width × height) and encodes it as WebP, stepping the quality down (WEBP_QUALITIES) while
+ * over `budget` bytes. Shared by the kwento photos and the media library upload (src/lib/webp-convert.ts).
+ */
+export async function encodeResized(src: Source, width: number, height: number, budget: number): Promise<Blob> {
 	const canvas = canvasOf(width, height);
 	const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
 	if (!ctx) throw new Error(PHOTO_MESSAGES.decode);
@@ -85,7 +88,12 @@ async function resized(src: Source, max: number, budget: number): Promise<{ blob
 		if (blob.type !== "image/webp") throw new Error(PHOTO_MESSAGES.noWebp);
 		quality = nextQuality(quality, blob.size, budget);
 	}
-	return { blob: blob!, width, height };
+	return blob!;
+}
+
+async function resized(src: Source, max: number, budget: number): Promise<{ blob: Blob; width: number; height: number }> {
+	const { width, height } = fitLongestSide(src.width, src.height, max);
+	return { blob: await encodeResized(src, width, height, budget), width, height };
 }
 
 export type PreparedPhoto = { slide: Blob; thumb: Blob; width: number; height: number };

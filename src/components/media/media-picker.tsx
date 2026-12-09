@@ -5,7 +5,8 @@ import { Check, ChevronRight, Folder, HardDrive, ImageOff, Loader2, RefreshCw, U
 import { browseMedia, uploadFromPicker } from "@/app/admin/media/actions";
 import type { MediaFile, MediaListing } from "@/lib/media";
 import { buttonClass, cn } from "@/lib/ui";
-import { MAX_FILES_PER_UPLOAD, UPLOAD_ACCEPT, uploadProblem } from "@/lib/upload-rules";
+import { MAX_FILES_PER_UPLOAD, UPLOAD_PICK_ACCEPT } from "@/lib/upload-rules";
+import { convertBatch } from "@/lib/webp-convert";
 import { UploadRulesNote } from "./upload-rules-note";
 import { WebpGuide } from "./webp-guide";
 
@@ -31,6 +32,7 @@ export function MediaPicker({ onSelect, onClose, title = "Choose an image", conf
 	const [error, setError] = useState("");
 	const [selected, setSelected] = useState<MediaFile | null>(null);
 	const [uploading, startUpload] = useTransition();
+	const [announce, setAnnounce] = useState("");
 	const fileRef = useRef<HTMLInputElement>(null);
 	const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -69,26 +71,33 @@ export function MediaPicker({ onSelect, onClose, title = "Choose an image", conf
 	};
 
 	const upload = (files: FileList | null) => {
-		if (!files?.length || !state) return;
-		// Same rules as the server, checked here first for instant feedback.
-		const list = Array.from(files);
-		const problem = list.length > MAX_FILES_PER_UPLOAD ? `Upload up to ${MAX_FILES_PER_UPLOAD} images at a time.` : list.map(uploadProblem).find(Boolean);
-		if (problem) {
-			setError(problem);
+		// The input stays enabled while uploading (disabling it drops keyboard focus); picks are ignored instead.
+		if (!files?.length || !state || uploading) {
 			if (fileRef.current) fileRef.current.value = "";
 			return;
 		}
+		const list = Array.from(files);
+		if (fileRef.current) fileRef.current.value = "";
+		if (list.length > MAX_FILES_PER_UPLOAD) return setError(`Upload up to ${MAX_FILES_PER_UPLOAD} images at a time.`);
 		setError("");
-		const form = new FormData();
-		form.set("bucket", state.bucket);
-		form.set("path", state.path);
-		Array.from(files).forEach((f) => form.append("files", f));
+		setAnnounce("");
 		startUpload(async () => {
+			// JPG/PNG → WebP in the browser first, checked against the server's rules; the server still accepts WebP only.
+			let webp: File[];
+			try {
+				webp = (await convertBatch(list)).map((c) => c.file);
+			} catch (err) {
+				return setError(err instanceof Error ? err.message : "These images couldn't be converted.");
+			}
+			const form = new FormData();
+			form.set("bucket", state.bucket);
+			form.set("path", state.path);
+			webp.forEach((f) => form.append("files", f));
 			const res = await uploadFromPicker(form);
-			if (fileRef.current) fileRef.current.value = "";
 			if (!res.ok) return setError(res.error);
 			await load(state.bucket, state.path);
 			setSelected(res.data[0] ?? null);
+			setAnnounce(`Uploaded ${res.data.length} image${res.data.length === 1 ? "" : "s"}${res.data[0] ? `; ${res.data[0].name} is selected` : ""}.`);
 		});
 	};
 
@@ -166,16 +175,18 @@ export function MediaPicker({ onSelect, onClose, title = "Choose an image", conf
 						<input
 							ref={fileRef}
 							type="file"
-							accept={UPLOAD_ACCEPT}
+							accept={UPLOAD_PICK_ACCEPT}
 							aria-describedby="picker-upload-rules"
 							multiple
+							disabled={!state}
+							aria-disabled={uploading}
 							className="sr-only"
 							id="media-picker-upload"
 							onChange={(e) => upload(e.target.files)}
 						/>
 						<label htmlFor="media-picker-upload" className={cn(buttonClass("accent", "md"), "cursor-pointer", (!state || uploading) && "pointer-events-none opacity-60")}>
-							{uploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}
-							{uploading ? "Uploading…" : `Upload${segments.length ? ` to ${segments.at(-1)}` : ""}`}
+							{uploading ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}
+							{uploading ? "Converting and uploading…" : `Upload${segments.length ? ` to ${segments.at(-1)}` : ""}`}
 						</label>
 					</div>
 				</div>
@@ -183,7 +194,10 @@ export function MediaPicker({ onSelect, onClose, title = "Choose an image", conf
 				{/* Grid */}
 				<div className="min-h-[300px] flex-1 overflow-y-auto p-5">
 					<WebpGuide className="mb-4" />
-					{error && <p className="mb-4 rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
+					<p role="status" aria-live="polite" className="sr-only">
+						{uploading ? "Converting and uploading…" : announce}
+					</p>
+					{error && <p role="alert" className="mb-4 rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
 					{loading && !state ? (
 						<div className="flex h-60 items-center justify-center text-slate-400 dark:text-slate-500">
 							<Loader2 className="h-6 w-6 animate-spin" aria-label="Loading" />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Folder, FolderPlus, HardDrive, ImageOff, Search, Trash2, Upload } from "lucide-react";
+import { ChevronRight, Folder, FolderPlus, HardDrive, ImageOff, Search, Trash2 } from "lucide-react";
 import { createFolderAction, deleteMediaAction, uploadMediaAction } from "./actions";
 import { requireAdmin } from "@/lib/auth";
 import { cleanFolder, formatBytes, isListOnlyBucket, listBuckets, listFolder, type MediaListing } from "@/lib/media";
@@ -12,9 +12,9 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { buttonClass, cardClass, cn, dangerIconClass, inputClass } from "@/lib/ui";
 import { pageParam } from "@/lib/content";
 import { Pagination } from "@/components/admin/pagination";
-import { UploadRulesNote } from "@/components/media/upload-rules-note";
+import { MediaUploadForm } from "@/components/media/media-upload-form";
 import { WebpGuide } from "@/components/media/webp-guide";
-import { UPLOAD_ACCEPT, UPLOAD_RULES_TEXT } from "@/lib/upload-rules";
+import { UPLOAD_RULES_TEXT } from "@/lib/upload-rules";
 
 export const metadata: Metadata = { title: "Media" };
 
@@ -132,26 +132,7 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
 											<FolderPlus className="h-4 w-4" aria-hidden /> Create
 										</SubmitButton>
 									</form>
-									<form action={uploadMediaAction} className="flex flex-col gap-1.5">
-										<div className="flex gap-2">
-											<input type="hidden" name="bucket" value={bucket} />
-											<input type="hidden" name="path" value={path} />
-											<input
-												type="file"
-												name="files"
-												multiple
-												required
-												accept={UPLOAD_ACCEPT}
-												aria-label="WebP images to upload"
-												aria-describedby="upload-rules"
-												className="block w-full min-w-0 text-sm text-slate-600 dark:text-slate-400 file:mr-3 file:h-10 file:rounded-lg file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:px-3 file:text-sm file:font-medium file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 dark:hover:file:bg-slate-700 sm:w-56"
-											/>
-											<SubmitButton variant="accent" pendingLabel="Uploading…">
-												<Upload className="h-4 w-4" aria-hidden /> Upload
-											</SubmitButton>
-										</div>
-										<UploadRulesNote id="upload-rules" />
-									</form>
+									<MediaUploadForm key={`${bucket}/${path}/${str("notice")}/${str("error")}`} action={uploadMediaAction} bucket={bucket} path={path} />
 								</div>
 							)}
 						</div>

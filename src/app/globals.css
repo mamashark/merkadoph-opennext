@@ -241,19 +241,21 @@ body {
 }
 
 /* Press feedback, unlayered on purpose: the "press = instant" rules must beat Tailwind's transition
-   utilities (which live in @layer utilities and would otherwise delay the press or drop scale). */
-:where(button, [role="button"], summary, input[type="submit"]):not(svg *):not(:disabled):active {
-	scale: 0.97;
+   utilities (which live in @layer utilities and would otherwise delay the press or drop scale).
+   The shrink itself is movement, so it only applies without reduced motion (Arvid, PR #60 M1: a
+   separate `reduce` rule lost on specificity, because :not() arguments count). Controls that are
+   disabled or aria-disabled don't press. */
+:where(button, [role="button"], summary, input[type="submit"]):not(svg *):not(:disabled):not([aria-disabled="true"]):active,
+:where(a):not(svg *):not([aria-disabled="true"]):active {
 	transition-duration: 0s;
 }
-/* Links: only blocks such as cards and buttons visibly shrink (scale does nothing to inline text links). */
-:where(a):not(svg *):active {
-	scale: 0.98;
-	transition-duration: 0s;
-}
-@media (prefers-reduced-motion: reduce) {
-	:where(a, button, [role="button"], summary, input[type="submit"]):active {
-		scale: none;
+@media (prefers-reduced-motion: no-preference) {
+	:where(button, [role="button"], summary, input[type="submit"]):not(svg *):not(:disabled):not([aria-disabled="true"]):active {
+		scale: 0.97;
+	}
+	/* Links: only blocks such as cards and buttons visibly shrink (scale does nothing to inline text links). */
+	:where(a):not(svg *):not([aria-disabled="true"]):active {
+		scale: 0.98;
 	}
 }
 

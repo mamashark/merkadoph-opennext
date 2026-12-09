@@ -18,7 +18,7 @@ export const caseStudy = {
 	/** ISO date of the last content update, shown on the page. */
 	/** ISO date the page was first published (structured data). */
 	published: "2026-11-25",
-	updated: "2026-12-02",
+	updated: "2026-12-09",
 	title: "Behind the Build: how merkadoph.se was made",
 	description:
 		"Behind the Build: the features, decisions, problems solved and skills behind merkadoph.se, a community site on Next.js, Cloudflare and Supabase.",
@@ -97,6 +97,13 @@ export const caseStudy = {
 			title: "Cookieless analytics instead of Google Analytics",
 			why: "Google Analytics sets cookies, so it needs a consent banner and only counts the visitors who accept. Cloudflare Web Analytics counts visits without cookies or a visitor ID, so there is no banner and no gaps, and it adds almost nothing to the page.",
 			tradeoff: "No conversion tracking or audience reports. If the site ever runs ads, Google Analytics can come back behind a consent banner.",
+		},
+		{
+			id: "webp-in-browser",
+			area: "Performance",
+			title: "Photos converted to WebP in the browser on upload",
+			why: "The media library only stores small WebP images, so every page stays light, but that meant converting each photo on another website before uploading it. The browser can do the conversion itself: the admin panel now takes a normal JPG or PNG photo, resizes it and saves it as WebP before it is sent, and removes its location data on the way.",
+			tradeoff: "No new package and nothing extra running on the server, and the server still refuses any image that isn't a real WebP. The cost: Safari can't make WebP files this way, so photos that need converting are uploaded from Chrome or Edge, and Safari asks you to convert the photo first.",
 		},
 	] satisfies Decision[],
 

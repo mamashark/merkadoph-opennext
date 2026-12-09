@@ -33,7 +33,7 @@ export default async function SupabasePage({ searchParams }: PageProps<"/admin/s
 
 	const stats = [
 		{ icon: Activity, label: "Last successful ping", value: ago(lastAny?.created_at), hint: lastAny ? (lastAny.source === "cron" ? "by the scheduler" : `by ${lastAny.actor_email ?? "admin"}`) : "" },
-		{ icon: CalendarClock, label: "Last cron run", value: ago(lastCron?.created_at), hint: lastCron ? (lastCron.status === "success" ? "succeeded" : "failed — see log") : "waiting for first run" },
+		{ icon: CalendarClock, label: "Last cron run", value: ago(lastCron?.created_at), hint: lastCron ? (lastCron.status === "success" ? "succeeded" : "failed, see log") : "waiting for first run" },
 		{ icon: Clock, label: "Cron schedule", value: KEEPALIVE_CRON_LABEL, hint: "runs automatically on Cloudflare" },
 	];
 

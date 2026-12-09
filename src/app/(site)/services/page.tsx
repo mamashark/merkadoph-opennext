@@ -31,7 +31,7 @@ const listHref = (category: string, tag: string, page = 1) => {
 export async function generateMetadata({ searchParams }: PageProps<"/services">): Promise<Metadata> {
 	const { category, tag, page } = await readFilters(searchParams);
 	return pageMetadata({
-		title: `${category ? `${category} services` : "Services"}${tag ? `: ${tag}` : ""}${page > 1 ? ` — Page ${page}` : ""}`,
+		title: `${category ? `${category} services` : "Services"}${tag ? `: ${tag}` : ""}${page > 1 ? ` · Page ${page}` : ""}`,
 		description,
 		path: listHref(category, tag, page),
 	});

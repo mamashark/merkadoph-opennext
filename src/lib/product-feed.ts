@@ -50,7 +50,7 @@ export function buildFeed(products: Product[], settings: ShopSettings): string {
 		`<?xml version="1.0" encoding="UTF-8"?>`,
 		`<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">`,
 		`  <channel>`,
-		`    <title>${esc(`${SITE_NAME} — ${settings.title || "Shop"}`)}</title>`,
+		`    <title>${esc(`${SITE_NAME} | ${settings.title || "Shop"}`)}</title>`,
 		`    <link>${esc(`${SITE_URL}/shop`)}</link>`,
 		`    <description>${esc(settings.description || `Products from ${SITE_NAME}`)}</description>`,
 		`    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,

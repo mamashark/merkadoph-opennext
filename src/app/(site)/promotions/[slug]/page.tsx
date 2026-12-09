@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/promotions/[slug]
 	if (!promo) return { title: "Promotion not found", robots: { index: false } };
 
 	return pageMetadata({
-		title: promo.meta_title || (promo.discount_label ? `${promo.discount_label} — ${promo.title}` : promo.title),
+		title: promo.meta_title || (promo.discount_label ? `${promo.discount_label}: ${promo.title}` : promo.title),
 		description: summarize(promo),
 		path: `/promotions/${promo.slug}`,
 		image: promo.cover_image_url ? { url: promo.cover_image_url, alt: promo.cover_image_alt } : null,

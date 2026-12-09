@@ -320,7 +320,7 @@ export async function HighlightsHome() {
 			<div className={styles.worldHead}>
 				<div>
 					<span className={`${styles.kicker} ${styles.mono}`}>
-						{w.n} — {w.label}
+						{w.n} · {w.label}
 					</span>
 					<h2 id={`${id}-title`} tabIndex={-1}>
 						{title}

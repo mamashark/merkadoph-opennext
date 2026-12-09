@@ -61,7 +61,7 @@ export function ShippingMethodForm({ method, currency }: { method?: ShippingMeth
 
 			<FormCard title="Pickup">
 				<Field id="pickup_address" label="Pickup address" hint="Shown at checkout and in the order email.">
-					<textarea id="pickup_address" name="pickup_address" rows={2} maxLength={300} defaultValue={m?.pickup_address ?? ""} placeholder="Storgatan 1, 123 45 Stockholm — weekdays 10–17" className={inputClass} />
+					<textarea id="pickup_address" name="pickup_address" rows={2} maxLength={300} defaultValue={m?.pickup_address ?? ""} placeholder="Storgatan 1, 123 45 Stockholm, weekdays 10–17" className={inputClass} />
 				</Field>
 			</FormCard>
 

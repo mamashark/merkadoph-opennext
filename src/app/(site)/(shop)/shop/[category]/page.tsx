@@ -17,7 +17,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/sho
 	const empty = !filtered && (await getShopProducts({ category: category.slug, perPage: 1 }).catch(() => ({ total: 1 }))).total === 0;
 	return {
 		...(await pageMetadata({
-			title: `${category.meta_title || category.name}${page > 1 ? ` — Page ${page}` : ""}`,
+			title: `${category.meta_title || category.name}${page > 1 ? ` · Page ${page}` : ""}`,
 			description: category.meta_description || category.description || `Shop ${category.name} at Merkado PH.`,
 			path: page > 1 ? `/shop/${category.slug}?page=${page}` : `/shop/${category.slug}`,
 			image: category.image_url ? { url: category.image_url, alt: category.name } : null,

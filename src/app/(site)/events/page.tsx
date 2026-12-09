@@ -20,7 +20,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/events">): 
 	const page = pageParam(params);
 	const qs = new URLSearchParams({ ...(past ? { when: "past" } : {}), ...(tag ? { tag } : {}), ...(page > 1 ? { page: String(page) } : {}) }).toString();
 	return pageMetadata({
-		title: `${past ? "Past events" : "Events"}${tag ? `: ${tag}` : ""}${page > 1 ? ` — Page ${page}` : ""}`,
+		title: `${past ? "Past events" : "Events"}${tag ? `: ${tag}` : ""}${page > 1 ? ` · Page ${page}` : ""}`,
 		description,
 		path: qs ? `/events?${qs}` : "/events",
 	});
@@ -66,7 +66,7 @@ export default async function EventsPage({ searchParams }: PageProps<"/events">)
 			{events.length === 0 ? (
 				<EmptyNotice
 					title={tag ? `No ${when} events tagged “${tag}”.` : when === "upcoming" ? "No upcoming events right now." : "No past events yet."}
-					description={when === "upcoming" ? "New events are announced here first — abangan!" : "Check back after our first gathering."}
+					description={when === "upcoming" ? "New events are announced here first. Abangan!" : "Check back after our first gathering."}
 				/>
 			) : (
 				<>

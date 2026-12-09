@@ -361,7 +361,7 @@ export function HighlightsWorld({ world, entry, group, leaving, instant, anchor,
 						↖ All highlights
 					</button>
 					<p className={`${styles.kicker} ${styles.mono}`}>
-						{world.n} — Highlight
+						{world.n} · Highlight
 					</p>
 					<h2 id="world-title" ref={titleRef} tabIndex={-1}>
 						{world.label}

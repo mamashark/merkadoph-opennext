@@ -134,7 +134,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
 												)}
 											</td>
 											<td className="hidden px-4 py-3 text-slate-700 md:table-cell dark:text-slate-300">{r.actor_email ?? <span className="text-slate-600 dark:text-slate-400">Visitor</span>}</td>
-											<td className="hidden px-4 py-3 font-mono text-xs text-slate-600 lg:table-cell dark:text-slate-400">{r.ip ?? "—"}</td>
+											<td className="hidden px-4 py-3 font-mono text-xs text-slate-600 lg:table-cell dark:text-slate-400">{r.ip ?? "-"}</td>
 										</tr>
 									))}
 								</tbody>

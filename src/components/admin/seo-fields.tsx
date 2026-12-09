@@ -44,7 +44,7 @@ export function SeoFields({ metaTitle, metaDescription, pathPrefix, origin }: { 
 	}, []);
 
 	const shownTitle = `${title.trim() || fallback.title.trim() || "Page title"} | ${SITE}`;
-	const shownDescription = description.trim() || fallback.excerpt.trim() || "Add a meta description or summary — Google may otherwise pick text from the page.";
+	const shownDescription = description.trim() || fallback.excerpt.trim() || "Add a meta description or summary, otherwise Google may pick text from the page.";
 	const host = origin.replace(/^https?:\/\//, "");
 	const slug = fallback.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-") || "…";
 

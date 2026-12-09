@@ -111,7 +111,7 @@ async function loadCart(cartId: string): Promise<CartView> {
 			quantity = max;
 			status = "clamped";
 			clamps.push({ productId: p.id, quantity });
-			notices.push(`Only ${max} of ${p.title} left — we updated the quantity.`);
+			notices.push(`Only ${max} of ${p.title} left, so we updated the quantity.`);
 		}
 		const priceAtAdd = item.price_at_add == null ? null : Number(item.price_at_add);
 		lines.push({

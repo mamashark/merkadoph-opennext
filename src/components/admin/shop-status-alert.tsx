@@ -28,7 +28,7 @@ export function ShopStatusAlert({ status, compact = false }: { status: ShopReadi
 						{!compact && (
 							<p>
 								Customers can pay with: {names}.
-								{testMode && " Test mode is on — no real money is charged. Switch to live keys before launch."}{" "}
+								{testMode && " Test mode is on, so no real money is charged. Switch to live keys before launch."}{" "}
 								<Link href="/admin/shop/payments" className={linkClass}>
 									Payment settings
 								</Link>
@@ -38,7 +38,7 @@ export function ShopStatusAlert({ status, compact = false }: { status: ShopReadi
 				)}
 				{status.state === "ready" && (
 					<>
-						<p className="font-semibold">Payments are set up — the shop is ready to go live.</p>
+						<p className="font-semibold">Payments are set up. The shop is ready to go live.</p>
 						{!compact && (
 							<p>
 								Customers will be able to pay with: {names}.{" "}
@@ -69,7 +69,7 @@ export function ShopStatusAlert({ status, compact = false }: { status: ShopReadi
 				)}
 				{status.state === "live-without-payment" && (
 					<>
-						<p className="font-semibold">The shop is on, but no payment method is working — checkout is paused.</p>
+						<p className="font-semibold">The shop is on, but no payment method is working, so checkout is paused.</p>
 						<p>
 							Customers can browse but can&apos;t order.{" "}
 							<Link href="/admin/shop/payments" className={linkClass}>

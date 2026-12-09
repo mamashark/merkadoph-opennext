@@ -155,7 +155,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 					>
 						<PackageCheck className="h-4 w-4" aria-hidden />
 						{STOCK_LABELS[stock]}
-						{product.manage_stock && stock === "instock" && (product.stock_quantity ?? 0) <= 5 && ` — only ${product.stock_quantity} left`}
+						{product.manage_stock && stock === "instock" && (product.stock_quantity ?? 0) <= 5 && `, only ${product.stock_quantity} left`}
 					</p>
 					{product.excerpt && <p className="mt-5 text-lg leading-relaxed text-stone-700 dark:text-stone-300">{product.excerpt}</p>}
 

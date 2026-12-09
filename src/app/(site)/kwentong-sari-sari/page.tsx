@@ -40,7 +40,7 @@ const listHref = ({ type, tag, page }: Partial<Filters>) => {
 export async function generateMetadata({ searchParams }: PageProps<"/kwentong-sari-sari">): Promise<Metadata> {
 	const { type, tag, page } = await readFilters(searchParams);
 	const label = [type ? TYPE_FILTER_LABEL[type] : null, tag || null].filter(Boolean).join(", ");
-	return pageMetadata({ title: `${TITLE}${label ? `: ${label}` : ""}${page > 1 ? ` — Page ${page}` : ""}`, description: DESCRIPTION, path: listHref({ type, tag, page }) });
+	return pageMetadata({ title: `${TITLE}${label ? `: ${label}` : ""}${page > 1 ? ` · Page ${page}` : ""}`, description: DESCRIPTION, path: listHref({ type, tag, page }) });
 }
 
 export default async function KwentoWallPage({ searchParams }: PageProps<"/kwentong-sari-sari">) {

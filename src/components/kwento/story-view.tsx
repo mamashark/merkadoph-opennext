@@ -28,7 +28,7 @@ export function StoryView({ story, shareUrl, related = [] }: { story: StoryViewD
 
 	const attribution = (
 		<p className={cn("flex flex-wrap gap-x-5 gap-y-1 text-site-muted", LABEL)}>
-			<span>— {credit}</span>
+			<span>By {credit}</span>
 			<span>{date}</span>
 			{story.language !== "en" && <span>{kwentoLanguageLabel(story.language)}</span>}
 			{photoCredits.length > 0 && <span>Photos: {photoCredits.join(", ")}</span>}

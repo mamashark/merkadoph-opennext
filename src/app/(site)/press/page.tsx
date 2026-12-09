@@ -45,7 +45,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/press">): P
 	const { year, media, publisher, q, page } = await readFilters(searchParams);
 	const parts = [year, media ? MEDIA_TYPE_LABEL[media as keyof typeof MEDIA_TYPE_LABEL] : "", publisher].map((p) => p && p.replace(/-/g, " "));
 	const label = parts.filter(Boolean).length ? `: ${parts.filter(Boolean).join(", ")}` : "";
-	const meta = pageMetadata({ title: `Press & Media${label}${page > 1 ? ` — Page ${page}` : ""}`, description, path: listHref({ year, media, publisher, page }) });
+	const meta = pageMetadata({ title: `Press & Media${label}${page > 1 ? ` · Page ${page}` : ""}`, description, path: listHref({ year, media, publisher, page }) });
 	// Search results aren't indexed (thin, endless variations).
 	return q ? { ...meta, robots: { index: false, follow: true } } : meta;
 }

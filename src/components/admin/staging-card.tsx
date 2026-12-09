@@ -34,7 +34,7 @@ export function StagingCard() {
 							{link}
 						</p>
 					) : (
-						<p className="mt-2 text-sm font-medium text-amber-700 dark:text-amber-300">STAGE_KEY isn&apos;t set — add it as a Worker secret to enable the preview link.</p>
+						<p className="mt-2 text-sm font-medium text-amber-700 dark:text-amber-300">STAGE_KEY isn&apos;t set. Add it as a Worker secret to enable the preview link.</p>
 					)}
 				</div>
 			</div>

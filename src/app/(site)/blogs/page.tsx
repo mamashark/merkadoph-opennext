@@ -26,7 +26,7 @@ const listHref = (tag: string, page = 1) => {
 
 export async function generateMetadata({ searchParams }: PageProps<"/blogs">): Promise<Metadata> {
 	const { tag, page } = await readFilters(searchParams);
-	return pageMetadata({ title: `Blog${tag ? `: ${tag}` : ""}${page > 1 ? ` — Page ${page}` : ""}`, description, path: listHref(tag, page) });
+	return pageMetadata({ title: `Blog${tag ? `: ${tag}` : ""}${page > 1 ? ` · Page ${page}` : ""}`, description, path: listHref(tag, page) });
 }
 
 export default async function BlogsPage({ searchParams }: PageProps<"/blogs">) {

@@ -8,7 +8,7 @@ import { PageIntro } from "@/components/site/content-card";
 
 // Renders per request (filters live in the URL); product data comes from the cache.
 
-const fallbackDescription = "Shop Merkado PH online — order in a few clicks and we'll confirm payment and delivery by email.";
+const fallbackDescription = "Shop Merkado PH online. Order in a few clicks and we'll confirm payment and delivery by email.";
 
 export async function generateMetadata({ searchParams }: PageProps<"/shop">): Promise<Metadata> {
 	const [settings, params] = await Promise.all([getShopSettings(), searchParams]);
@@ -16,7 +16,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/shop">): Pr
 	const filtered = !!(param(params, "q") || param(params, "tag") || param(params, "sort"));
 	return {
 		...(await pageMetadata({
-			title: `${settings.title || "Shop"}${page > 1 ? ` — Page ${page}` : ""}`,
+			title: `${settings.title || "Shop"}${page > 1 ? ` · Page ${page}` : ""}`,
 			description: settings.description || fallbackDescription,
 			path: page > 1 ? `/shop?page=${page}` : "/shop",
 		})),

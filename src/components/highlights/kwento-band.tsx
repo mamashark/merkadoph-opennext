@@ -41,7 +41,7 @@ export function KwentoBand({ text, photo }: { text: KwentoCard | null; photo: Kw
 }
 
 const dateOf = (s: KwentoCard) => formatPartialDate(s.story_date, s.date_precision);
-const creditOf = (s: KwentoCard) => `— ${s.credit_name?.trim() || DEFAULT_CREDIT}`;
+const creditOf = (s: KwentoCard) => `By ${s.credit_name?.trim() || DEFAULT_CREDIT}`;
 
 /** A one-liner: kraft sign with tape; the heading (sr-only title) is the link and covers the card. */
 function Karatula({ story }: { story: KwentoCard }) {

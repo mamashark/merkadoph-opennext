@@ -38,10 +38,10 @@ export default async function DashboardPage() {
 	const upcomingEvents = upcoming.ok ? [...upcoming.v.rows].sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 4) : [];
 
 	const stats = [
-		{ label: "Blog posts", value: blogs.ok ? blogs.v : "—", hint: blogsLive.ok ? `${blogsLive.v} live` : "", icon: FileText, href: "/admin/blogs", tone: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
-		{ label: "Live events", value: events.ok ? events.v : "—", hint: "", icon: CalendarDays, href: "/admin/events", tone: "bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300" },
-		{ label: "Live promotions", value: promos.ok ? promos.v : "—", hint: "", icon: TicketPercent, href: "/admin/promotions", tone: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300" },
-		{ label: "Live services", value: services.ok ? services.v : "—", hint: "", icon: BriefcaseBusiness, href: "/admin/services", tone: "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300" },
+		{ label: "Blog posts", value: blogs.ok ? blogs.v : "N/A", hint: blogsLive.ok ? `${blogsLive.v} live` : "", icon: FileText, href: "/admin/blogs", tone: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+		{ label: "Live events", value: events.ok ? events.v : "N/A", hint: "", icon: CalendarDays, href: "/admin/events", tone: "bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300" },
+		{ label: "Live promotions", value: promos.ok ? promos.v : "N/A", hint: "", icon: TicketPercent, href: "/admin/promotions", tone: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300" },
+		{ label: "Live services", value: services.ok ? services.v : "N/A", hint: "", icon: BriefcaseBusiness, href: "/admin/services", tone: "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300" },
 	];
 
 	return (

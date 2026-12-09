@@ -7,10 +7,10 @@ const POINTS = [
 	{ title: "Tindero Pedro", text: "The ever-reliable Tindero Pedro" },
 	{ title: "Tindera Kay", text: "If you couldn't find Tindera Kay behind the counter" },
 	{ title: "Little Tindera", text: "Our youngest tindera, who grew up alongside Merkado PH" },
-	{ title: "Candy Jars — Pabili Po!", text: "Ah, Snow Bear, Maxx, Hany" },
+	{ title: "Candy Jars: Pabili Po!", text: "Ah, Snow Bear, Maxx, Hany" },
 	{ title: "Walis Tingting", text: "Every Filipino household knows the legendary walis tingting" },
 	{ title: "Merkado PH Sari-Sari Store", text: "This sign once welcomed our sukis" },
-	{ title: "Two Flags, Two Homes", text: "The Philippines — where our roots, flavours" },
+	{ title: "Two Flags, Two Homes", text: "The Philippines, where our roots, flavours" },
 ];
 
 test.describe("our story", () => {

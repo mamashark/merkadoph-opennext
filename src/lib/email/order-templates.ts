@@ -163,7 +163,7 @@ export function orderCancelledEmail(o: OrderEmailData): BuiltEmail {
 /** Internal alert to the shop (English only). */
 export function newOrderAlertEmail(o: OrderEmailData): BuiltEmail {
 	const n = formatOrderNumber(o.order_number);
-	const status = o.payment_status === "paid" ? "PAID" : o.payment_method === "manual" ? "Pay later (arrange payment)" : o.payment_status.toUpperCase();
+	const status = o.payment_status === "paid" ? "PAID" : o.payment_method === "manual" ? "Pay later, arrange payment" : o.payment_status.toUpperCase();
 	const adminUrl = `${SITE_URL}/admin/shop/orders/${o.id}`;
 	const html = layout({
 		preheader: `${n} · ${money(o, o.total)} · ${status}`,

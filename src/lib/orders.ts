@@ -52,7 +52,7 @@ export async function reserveStock(orderId: string): Promise<string[]> {
 	if (!claimed) return [];
 	const items = (claimed.items ?? []) as Items;
 	for (const item of items) await db.rpc("decrement_stock", { p_product_id: item.product_id, p_qty: item.quantity });
-	await securityEvent("orders.oversold", `${formatOrderNumber(claimed.order_number as number)} was paid after its stock hold expired. Check stock`, { orderId });
+	await securityEvent("orders.oversold", `${formatOrderNumber(claimed.order_number as number)} was paid after its stock hold expired. Check stock.`, { orderId });
 	return slugsOf(items);
 }
 

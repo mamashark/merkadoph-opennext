@@ -236,6 +236,7 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
 					<Link href="/admin/blogs/new" className={buttonClass("ghost", "sm", "h-auto px-1 text-xs text-teal-700 dark:text-teal-300")}>
 						new post
 					</Link>
+					.
 				</p>
 			</div>
 		</>

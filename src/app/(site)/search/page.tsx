@@ -117,7 +117,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 					placeholder="e.g. Independence Day, takläggning, pop-up"
 					className="min-h-12 w-full border border-site-line-2 bg-site-surface px-4 text-base text-site-ink placeholder:text-site-muted focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent dark:[color-scheme:dark]"
 				/>
-				<button type="submit" className="inline-flex min-h-12 items-center gap-2 border border-site-ink bg-site-ink px-5 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-colors hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+				<button type="submit" className="inline-flex min-h-12 items-center gap-2 border border-site-ink bg-site-ink px-5 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-press hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
 					<Search className="h-4 w-4" aria-hidden />
 					Search
 				</button>

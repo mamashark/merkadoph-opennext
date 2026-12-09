@@ -29,7 +29,7 @@ export function ContentCard({ href, title, excerpt, image, imageAlt, eyebrow, me
 	return (
 		<article
 			className={cn(
-				"group relative flex flex-col overflow-hidden border border-site-line bg-site-surface transition-colors hover:border-accent/60",
+				"group relative flex flex-col overflow-hidden border border-site-line bg-site-surface transition-press hover:border-accent/60",
 				"has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-3 has-[a:focus-visible]:outline-accent",
 				featured && "md:flex-row",
 			)}
@@ -114,7 +114,7 @@ export function LinkTabs({ tabs, current, label }: { tabs: Array<{ label: string
 	);
 }
 
-const CHIP = "inline-flex min-h-10 items-center border px-3.5 font-label text-xs font-medium tracking-[0.1em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const CHIP = "inline-flex min-h-10 items-center border px-3.5 font-label text-xs font-medium tracking-[0.1em] uppercase transition-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /**
  * URL-based chip filter (e.g. /events?tag=…): the first chip ("" value) clears it. Square mono chips, as on the homepage.

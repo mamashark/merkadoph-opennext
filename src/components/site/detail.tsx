@@ -107,7 +107,7 @@ export function Facts({ facts, children }: { facts: Fact[]; children?: React.Rea
 export function CtaLink({ href, children, variant = "primary" }: { href: string; children: React.ReactNode; variant?: "primary" | "secondary" }) {
 	const external = /^https?:\/\//.test(href);
 	const className = cn(
-		"inline-flex min-h-11 items-center gap-1.5 border px-4 font-label text-xs font-medium tracking-[0.1em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+		"inline-flex min-h-11 items-center gap-1.5 border px-4 font-label text-xs font-medium tracking-[0.1em] uppercase transition-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
 		variant === "primary" ? "border-accent bg-accent text-on-accent hover:bg-transparent hover:text-accent" : "border-site-line-2 text-site-ink hover:border-accent hover:text-accent",
 	);
 	// Paths on this site stay on the current deployment's domain (NEXT_PUBLIC_SITE_URL).
@@ -150,7 +150,7 @@ export function Companion({ heading, items, id = "companion-heading" }: { headin
 			</h2>
 			<ul className="mt-4 space-y-3">
 				{items.map((item, i) => (
-					<li key={item.href} className="group relative flex items-center gap-4 border border-site-line bg-site-surface p-3 transition-colors hover:border-accent/60 sm:p-4">
+					<li key={item.href} className="group relative flex items-center gap-4 border border-site-line bg-site-surface p-3 transition-press hover:border-accent/60 sm:p-4">
 						<div className={cn("relative aspect-[4/3] w-24 shrink-0 overflow-hidden sm:w-32", !item.image && "weave")}>
 							{item.image && <Image src={item.image.url} alt="" fill sizes="(min-width: 640px) 128px, 96px" className="object-cover" />}
 						</div>

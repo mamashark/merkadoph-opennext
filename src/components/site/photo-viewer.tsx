@@ -39,7 +39,7 @@ function onPhoto(img: HTMLImageElement, x: number, y: number) {
 }
 
 const CONTROL =
-	"grid min-h-12 min-w-12 place-items-center border border-white/30 bg-black/45 text-white transition-colors hover:border-white hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+	"grid min-h-12 min-w-12 place-items-center border border-white/30 bg-black/45 text-white transition-press hover:border-white hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 /**
  * Full-screen photo viewer (generalised from the portfolio lightbox; spec v3 §5.2). Built on the native <dialog>

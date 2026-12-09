@@ -8,7 +8,7 @@ import { PhotoViewer } from "@/components/site/photo-viewer";
 import { useSnapTrack } from "@/components/site/use-snap-track";
 
 const BTN =
-	"inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-site-line-2 bg-site-surface px-3 font-label text-sm text-site-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-site-line-2 aria-disabled:hover:text-site-ink";
+	"inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border border-site-line-2 bg-site-surface px-3 font-label text-sm text-site-ink transition-press hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-site-line-2 aria-disabled:hover:text-site-ink";
 
 /**
  * The story page's photos (spec v3 §5.1): one slide per view on the shared scroll-snap track (swipe and trackpad for

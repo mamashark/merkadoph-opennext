@@ -48,7 +48,7 @@ export function HighlightsMenu({ shop = false }: { shop?: boolean }) {
 		<details ref={ref} className="group relative">
 			<summary
 				className={cn(
-					"flex min-h-10 cursor-pointer list-none items-center gap-1.5 border px-3 max-[400px]:px-2 font-label text-xs font-medium tracking-[0.1em] uppercase transition-colors [&::-webkit-details-marker]:hidden",
+					"flex min-h-10 cursor-pointer list-none items-center gap-1.5 border px-3 max-[400px]:px-2 font-label text-xs font-medium tracking-[0.1em] uppercase transition-press [&::-webkit-details-marker]:hidden",
 					"border-transparent text-site-ink hover:border-site-line-2",
 					"group-open:border-site-line-2 group-open:bg-site-surface",
 				)}

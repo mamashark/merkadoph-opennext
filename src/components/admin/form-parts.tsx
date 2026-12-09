@@ -192,7 +192,7 @@ export async function TagsCard({ row, placeholder }: { row?: Pick<Base, "tags">;
 				<p id="tags-hint" className={hintClass}>
 					Comma separated, up to 10. Shared with every content type.{" "}
 					<a href="/admin/tags" className="underline hover:text-teal-700 dark:hover:text-teal-300">
-						manage tags
+						Manage tags
 					</a>
 					.
 				</p>

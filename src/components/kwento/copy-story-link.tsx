@@ -23,7 +23,7 @@ export function CopyStoryLink({ url, className }: { url: string; className?: str
 						setState("manual");
 					}
 				}}
-				className="inline-flex min-h-11 items-center justify-center border border-site-ink bg-site-ink px-4 font-label text-sm text-site-bg transition-colors hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+				className="inline-flex min-h-11 items-center justify-center border border-site-ink bg-site-ink px-4 font-label text-sm text-site-bg transition-press hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 			>
 				{state === "copied" ? "Link copied ✓" : "Copy story link"}
 			</button>

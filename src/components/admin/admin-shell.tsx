@@ -307,7 +307,7 @@ function NavEntry({ item, mini, current, expanded, onToggle }: { item: NavItem; 
 	const childActive = item.children?.some((c) => c.href === current) ?? false;
 	const active = item.href === current || childActive;
 
-	const base = "group relative flex h-10 w-full items-center rounded-lg text-sm font-medium transition-colors";
+	const base = "group relative flex h-10 w-full items-center rounded-lg text-sm font-medium transition-press";
 	const tone = active ? "bg-teal-500/15 text-white" : "text-slate-400 hover:bg-white/5 hover:text-white";
 	const indicator = active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-teal-400" aria-hidden />;
 
@@ -354,7 +354,7 @@ function NavEntry({ item, mini, current, expanded, onToggle }: { item: NavItem; 
 									tabIndex={expanded ? undefined : -1}
 									aria-current={isCurrent ? "page" : undefined}
 									className={cn(
-										"ml-[22px] flex h-9 items-center border-l pl-[22px] text-sm transition-colors",
+										"ml-[22px] flex h-9 items-center border-l pl-[22px] text-sm transition-press",
 										isCurrent ? "border-teal-400 font-medium text-teal-300" : "border-white/10 text-slate-400 hover:border-slate-400 hover:text-white",
 									)}
 								>

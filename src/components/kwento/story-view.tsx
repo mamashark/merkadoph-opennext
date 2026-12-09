@@ -11,7 +11,7 @@ export type StoryViewData = CardStory & { translation: string | null; tags: stri
 
 const LABEL = "font-label text-xs font-medium tracking-[0.14em] uppercase";
 const BTN =
-	"inline-flex min-h-11 items-center justify-center border border-site-line-2 bg-site-surface px-4 font-label text-sm text-site-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+	"inline-flex min-h-11 items-center justify-center border border-site-line-2 bg-site-surface px-4 font-label text-sm text-site-ink transition-press hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /**
  * The story page body (spec v3 §3), shared by /kwentong-sari-sari/[slug] and the admin preview. Photo stories: the

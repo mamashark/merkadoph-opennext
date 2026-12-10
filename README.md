@@ -1,47 +1,53 @@
-# OpenNext Starter
+# Merkado PH
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+The website for Merkado PH, a Filipino community marketplace in Sweden.
+Live at **[merkadoph.se](https://merkadoph.se)**.
 
-## Getting Started
+It brings together a shop, a blog, events, a community bulletin board,
+promotions, press, services and Kwentong Sari-Sari, a space for community stories.
 
-Read the documentation at https://opennext.js.org/cloudflare.
+> Curious how it was built? Read the [case study](https://merkadoph.se/case-study).
 
-## Develop
+## Status
 
-Run the Next.js development server:
+Live in production since November 2026 and actively developed.
+Changes ship in tested releases.
 
-```bash
-npm run dev
-# or similar package manager command
+## Tech stack
+
+- **Framework:** Next.js (App Router) with React and TypeScript
+- **Styling:** Tailwind CSS
+- **Hosting:** Cloudflare Workers, through the OpenNext adapter
+- **Database and auth:** Supabase (Postgres with Row Level Security)
+- **Media storage:** Cloudflare R2
+- **Testing:** Playwright (end-to-end, accessibility and unit tests)
+- **CI:** GitHub Actions
+
+## Project structure
+
+```
+src/
+  app/          Pages and routes
+  components/   Reusable UI components
+  lib/          Shared helpers and data access
+  server/       Server-only code
+supabase/       Database migrations
+public/         Static files
+scripts/        One-off maintenance and migration scripts
+tests/          Playwright tests
+docs/           Project documentation
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You need Node.js and your own Supabase project.
 
-## Preview
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env.local` and fill in your own values.
+3. Start the dev server: `npm run dev`, then open http://localhost:3000.
 
-Preview the application locally on the Cloudflare runtime:
+To preview on the Cloudflare Workers runtime: `npm run preview`.
 
-```bash
-npm run preview
-# or similar package manager command
-```
+## License
 
-## Deploy
-
-Deploy the application to Cloudflare:
-
-```bash
-npm run deploy
-# or similar package manager command
-```
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All rights reserved. The code is public to read; please ask before reusing it.

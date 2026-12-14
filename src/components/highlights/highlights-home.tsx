@@ -7,7 +7,7 @@ import { getPublicPromotions, type PromotionSummary } from "@/lib/promotions";
 import { getHomeBulletin, getPublicBulletin, type BulletinCard } from "@/lib/bulletin";
 import { getHomeKwento } from "@/lib/kwento";
 import { issuedBy, itemPath } from "@/lib/bulletin-shared";
-import { BUSINESSES, type Business, type BusinessId } from "@/lib/businesses";
+import { BUSINESSES, SHOW_BUSINESSES, type Business, type BusinessId } from "@/lib/businesses";
 import { HIGHLIGHTS, type HighlightId } from "@/lib/highlights";
 import { BYGG } from "@/lib/bygg-content";
 import { DIGITAL } from "@/lib/digital-content";
@@ -107,7 +107,8 @@ export async function HighlightsHome() {
 			offerings: DIGITAL.services.map((s) => ({ id: s.slug, slug: s.slug, title: s.title, excerpt: s.text, imageAlt: "", tags: [], href: `${BUSINESSES.digital.path}#${s.slug}` })),
 		},
 	};
-	const offerings = [...biz.bygg.offerings, ...biz.digital.offerings];
+	// Both businesses are hidden for now: see SHOW_BUSINESSES in src/lib/businesses.ts.
+	const offerings = SHOW_BUSINESSES ? [...biz.bygg.offerings, ...biz.digital.offerings] : [];
 
 	// Community Impact by year: newest year first; within a year, in calendar order.
 	const impactYears = [...new Set(impact.map(entryYear).filter((y): y is string => !!y))];
@@ -121,8 +122,8 @@ export async function HighlightsHome() {
 			{ ...HIGHLIGHTS.events, ...(live ? {} : HIGHLIGHTS.events.whenEmpty), count: live ? upcoming.total : past.total, has: events.length },
 			{ ...HIGHLIGHTS.impact, count: impact.length, has: impactYears.length },
 			// The two businesses always show: their page is worth visiting even before offerings are listed.
-			{ ...HIGHLIGHTS.bygg, count: biz.bygg.offerings.length + 1, has: 1 },
-			{ ...HIGHLIGHTS.digital, count: biz.digital.offerings.length + 1, has: 1 },
+			{ ...HIGHLIGHTS.bygg, count: biz.bygg.offerings.length + 1, has: SHOW_BUSINESSES ? 1 : 0 },
+			{ ...HIGHLIGHTS.digital, count: biz.digital.offerings.length + 1, has: SHOW_BUSINESSES ? 1 : 0 },
 			{ ...HIGHLIGHTS.tahooo, count: TAHOOO.flavours.length + 1, has: 1 },
 			{ ...HIGHLIGHTS.bulletin, count: noticeCount + promotions.total, has: notices.length + promotions.promotions.length },
 		] as (World & { has: number; whenEmpty?: unknown })[]
@@ -195,8 +196,7 @@ export async function HighlightsHome() {
 			excerpt: "",
 			coverAlt: "",
 		})),
-		...businessEntries("bygg"),
-		...businessEntries("digital"),
+		...(SHOW_BUSINESSES ? [...businessEntries("bygg"), ...businessEntries("digital")] : []),
 		// Tahooo Corner: the page (cart photo), then each flavour on the menu.
 		{
 			id: "tahooo-page",
@@ -364,7 +364,7 @@ export async function HighlightsHome() {
 					description: seo.site_description,
 					parentOrganization: { "@id": `${SITE_URL}/#organization` },
 					...localBusinessDetails(seo),
-					knowsAbout: [BUSINESSES.bygg.name, BUSINESSES.digital.name, ...offerings.map((s) => s.title)],
+					knowsAbout: [...(SHOW_BUSINESSES ? [BUSINESSES.bygg.name, BUSINESSES.digital.name] : []), ...offerings.map((s) => s.title)],
 				}}
 			/>
 			<main className={`${styles.root} ${plexMono.variable}`} aria-labelledby="home-title">
@@ -712,7 +712,7 @@ export async function HighlightsHome() {
 							<p className={styles.aboutLede}>{HOME.contact.lede}</p>
 						</div>
 						<div className={styles.form}>
-							<ContactForm topics={[BUSINESSES.bygg.name, BUSINESSES.digital.name, ...offerings.map((s) => s.title)]} />
+							<ContactForm topics={[...(SHOW_BUSINESSES ? [BUSINESSES.bygg.name, BUSINESSES.digital.name] : []), ...offerings.map((s) => s.title)]} />
 						</div>
 					</div>
 				</section>

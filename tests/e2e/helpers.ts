@@ -1,4 +1,15 @@
 import type { Page } from "@playwright/test";
+import { SHOW_BUSINESSES } from "../../src/lib/businesses";
+
+/** The Bygg and Digital pages, hidden (404) while SHOW_BUSINESSES is false (src/lib/businesses.ts). */
+export const BUSINESS_PAGES = ["/bygg", "/digital"];
+export { SHOW_BUSINESSES };
+
+/**
+ * The fewest categories ("hubs") the constellation must show: 7 Highlights (5 while Bygg and Digital are hidden),
+ * one of which may be empty and left out.
+ */
+export const MIN_HUBS = SHOW_BUSINESSES ? 6 : 4;
 
 /** Errors that are noise, not bugs: a navigation that cancels an in-flight request. */
 const IGNORED = [/ERR_ABORTED/, /net::ERR_FAILED.*_rsc/, /Failed to fetch RSC payload/];
@@ -40,7 +51,7 @@ export async function openConstellation(page: Page) {
 	const open = page.getByRole("button", { name: "Open", exact: true });
 	await open.waitFor({ timeout: 60_000 });
 	await open.click();
-	await page.waitForFunction(() => document.querySelectorAll("svg g.hub").length >= 6, undefined, { timeout: 30_000 });
+	await page.waitForFunction((min) => document.querySelectorAll("svg g.hub").length >= min, MIN_HUBS, { timeout: 30_000 });
 	// The layout settles for a few seconds (the original scripts waited 6.5 s).
 	await page.waitForTimeout(5000);
 }

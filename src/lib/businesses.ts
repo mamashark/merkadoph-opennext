@@ -21,6 +21,12 @@ export const BUSINESSES = {
 	},
 } as const;
 
+/**
+ * Both businesses are hidden for now (Kay, 2026-12-14): /bygg and /digital return 404, and they're left out of the
+ * homepage, header menu, search and sitemap. Set to true to bring them all back.
+ */
+export const SHOW_BUSINESSES = false;
+
 export type BusinessId = keyof typeof BUSINESSES;
 export type Business = (typeof BUSINESSES)[BusinessId];
 

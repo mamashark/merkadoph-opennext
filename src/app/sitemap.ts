@@ -12,6 +12,7 @@ import { caseStudyPages } from "@/lib/case-study/features";
 import { SITE_URL } from "@/lib/env";
 import { stageGateEnabled } from "@/lib/stage";
 import { getLegalPages, LEGAL_PAGE_IDS, LEGAL_PAGES } from "@/lib/site-settings";
+import { SHOW_BUSINESSES } from "@/lib/businesses";
 import { getAllLiveProducts, getCategories, getShopSettings, type Category, type Product } from "@/lib/shop";
 
 export const revalidate = 3600;
@@ -66,8 +67,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		{ url: `${SITE_URL}/promotions`, changeFrequency: "daily", priority: 0.5 },
 		{ url: `${SITE_URL}/services`, changeFrequency: "weekly", priority: 0.8 },
 		{ url: `${SITE_URL}/impact`, changeFrequency: "weekly", priority: 0.8 },
-		{ url: `${SITE_URL}/bygg`, changeFrequency: "weekly", priority: 0.9 },
-		{ url: `${SITE_URL}/digital`, changeFrequency: "weekly", priority: 0.9 },
+		// Hidden while SHOW_BUSINESSES is false (src/lib/businesses.ts).
+		...(SHOW_BUSINESSES
+			? ([
+					{ url: `${SITE_URL}/bygg`, changeFrequency: "weekly", priority: 0.9 },
+					{ url: `${SITE_URL}/digital`, changeFrequency: "weekly", priority: 0.9 },
+				] as const)
+			: []),
 		{ url: `${SITE_URL}/tahooo`, changeFrequency: "weekly", priority: 0.9 },
 		{ url: `${SITE_URL}/our-story`, changeFrequency: "monthly", priority: 0.6 },
 		{ url: `${SITE_URL}/bulletin`, changeFrequency: "daily", priority: 0.8 },

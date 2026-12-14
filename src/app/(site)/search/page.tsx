@@ -12,7 +12,7 @@ import { isPressType, itemPath } from "@/lib/bulletin-shared";
 import { BYGG } from "@/lib/bygg-content";
 import { DIGITAL } from "@/lib/digital-content";
 import { TAHOOO } from "@/lib/tahooo-content";
-import { BUSINESSES } from "@/lib/businesses";
+import { BUSINESSES, SHOW_BUSINESSES } from "@/lib/businesses";
 import { param, searchTerm, toPlainText } from "@/lib/content";
 import { formatDate } from "@/lib/datetime";
 import { pageMetadata } from "@/lib/seo";
@@ -84,8 +84,9 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 			{ id: "blogs", label: "Blogs", swatch: "bg-brand-teal", hits: blogs.map((b) => ({ href: `/blogs/${b.slug}`, title: b.title, text: short(b.excerpt), meta: b.published_at ? formatDate(b.published_at) : undefined })) },
 			{ id: "events", label: "Events", swatch: "bg-brand-red", hits: events.map((e) => ({ href: `/events/${e.slug}`, title: e.title, text: short(e.excerpt), meta: e.starts_at ? formatDate(e.starts_at) : undefined })) },
 			{ id: "impact", label: "Community Impact", swatch: "bg-brand-yellow", hits: projects.map((p) => ({ href: `/impact/${p.slug}`, title: p.title, text: short(p.excerpt), meta: p.completed_on?.slice(0, 4) })) },
-			{ id: "bygg", label: BUSINESSES.bygg.name, swatch: "bg-brand-orange", hits: bygg },
-			{ id: "digital", label: BUSINESSES.digital.name, swatch: "bg-blue-600", hits: digital },
+			// Hidden while SHOW_BUSINESSES is false (src/lib/businesses.ts).
+			{ id: "bygg", label: BUSINESSES.bygg.name, swatch: "bg-brand-orange", hits: SHOW_BUSINESSES ? bygg : [] },
+			{ id: "digital", label: BUSINESSES.digital.name, swatch: "bg-blue-600", hits: SHOW_BUSINESSES ? digital : [] },
 			{ id: "tahooo", label: TAHOOO.highlight, swatch: "bg-tahooo-caramel", hits: tahooo },
 			{ id: "services", label: "Services", swatch: "bg-blue-600", hits: services.map((s) => ({ href: `/services/${s.slug}`, title: s.title, text: short(s.excerpt), meta: s.category ?? undefined })) },
 			{ id: "bulletin", label: "Bulletin Board", swatch: "bg-brand-promo", hits: notices.filter((n) => !isPressType(n.content_type)).map((n) => ({ href: itemPath(n), title: n.title, text: short(n.excerpt), meta: [n.category.name, n.published_at ? formatDate(n.published_at) : null].filter(Boolean).join(" · ") })) },

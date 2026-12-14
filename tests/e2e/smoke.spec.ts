@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { hasHorizontalScroll, watchErrors } from "./helpers";
+import { BUSINESS_PAGES, SHOW_BUSINESSES, hasHorizontalScroll, watchErrors } from "./helpers";
 
 // Every public route (local/guidelines.md section 3, plus the homepage bands' own routes).
 // /portfolio redirects (308), so the final status after following it is what counts.
 const ROUTES = [
 	"/", "/blogs", "/events", "/portfolio", "/services", "/promotions", "/privacy", "/terms", "/cookies",
-	"/bygg", "/digital", "/tahooo", "/our-story", "/bulletin", "/impact", "/search?q=taho", "/case-study", "/case-study/constellation",
+	...(SHOW_BUSINESSES ? BUSINESS_PAGES : []), "/tahooo", "/our-story", "/bulletin", "/impact", "/search?q=taho", "/case-study", "/case-study/constellation",
 ];
 
 for (const route of ROUTES) {
@@ -19,6 +19,16 @@ for (const route of ROUTES) {
 			await expect(page.locator("h1")).toHaveCount(1);
 			expect(await hasHorizontalScroll(page)).toBe(false);
 			expect(errors.list).toEqual([]);
+		});
+	}
+}
+
+// While Bygg and Digital are hidden, their pages must be gone, not just unlinked.
+if (!SHOW_BUSINESSES) {
+	for (const route of BUSINESS_PAGES) {
+		test(`hidden business page ${route} returns 404`, async ({ request }) => {
+			const res = await request.get(route, { maxRedirects: 0 });
+			expect(res.status()).toBe(404);
 		});
 	}
 }

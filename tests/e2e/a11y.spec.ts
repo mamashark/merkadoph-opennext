@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { BUSINESS_PAGES, SHOW_BUSINESSES } from "./helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
@@ -39,7 +40,7 @@ for (const scheme of SCHEMES) {
 	for (const size of SIZES) {
 		test.describe(`axe ${scheme} ${size.width}`, () => {
 			test.use({ viewport: size, colorScheme: scheme });
-			for (const target of ["/", "/blogs", "post", "/events", "/impact", "impact entry", "/tahooo", "/our-story", "/digital", "/bygg", "/privacy", "/cookies", "/case-study", "/case-study/constellation"]) {
+			for (const target of ["/", "/blogs", "post", "/events", "/impact", "impact entry", "/tahooo", "/our-story", ...(SHOW_BUSINESSES ? BUSINESS_PAGES : []), "/privacy", "/cookies", "/case-study", "/case-study/constellation"]) {
 				test(`${target}: no WCAG 2.2 AA violations (except known open bugs)`, async ({ page, request }) => {
 					const path = target === "post" ? await firstPostPath(request) : target === "impact entry" ? await firstImpactPath(request) : target;
 					await page.goto(path, { waitUntil: "load" });

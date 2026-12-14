@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { hubIds, hubPoint, openConstellation, watchErrors, worldOf } from "./helpers";
+import { MIN_HUBS, hubIds, hubPoint, openConstellation, watchErrors, worldOf } from "./helpers";
 
 // Viewports from the B5/B18 checks: phone portrait, phone landscape (touch), desktop (mouse).
 const VIEWPORTS = [
@@ -16,7 +16,7 @@ for (const vp of VIEWPORTS) {
 			const errors = watchErrors(page);
 			await openConstellation(page);
 			const ids = await hubIds(page);
-			expect(ids.length).toBeGreaterThanOrEqual(6);
+			expect(ids.length).toBeGreaterThanOrEqual(MIN_HUBS);
 			for (const id of ids) {
 				const pt = await hubPoint(page, id);
 				if (vp.touch) await page.touchscreen.tap(pt.x, pt.y);
@@ -57,7 +57,7 @@ for (const vp of [{ width: 667, height: 375 }, { width: 844, height: 390 }]) {
 				return { n: hubs.length, labelPairs, covered };
 			});
 			await ctx.close();
-			expect(r.n, `load ${i}`).toBeGreaterThanOrEqual(6);
+			expect(r.n, `load ${i}`).toBeGreaterThanOrEqual(MIN_HUBS);
 			expect(r.labelPairs, `label overlaps, load ${i}`).toBe(0);
 			expect(r.covered, `covered squares, load ${i}`).toBe(0);
 		}

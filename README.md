@@ -3,7 +3,7 @@
 The website for Merkado PH, a Filipino community marketplace in Sweden.
 Live at **[merkadoph.se](https://merkadoph.se)**.
 
-It brings together a shop, a blog, events, a community bulletin board,
+It brings together a blog, events, a community bulletin board,
 promotions, press, services and Kwentong Sari-Sari, a space for community stories.
 
 > Curious how it was built? Read the [case study](https://merkadoph.se/case-study).

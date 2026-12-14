@@ -200,6 +200,13 @@
 	}
 }
 
+/* transition-colors plus scale, so pressed controls ease back instead of snapping (see the press feedback rules). */
+@utility transition-press {
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, scale;
+	transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+	transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
 body {
 	background: var(--background);
 	color: var(--foreground);
@@ -231,19 +238,24 @@ body {
 	:where(a, button, [role="button"], summary, input[type="submit"]):not(svg *) {
 		transition: scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
-	:where(button, [role="button"], summary, input[type="submit"]):not(svg *):not(:disabled):active {
+}
+
+/* Press feedback, unlayered on purpose: the "press = instant" rules must beat Tailwind's transition
+   utilities (which live in @layer utilities and would otherwise delay the press or drop scale).
+   The shrink itself is movement, so it only applies without reduced motion (Arvid, PR #60 M1: a
+   separate `reduce` rule lost on specificity, because :not() arguments count). Controls that are
+   disabled or aria-disabled don't press. */
+:where(button, [role="button"], summary, input[type="submit"]):not(svg *):not(:disabled):not([aria-disabled="true"]):active,
+:where(a):not(svg *):not([aria-disabled="true"]):active {
+	transition-duration: 0s;
+}
+@media (prefers-reduced-motion: no-preference) {
+	:where(button, [role="button"], summary, input[type="submit"]):not(svg *):not(:disabled):not([aria-disabled="true"]):active {
 		scale: 0.97;
-		transition-duration: 0s;
 	}
 	/* Links: only blocks such as cards and buttons visibly shrink (scale does nothing to inline text links). */
-	:where(a):not(svg *):active {
+	:where(a):not(svg *):not([aria-disabled="true"]):active {
 		scale: 0.98;
-		transition-duration: 0s;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		:where(a, button, [role="button"], summary, input[type="submit"]):active {
-			scale: none;
-		}
 	}
 }
 

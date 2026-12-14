@@ -18,13 +18,13 @@ export default function KwentoStoryError({ error, retry }: { error: Error & { di
 				<button
 					type="button"
 					onClick={retry}
-					className="inline-flex min-h-11 items-center gap-2 border border-site-ink bg-site-ink px-5 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-colors hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+					className="inline-flex min-h-11 items-center gap-2 border border-site-ink bg-site-ink px-5 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-press hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 				>
 					<RotateCw className="h-4 w-4" aria-hidden /> Try again
 				</button>
 				<Link
 					href="/kwentong-sari-sari"
-					className="inline-flex min-h-11 items-center border border-site-line-2 px-5 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+					className="inline-flex min-h-11 items-center border border-site-line-2 px-5 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase transition-press hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 				>
 					Browse all stories
 				</Link>

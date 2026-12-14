@@ -173,7 +173,7 @@ export default async function PressPage({ searchParams }: PageProps<"/press">) {
 				</div>
 				<button
 					type="submit"
-					className="inline-flex min-h-11 items-center justify-center border border-site-ink bg-site-ink px-5 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-colors hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+					className="inline-flex min-h-11 items-center justify-center border border-site-ink bg-site-ink px-5 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-press hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 				>
 					Apply
 				</button>

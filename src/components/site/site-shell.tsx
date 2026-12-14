@@ -66,7 +66,7 @@ export async function SiteShell({
 							{shopEnabled && <CartButton />}
 							<a
 								href={contactHref ?? DEFAULT_CONTACT_HREF}
-								className="inline-flex min-h-10 items-center whitespace-nowrap border border-site-ink bg-site-ink px-4 max-[400px]:px-3 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-colors hover:bg-transparent hover:text-site-ink"
+								className="inline-flex min-h-10 items-center whitespace-nowrap border border-site-ink bg-site-ink px-4 max-[400px]:px-3 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-press hover:bg-transparent hover:text-site-ink"
 							>
 								<span className="max-[400px]:hidden">Get in touch</span>
 								<span className="min-[401px]:hidden">Contact</span>

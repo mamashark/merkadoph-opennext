@@ -114,7 +114,7 @@ export default async function BulletinPage({ searchParams }: PageProps<"/bulleti
 					<ul className="mt-3 flex flex-wrap gap-3">
 						{EMBASSY_LINKS.map((l) => (
 							<li key={l.href}>
-								<a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 border border-site-line-2 px-4 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+								<a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 border border-site-line-2 px-4 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase transition-press hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
 									{l.label} ↗<span className="sr-only"> (opens in a new tab)</span>
 								</a>
 							</li>

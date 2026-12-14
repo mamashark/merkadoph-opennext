@@ -23,7 +23,7 @@ const sizes: Record<ButtonSize, string> = {
 /** Shared button styling so Server Components can style links and plain buttons without a client wrapper. */
 export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md", className?: string): string {
 	return cn(
-		"inline-flex shrink-0 items-center justify-center rounded-lg font-medium transition-colors",
+		"inline-flex shrink-0 items-center justify-center rounded-lg font-medium transition-press",
 		"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 disabled:pointer-events-none disabled:opacity-60",
 		variants[variant],
 		sizes[size],

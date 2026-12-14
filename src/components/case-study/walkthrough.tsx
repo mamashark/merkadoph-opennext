@@ -12,7 +12,7 @@ import { Children, useCallback, useEffect, useRef, useState, type KeyboardEvent,
 type StepMeta = { id: string; title: string };
 
 const BTN =
-	"inline-flex min-h-11 min-w-11 items-center justify-center border border-site-line-2 px-4 font-label text-xs font-medium tracking-[0.1em] uppercase text-site-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-site-line-2 aria-disabled:hover:text-site-ink";
+	"inline-flex min-h-11 min-w-11 items-center justify-center border border-site-line-2 px-4 font-label text-xs font-medium tracking-[0.1em] uppercase text-site-ink transition-press hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-site-line-2 aria-disabled:hover:text-site-ink";
 
 export function Walkthrough({ steps, children }: { steps: StepMeta[]; children: ReactNode }) {
 	const items = Children.toArray(children);

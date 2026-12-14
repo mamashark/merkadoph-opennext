@@ -95,13 +95,13 @@ export function AdminShell({ user, defaultCollapsed, children }: { user: ShellUs
 			<div
 				aria-hidden
 				onClick={() => setOpen(false)}
-				className={cn("fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[2px] transition-opacity", overlay ? "opacity-100" : "pointer-events-none opacity-0")}
+				className={cn("fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[2px] transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]", overlay ? "opacity-100" : "pointer-events-none opacity-0")}
 			/>
 
 			<aside
 				aria-label="Admin navigation"
 				className={cn(
-					"fixed inset-y-0 left-0 z-40 flex flex-col bg-[#0F172A] text-slate-300 shadow-xl transition-[width,transform] duration-200 ease-out",
+					"fixed inset-y-0 left-0 z-40 flex flex-col bg-[#0F172A] text-slate-300 shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
 					mini ? "w-[72px]" : "w-[260px]",
 					viewport === "mobile" && !open && "-translate-x-full",
 				)}
@@ -243,7 +243,7 @@ export function AdminShell({ user, defaultCollapsed, children }: { user: ShellUs
 
 			<div
 				className={cn(
-					"flex min-h-dvh flex-col transition-[padding] duration-200",
+					"flex min-h-dvh flex-col",
 					viewport === "tablet" && "pl-[72px]",
 					viewport === "desktop" && (collapsed ? "pl-[72px]" : "pl-[260px]"),
 				)}
@@ -307,7 +307,7 @@ function NavEntry({ item, mini, current, expanded, onToggle }: { item: NavItem; 
 	const childActive = item.children?.some((c) => c.href === current) ?? false;
 	const active = item.href === current || childActive;
 
-	const base = "group relative flex h-10 w-full items-center rounded-lg text-sm font-medium transition-colors";
+	const base = "group relative flex h-10 w-full items-center rounded-lg text-sm font-medium transition-press";
 	const tone = active ? "bg-teal-500/15 text-white" : "text-slate-400 hover:bg-white/5 hover:text-white";
 	const indicator = active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-teal-400" aria-hidden />;
 
@@ -354,7 +354,7 @@ function NavEntry({ item, mini, current, expanded, onToggle }: { item: NavItem; 
 									tabIndex={expanded ? undefined : -1}
 									aria-current={isCurrent ? "page" : undefined}
 									className={cn(
-										"ml-[22px] flex h-9 items-center border-l pl-[22px] text-sm transition-colors",
+										"ml-[22px] flex h-9 items-center border-l pl-[22px] text-sm transition-press",
 										isCurrent ? "border-teal-400 font-medium text-teal-300" : "border-white/10 text-slate-400 hover:border-slate-400 hover:text-white",
 									)}
 								>

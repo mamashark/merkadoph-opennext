@@ -29,7 +29,7 @@ export function RevealHeader({ revealAt, className, children }: { revealAt: stri
 		<header
 			data-shown={shown ? "" : undefined}
 			className={cn(
-				"fixed inset-x-0 top-0 z-30 transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none",
+				"fixed inset-x-0 top-0 z-30 transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity motion-reduce:translate-y-0",
 				"-translate-y-full opacity-0 focus-within:translate-y-0 focus-within:opacity-100 data-[shown]:translate-y-0 data-[shown]:opacity-100",
 				className,
 			)}

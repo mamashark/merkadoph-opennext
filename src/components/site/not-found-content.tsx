@@ -27,13 +27,13 @@ export function NotFoundContent() {
 				<div className="mt-8 flex flex-wrap justify-center gap-3">
 					<Link
 						href="/"
-						className="inline-flex min-h-12 items-center gap-2 border border-site-ink bg-site-ink px-6 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-colors hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						className="inline-flex min-h-12 items-center gap-2 border border-site-ink bg-site-ink px-6 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-press hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 					>
 						<Home className="h-4 w-4" aria-hidden /> Back to home
 					</Link>
 					<Link
 						href="/#contact"
-						className="inline-flex min-h-12 items-center gap-2 border border-site-line-2 px-6 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						className="inline-flex min-h-12 items-center gap-2 border border-site-line-2 px-6 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase transition-press hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 					>
 						<MessageCircle className="h-4 w-4" aria-hidden /> Contact us
 					</Link>
@@ -49,7 +49,7 @@ export function NotFoundContent() {
 						<li key={href}>
 							<Link
 								href={href}
-								className="group flex h-full items-start gap-3 border border-site-line bg-site-surface p-4 text-left transition-colors hover:border-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+								className="group flex h-full items-start gap-3 border border-site-line bg-site-surface p-4 text-left transition-press hover:border-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 							>
 								<span className="flex h-10 w-10 shrink-0 items-center justify-center bg-accent/12 text-accent">
 									<Icon className="h-5 w-5" aria-hidden />

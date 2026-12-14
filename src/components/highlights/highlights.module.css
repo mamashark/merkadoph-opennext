@@ -607,7 +607,10 @@
 	background: none;
 	color: inherit;
 	cursor: pointer;
-	transition: all 0.2s;
+	transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.chip:active {
+	transition-duration: 0s;
 }
 .chip:hover {
 	border-color: var(--c);

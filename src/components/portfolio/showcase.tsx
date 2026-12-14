@@ -42,7 +42,7 @@ export function PortfolioShowcase({ titles, panels }: { titles: string[]; panels
 				onClick={() => select(i)}
 				onKeyDown={copy ? undefined : (e) => onKeyDown(e, i)}
 				className={cn(
-					"whitespace-nowrap rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-stone-950",
+					"whitespace-nowrap rounded-full border px-5 py-2.5 text-sm font-semibold transition-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-stone-950",
 					selected === i
 						? "border-stone-900 bg-stone-900 text-white dark:border-white dark:bg-white dark:text-stone-900"
 						: "border-amber-900/15 bg-white/70 text-stone-800 hover:border-stone-900/40 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-stone-200 dark:hover:bg-white/10",

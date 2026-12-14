@@ -43,7 +43,7 @@ const SECTIONS = [
 ] as const;
 
 const LINK = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-const CHIP = `inline-flex min-h-10 items-center border border-site-line-2 px-3.5 font-label text-xs font-medium tracking-[0.1em] text-site-ink-2 uppercase transition-colors hover:border-accent hover:text-accent ${LINK}`;
+const CHIP = `inline-flex min-h-10 items-center border border-site-line-2 px-3.5 font-label text-xs font-medium tracking-[0.1em] text-site-ink-2 uppercase transition-press hover:border-accent hover:text-accent ${LINK}`;
 
 export default async function CaseStudyPage() {
 	// LinkedIn comes from Admin → SEO (the same social links as the footer and sameAs); empty = no LinkedIn link. Cached like the shell reads it.

@@ -17,13 +17,13 @@ export default function SiteError({ error, retry }: { error: Error & { digest?: 
 				<button
 					type="button"
 					onClick={retry}
-					className="inline-flex min-h-12 items-center gap-2 border border-site-ink bg-site-ink px-6 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-colors hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+					className="inline-flex min-h-12 items-center gap-2 border border-site-ink bg-site-ink px-6 font-label text-xs font-medium tracking-[0.1em] text-site-bg uppercase transition-press hover:bg-transparent hover:text-site-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 				>
 					<RotateCw className="h-4 w-4" aria-hidden /> Try again
 				</button>
 				<Link
 					href="/"
-					className="inline-flex min-h-12 items-center gap-2 border border-site-line-2 px-6 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+					className="inline-flex min-h-12 items-center gap-2 border border-site-line-2 px-6 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase transition-press hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 				>
 					<Home className="h-4 w-4" aria-hidden /> Back to home
 				</Link>

@@ -58,6 +58,12 @@ export const LANGUAGES = [
 	{ value: "fil", label: "Filipino" },
 	{ value: "tl", label: "Tagalog" },
 ] as const;
+/**
+ * `lang` for an item's title: its Language field, which is the language the title is written in (the site itself is
+ * English). Undefined for English, so the page language applies. WCAG 3.1.2, B41.
+ */
+export const titleLang = (language: string | null | undefined) => (language && language !== "en" ? language : undefined);
+
 export const languageLabel = (code: string | null | undefined) => LANGUAGES.find((l) => l.value === code)?.label ?? code ?? "";
 
 /** Stored statuses. Scheduled and expired are derived from the dates (and enforced by RLS). */

@@ -214,7 +214,7 @@ export function BulletinForm({ item, choices, initialType = "community_notice" }
 							</Field>
 						</div>
 						<div className="grid gap-4 sm:grid-cols-2">
-							<Field id="language" label="Language">
+							<Field id="language" label="Language" hint="The language the title is written in. Screen readers use it to pronounce the title.">
 								<select id="language" name="language" defaultValue={i?.language ?? "en"} className={inputClass}>
 									{LANGUAGES.map((l) => (
 										<option key={l.value} value={l.value}>

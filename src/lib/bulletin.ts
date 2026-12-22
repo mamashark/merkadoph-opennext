@@ -86,6 +86,7 @@ export type BulletinCard = Pick<
 	| "cta_label"
 	| "cta_url"
 	| "author_name"
+	| "language"
 > & { category: { name: string; slug: string }; publisher: { name: string; slug: string; logo_url: string | null } | null };
 
 /** A public page: everything public, plus its relations. Internal columns are never selected. */
@@ -106,8 +107,8 @@ export type BulletinPage = BulletinCard &
 	> & { event: { title: string; slug: string } | null; project: { title: string; slug: string } | null };
 
 const CARD =
-	"id,title,slug,excerpt,content_type,tags,cover_image_url,cover_image_alt,published_at,expires_at,is_featured,is_pinned,source_url,original_published_on,media_type,cta_label,cta_url,author_name,category:bulletin_categories!inner(name,slug),publisher:bulletin_publishers(name,slug,logo_url)";
-const PAGE = `${CARD},content,image_caption,image_credit,language,original_title,source_language,media_contact,attachments,meta_title,meta_description,updated_at,event:events(title,slug),project:portfolios(title,slug)`;
+	"id,title,slug,excerpt,content_type,tags,cover_image_url,cover_image_alt,published_at,expires_at,is_featured,is_pinned,source_url,original_published_on,media_type,cta_label,cta_url,author_name,language,category:bulletin_categories!inner(name,slug),publisher:bulletin_publishers(name,slug,logo_url)";
+const PAGE = `${CARD},content,image_caption,image_credit,original_title,source_language,media_contact,attachments,meta_title,meta_description,updated_at,event:events(title,slug),project:portfolios(title,slug)`;
 
 export const BULLETIN_PER_PAGE = 12;
 
@@ -248,12 +249,13 @@ export type PressCard = {
 	original_published_on: string | null;
 	published_at: string | null;
 	source_language: string | null;
+	language: string;
 	publisher: { name: string; slug: string; logo_url: string | null } | null;
 	category: { name: string; slug: string };
 };
 
 const PRESS_CARD =
-	"id,title,slug,excerpt,content_type,cover_image_url,cover_image_alt,source_url,media_type,original_published_on,published_at,source_language,publisher:bulletin_publishers(name,slug,logo_url),category:bulletin_categories!inner(name,slug)";
+	"id,title,slug,excerpt,content_type,cover_image_url,cover_image_alt,source_url,media_type,original_published_on,published_at,source_language,language,publisher:bulletin_publishers(name,slug,logo_url),category:bulletin_categories!inner(name,slug)";
 
 export type PressYears = { year: number; count: number }[];
 

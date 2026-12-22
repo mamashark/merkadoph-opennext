@@ -6,7 +6,7 @@ import { entryYear, getImpactTimeline, portfolioCover, type PortfolioSummary } f
 import { getPublicPromotions, type PromotionSummary } from "@/lib/promotions";
 import { getHomeBulletin, getPublicBulletin, type BulletinCard } from "@/lib/bulletin";
 import { getHomeKwento } from "@/lib/kwento";
-import { issuedBy, itemPath } from "@/lib/bulletin-shared";
+import { issuedBy, itemPath, titleLang } from "@/lib/bulletin-shared";
 import { BUSINESSES, SHOW_BUSINESSES, type Business, type BusinessId } from "@/lib/businesses";
 import { HIGHLIGHTS, type HighlightId } from "@/lib/highlights";
 import { BYGG } from "@/lib/bygg-content";
@@ -232,6 +232,7 @@ export async function HighlightsHome() {
 			id: `notice-${b.slug}`,
 			hub: "bulletin",
 			title: b.title,
+			lang: titleLang(b.language),
 			note: [b.category.name, b.published_at && formatDate(b.published_at, { month: "short", year: "numeric" })].filter(Boolean).join(" · "),
 			image: thumb(b.cover_image_url),
 			href: itemPath(b),
@@ -293,6 +294,7 @@ export async function HighlightsHome() {
 			slug: e.slug,
 			itemId: e.id,
 			title: e.title,
+			lang: e.lang,
 			note: e.note || undefined,
 			thumb: e.image,
 			cover: e.cover,
@@ -654,7 +656,7 @@ export async function HighlightsHome() {
 												<span>{issuedBy(b)}</span>
 												{b.published_at && <time dateTime={b.published_at}>{formatDate(b.published_at, { month: "short", year: "numeric" })}</time>}
 											</div>
-											<h3>
+											<h3 lang={titleLang(b.language)}>
 												<Link href={itemPath(b)} className={styles.stretch}>
 													{b.title}
 												</Link>

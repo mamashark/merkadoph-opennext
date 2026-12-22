@@ -474,6 +474,7 @@ export function mountConstellation(o: MountOptions): ConstellationEngine {
 			if (!it) return;
 			const b = document.createElement("b");
 			b.textContent = it.title;
+			if (it.lang) b.lang = it.lang;
 			const parts: HTMLElement[] = [b];
 			if (it.note) {
 				const sp = document.createElement("span");

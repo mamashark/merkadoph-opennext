@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CalendarDays, Download, ExternalLink, Languages, Newspaper } from "lucide-react";
 import { getPublicBulletinBySlug } from "@/lib/bulletin";
-import { MEDIA_TYPE_LABEL, TYPE_LABEL, itemBase, languageLabel } from "@/lib/bulletin-shared";
+import { MEDIA_TYPE_LABEL, TYPE_LABEL, itemBase, languageLabel, titleLang } from "@/lib/bulletin-shared";
 import { summarize } from "@/lib/content";
 import { formatDate } from "@/lib/datetime";
 import { absoluteUrl, breadcrumbs, organization, pageMetadata } from "@/lib/seo";
@@ -82,7 +82,7 @@ export default async function PressItemPage({ params }: PageProps<"/press/[slug]
 			/>
 
 			<article>
-				<DetailHeader backHref="/press" backLabel="Press & Media" tags={[chrome(p), ...(p.publisher ? [p.publisher.name] : []), ...p.tags]} title={p.title} excerpt={p.excerpt}>
+				<DetailHeader backHref="/press" backLabel="Press & Media" tags={[chrome(p), ...(p.publisher ? [p.publisher.name] : []), ...p.tags]} title={p.title} titleLang={titleLang(p.language)} excerpt={p.excerpt}>
 					{coverage && (
 						<p className="mt-5 border-l-2 border-accent pl-3 text-sm text-site-ink-2">
 							{p.publisher ? `Coverage of Merkado PH in ${p.publisher.name}` : "Coverage of Merkado PH"}

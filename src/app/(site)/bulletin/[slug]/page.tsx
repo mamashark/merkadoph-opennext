@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, CalendarClock, CalendarDays, Download, Languages, Newspaper, Landmark } from "lucide-react";
 import { getPublicBulletinBySlug } from "@/lib/bulletin";
-import { MEDIA_TYPE_LABEL, isPressType, issuedBy, languageLabel } from "@/lib/bulletin-shared";
+import { MEDIA_TYPE_LABEL, isPressType, issuedBy, languageLabel, titleLang } from "@/lib/bulletin-shared";
 import { summarize } from "@/lib/content";
 import { formatDate } from "@/lib/datetime";
 import { absoluteUrl, breadcrumbs, organization, pageMetadata } from "@/lib/seo";
@@ -78,7 +78,7 @@ export default async function BulletinItemPage({ params }: PageProps<"/bulletin/
 			/>
 
 			<article>
-				<DetailHeader backHref="/bulletin" backLabel="Bulletin Board" tags={[n.category.name, ...n.tags]} title={n.title} excerpt={n.excerpt}>
+				<DetailHeader backHref="/bulletin" backLabel="Bulletin Board" tags={[n.category.name, ...n.tags]} title={n.title} titleLang={titleLang(n.language)} excerpt={n.excerpt}>
 					{official && (
 						<p className="mt-5 border-l-2 border-accent pl-3 text-sm text-site-ink-2">
 							Official information from the Philippine Embassy, summarised by Merkado PH. Always check the Embassy&rsquo;s original announcement for the

@@ -21,10 +21,12 @@ type Props = {
 	/** Mark the first visible image as LCP so it isn't lazy-loaded. */
 	priority?: boolean;
 	headingLevel?: "h2" | "h3";
+	/** Language of the title when it isn't English (WCAG 3.1.2). */
+	titleLang?: string;
 };
 
 /** Public listing card used by blogs, events, promotions and services. The whole card is clickable. */
-export function ContentCard({ href, title, excerpt, image, imageAlt, eyebrow, meta, badge, featured = false, priority = false, headingLevel = "h2" }: Props) {
+export function ContentCard({ href, title, excerpt, image, imageAlt, eyebrow, meta, badge, featured = false, priority = false, headingLevel = "h2", titleLang }: Props) {
 	const Heading = headingLevel;
 	return (
 		<article
@@ -50,7 +52,10 @@ export function ContentCard({ href, title, excerpt, image, imageAlt, eyebrow, me
 			</div>
 			<div className={cn("flex flex-1 flex-col gap-2.5 px-5 pt-4 pb-5", featured && "md:justify-center md:p-8")}>
 				{eyebrow && <p className="font-label text-xs font-medium tracking-[0.14em] text-accent uppercase">{eyebrow}</p>}
-				<Heading className={cn("font-display leading-[1.15] font-bold tracking-tight text-site-ink", featured ? "text-2xl md:text-4xl" : "text-xl")}>
+				<Heading
+					lang={titleLang}
+					className={cn("font-display leading-[1.15] font-bold tracking-tight text-site-ink [overflow-wrap:anywhere]", featured ? "text-2xl md:text-4xl" : "text-xl")}
+				>
 					<Link href={href} className="after:absolute after:inset-0 focus:outline-none">
 						{title}
 					</Link>

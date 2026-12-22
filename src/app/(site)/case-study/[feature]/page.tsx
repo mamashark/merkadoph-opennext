@@ -210,7 +210,7 @@ export default async function FeaturePage({ params }: PageProps<"/case-study/[fe
 									<p className="mt-2 text-site-ink-2">{u.body}</p>
 									<p className="mt-3 font-label text-xs tracking-wide text-site-muted">
 										{u.source?.map((s) => (
-											<code key={s} className="mr-2 border border-site-line px-1.5 py-0.5">
+											<code key={s} className="mr-2 border border-site-line px-1.5 py-0.5 [overflow-wrap:anywhere]">
 												{s}
 											</code>
 										))}

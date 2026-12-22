@@ -10,7 +10,7 @@ export const NAV_HIGHLIGHTS: NavHighlight[] = [
 	{ href: "/blogs", label: "Blogs", sub: "Stories from Merkado PH and our community", swatch: "bg-brand-teal" },
 	{ href: "/events", label: "Events", sub: "Community and cultural events, pop-ups, festivals", swatch: "bg-brand-red" },
 	{ href: "/impact", label: "Community Impact", sub: "Projects that brought people together", swatch: "bg-brand-yellow" },
-	// Hidden while SHOW_BUSINESSES is false (src/lib/businesses.ts).
+	// Shown or hidden by SHOW_BUSINESSES (src/lib/businesses.ts).
 	...(SHOW_BUSINESSES
 		? [
 				{ href: "/bygg", label: "Merkado Byggnadsavdelning", sub: "Construction by Tindero Pedro", swatch: "bg-brand-orange" },

@@ -84,7 +84,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 			{ id: "blogs", label: "Blogs", swatch: "bg-brand-teal", hits: blogs.map((b) => ({ href: `/blogs/${b.slug}`, title: b.title, text: short(b.excerpt), meta: b.published_at ? formatDate(b.published_at) : undefined })) },
 			{ id: "events", label: "Events", swatch: "bg-brand-red", hits: events.map((e) => ({ href: `/events/${e.slug}`, title: e.title, text: short(e.excerpt), meta: e.starts_at ? formatDate(e.starts_at) : undefined })) },
 			{ id: "impact", label: "Community Impact", swatch: "bg-brand-yellow", hits: projects.map((p) => ({ href: `/impact/${p.slug}`, title: p.title, text: short(p.excerpt), meta: p.completed_on?.slice(0, 4) })) },
-			// Hidden while SHOW_BUSINESSES is false (src/lib/businesses.ts).
+			// Shown or hidden by SHOW_BUSINESSES (src/lib/businesses.ts).
 			{ id: "bygg", label: BUSINESSES.bygg.name, swatch: "bg-brand-orange", hits: SHOW_BUSINESSES ? bygg : [] },
 			{ id: "digital", label: BUSINESSES.digital.name, swatch: "bg-blue-600", hits: SHOW_BUSINESSES ? digital : [] },
 			{ id: "tahooo", label: TAHOOO.highlight, swatch: "bg-tahooo-caramel", hits: tahooo },

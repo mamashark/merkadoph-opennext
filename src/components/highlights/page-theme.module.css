@@ -306,6 +306,9 @@
 }
 .contactGrid {
 	display: grid;
+	/* minmax(0, 1fr), not the implicit auto column: with bigger text (browser font size) the form's widest field
+	   would otherwise set the column's width and push the section past the screen edge. */
+	grid-template-columns: minmax(0, 1fr);
 	gap: clamp(28px, 4vw, 56px);
 	align-items: start;
 }

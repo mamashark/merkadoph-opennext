@@ -88,7 +88,7 @@ export function PageIntro({ eyebrow, title, description, children }: { eyebrow: 
 	return (
 		<header className="mb-10 max-w-3xl">
 			<p className="kicker-mark font-label text-xs font-medium tracking-[0.14em] text-accent uppercase">{eyebrow}</p>
-			<h1 className="mt-4 font-display text-[clamp(2.5rem,7vw,4.75rem)] leading-[0.95] font-bold tracking-tight text-balance text-site-ink">{title}</h1>
+			<h1 className="mt-4 font-display text-[clamp(2.5rem,7vw,4.75rem)] leading-[0.95] font-bold tracking-tight text-balance hyphens-auto text-site-ink [overflow-wrap:break-word]">{title}</h1>
 			<p className="mt-5 max-w-2xl text-lg text-site-ink-2">{description}</p>
 			{children}
 		</header>

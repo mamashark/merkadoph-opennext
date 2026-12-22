@@ -21,7 +21,7 @@ export function ArticleHeader({ kicker, title, dek, children }: { kicker?: strin
 				<ArrowLeft className="h-4 w-4" aria-hidden /> All stories
 			</Link>
 			{kicker && <p className={`${MONO} kicker-mark mt-6 mb-3.5 text-xs font-medium tracking-[0.14em] text-accent uppercase`}>{kicker}</p>}
-			<h1 className={`${kicker ? "" : "mt-6 "}text-[clamp(2rem,7vw,3.75rem)] leading-[1.04] font-bold tracking-tight text-balance text-site-ink`}>{title}</h1>
+			<h1 className={`${kicker ? "" : "mt-6 "}text-[clamp(2rem,7vw,3.75rem)] leading-[1.04] font-bold tracking-tight text-balance hyphens-auto text-site-ink [overflow-wrap:break-word]`}>{title}</h1>
 			{dek && <p className="mt-4 text-lg leading-snug text-site-ink-2 sm:text-[1.375rem]">{dek}</p>}
 			{children && <div className={`${MONO} mt-5 text-[13px] text-site-muted`}>{children}</div>}
 		</header>

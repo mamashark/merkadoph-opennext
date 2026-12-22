@@ -114,7 +114,7 @@ export default async function PressPage({ searchParams }: PageProps<"/press">) {
 
 			<LinkTabs tabs={yearTabs} current={year} label="Filter by year" />
 
-			<form action="/press" method="get" role="search" className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end">
+			<form action="/press" method="get" role="search" className="mb-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
 				{(year || media || publisher) && (
 					<>
 						{year && <input type="hidden" name="year" value={year} />}

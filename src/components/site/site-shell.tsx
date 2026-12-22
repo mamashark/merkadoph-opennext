@@ -42,9 +42,11 @@ export async function SiteShell({
 			</a>
 			{(() => {
 				const bar = "border-b border-site-line bg-site-bg/90 backdrop-blur";
+				// min-h-16 + py-3, not h-16: one 64px row as before, but with bigger text (browser font size) the row wraps
+				// instead of pushing Search and Get in touch off screen.
 				const inner = (
-					<div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
-						<nav aria-label="Main" className="flex min-w-0 items-center gap-1 sm:gap-3">
+					<div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-3 sm:px-6">
+						<nav aria-label="Main" className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-3">
 							{!revealAt && (
 								<Link href="/" className="flex shrink-0 items-center gap-2 pr-1 max-[400px]:pr-0 font-display text-[15px] font-bold tracking-tight text-site-ink">
 									{/* The bag: dark lines on light backgrounds, white lines on dark ones. */}

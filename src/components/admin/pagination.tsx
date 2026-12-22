@@ -35,12 +35,14 @@ export function Pagination({
 				)
 			: cn(buttonClass("secondary", "sm"), disabled && "pointer-events-none opacity-50");
 
+	// Wraps for bigger text (browser font size): the buttons drop under the "Page x of y" line, then stack, instead of
+	// running off screen. At normal size it stays one row from 390px up.
 	return (
-		<nav aria-label="Pagination" className="flex items-center justify-between gap-4 text-sm">
-			<p className={site ? "font-label text-xs tracking-wide text-site-muted" : "text-slate-500 dark:text-slate-400"}>
+		<nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-4 text-sm">
+			<p className={cn("flex-[1_1_0%]", site ? "font-label text-xs tracking-wide text-site-muted" : "text-slate-500 dark:text-slate-400")}>
 				Page {page} of {pages} · {total} total
 			</p>
-			<div className="flex gap-2">
+			<div className="flex max-w-full shrink-0 flex-wrap gap-2">
 				<Link
 					href={href(page - 1)}
 					aria-disabled={page <= 1}

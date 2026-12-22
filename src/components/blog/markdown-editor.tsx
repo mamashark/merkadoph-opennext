@@ -6,6 +6,7 @@ import { MediaPicker, type PickedMedia } from "@/components/media/media-picker";
 import { Markdown } from "./markdown";
 import { buttonClass, cn, inputClass, labelClass } from "@/lib/ui";
 import { countMarkers, PHOTOS_MARKER, SLIDESHOW_MARKER } from "@/lib/blog-layout";
+import { undescribedImages } from "@/lib/markdown-images";
 
 /** `markers`: blog posts get "+ Photos here" / "+ Slideshow here" buttons that place the photo layout and the photo row. */
 type Props = { name: string; defaultValue?: string; required?: boolean; markers?: boolean };
@@ -84,6 +85,19 @@ export function MarkdownEditor({ name, defaultValue = "", required, markers = fa
 		requestAnimationFrame(() => insert(`${lead}${marker}\n\n`));
 	};
 	const placed = markers ? countMarkers(value) : { photos: 0, slideshow: 0 };
+	const undescribed = undescribedImages(value);
+
+	/** Selects the first `![]` so the description can be typed between the brackets. */
+	const showUndescribed = () => {
+		setTab("write");
+		requestAnimationFrame(() => {
+			const el = ref.current;
+			const at = el?.value.search(/!\[\s*\]/) ?? -1;
+			if (!el || at < 0) return;
+			el.focus();
+			el.setSelectionRange(at + 2, el.value.indexOf("]", at));
+		});
+	};
 
 	// Toolbar buttons are plain data; runTool (an event handler) reads the textarea ref, never render.
 	const runTool = (tool: Tool) => (tool.wrap ? wrap(...tool.wrap) : prefixLines(tool.prefix ?? ""));
@@ -140,6 +154,21 @@ export function MarkdownEditor({ name, defaultValue = "", required, markers = fa
 					{placed.slideshow > 1 && `${SLIDESHOW_MARKER} is placed ${placed.slideshow} times. `}
 					Only the first one is used; the others are left out of the page.
 				</p>
+			)}
+
+			{undescribed.length > 0 && (
+				<div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+					<p className="min-w-0 flex-[1_1_16rem] [overflow-wrap:anywhere]">
+						<span className="font-semibold">
+							{undescribed.length === 1 ? "1 photo has no description" : `${undescribed.length} photos have no description`}:
+						</span>{" "}
+						{undescribed.slice(0, 3).join(", ")}
+						{undescribed.length > 3 && ` and ${undescribed.length - 3} more`}. Screen readers skip a photo without one. Write what it shows between the square brackets: <code className="font-mono">![What the photo shows](…)</code>
+					</p>
+					<button type="button" onClick={showUndescribed} className={buttonClass("secondary", "sm")}>
+						Show {undescribed.length === 1 ? "it" : "the first"}
+					</button>
+				</div>
 			)}
 
 			<textarea

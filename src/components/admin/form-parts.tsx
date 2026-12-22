@@ -2,7 +2,7 @@ import { Globe, Save, Send, Trash2, Undo2 } from "lucide-react";
 import { contentState, type ContentStatus } from "@/lib/content";
 import { formatDate, toDateTimeInput } from "@/lib/datetime";
 import { MarkdownEditor } from "@/components/blog/markdown-editor";
-import { MediaField } from "@/components/media/media-field";
+import { CoverFields } from "./cover-fields";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { StatusBadge } from "./status-badge";
@@ -170,10 +170,7 @@ export function PublishCard({ row, noun }: { row?: Base; noun: string }) {
 export function CoverCard({ row, title = "Cover image", children }: { row?: Pick<Base, "cover_image_url" | "cover_image_alt">; title?: string; children?: React.ReactNode }) {
 	return (
 		<FormCard title={title}>
-			<MediaField name="cover_image_url" defaultValue={row?.cover_image_url} label={title} />
-			<Field id="cover_image_alt" label="Alt text" hint="Describe the image. Also used for social sharing previews.">
-				<input id="cover_image_alt" name="cover_image_alt" maxLength={200} defaultValue={row?.cover_image_alt ?? ""} className={inputClass} />
-			</Field>
+			<CoverFields url={row?.cover_image_url} alt={row?.cover_image_alt} label={title} />
 			{children}
 		</FormCard>
 	);

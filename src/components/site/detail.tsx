@@ -46,7 +46,7 @@ export function DetailHeader({
 					{more.length > 0 && <span className="text-site-muted"> · {more.join(" · ")}</span>}
 				</p>
 			)}
-			<h1 lang={titleLang} className={cn("font-display text-[clamp(2rem,7vw,3.75rem)] leading-[1.04] font-bold tracking-tight text-balance text-site-ink", kicker ? "mt-4" : "mt-6")}>{title}</h1>
+			<h1 lang={titleLang} className={cn("font-display text-[clamp(2rem,7vw,3.75rem)] leading-[1.04] font-bold tracking-tight text-balance hyphens-auto text-site-ink [overflow-wrap:break-word]", kicker ? "mt-4" : "mt-6")}>{title}</h1>
 			{excerpt && <p className="mt-4 text-lg leading-snug text-site-ink-2 sm:text-[1.375rem]">{excerpt}</p>}
 			{children}
 		</header>

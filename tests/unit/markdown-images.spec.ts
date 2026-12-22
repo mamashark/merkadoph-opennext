@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { undescribedImages } from "../../src/lib/markdown-images";
 
-/* The admin editor's warning for photos without a description (B68 follow-up, WCAG 1.1.1). */
+/* The admin editor's warning for photos without a description (B71 follow-up, WCAG 1.1.1). */
 
 const URL = "https://media.example.se/blogs/shopify/post";
 

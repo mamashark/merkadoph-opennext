@@ -6,7 +6,7 @@ import { hintClass, inputClass, labelClass } from "@/lib/ui";
 
 /**
  * Cover image picker plus its alt text, for every content form's CoverCard. Warns while a cover is chosen but its
- * alt text is empty (WCAG 1.1.1; the B68 audit found covers saved without one). A warning only: saving still works,
+ * alt text is empty (WCAG 1.1.1; the B71 audit found covers saved without one). A warning only: saving still works,
  * and the Bulletin save action keeps blocking publish without alt text.
  */
 export function CoverFields({ url, alt, label }: { url?: string | null; alt?: string | null; label: string }) {

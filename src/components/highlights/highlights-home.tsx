@@ -107,7 +107,7 @@ export async function HighlightsHome() {
 			offerings: DIGITAL.services.map((s) => ({ id: s.slug, slug: s.slug, title: s.title, excerpt: s.text, imageAlt: "", tags: [], href: `${BUSINESSES.digital.path}#${s.slug}` })),
 		},
 	};
-	// Both businesses are hidden for now: see SHOW_BUSINESSES in src/lib/businesses.ts.
+	// Shown or hidden by SHOW_BUSINESSES in src/lib/businesses.ts.
 	const offerings = SHOW_BUSINESSES ? [...biz.bygg.offerings, ...biz.digital.offerings] : [];
 
 	// Community Impact by year: newest year first; within a year, in calendar order.

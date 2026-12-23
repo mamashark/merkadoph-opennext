@@ -40,7 +40,7 @@ jobs:
             echo "::error::No backup made: missing repository secrets:$missing"
             exit 1
           fi
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: latest
       - name: Dump schema, data and roles

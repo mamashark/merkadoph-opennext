@@ -9,9 +9,14 @@ import { MAX_UPLOAD_MB } from "@/lib/upload-rules";
 /**
  * Drop-in form field that stores an image URL picked from the media library.
  * Submits as a regular hidden input, so it works inside server-rendered forms.
+ * `onChange` (optional) hears every pick and removal, e.g. for the cover alt-text warning.
  */
-export function MediaField({ name, defaultValue = "", label = "Image" }: { name: string; defaultValue?: string | null; label?: string }) {
-	const [url, setUrl] = useState(defaultValue ?? "");
+export function MediaField({ name, defaultValue = "", label = "Image", onChange }: { name: string; defaultValue?: string | null; label?: string; onChange?: (url: string) => void }) {
+	const [url, setUrlState] = useState(defaultValue ?? "");
+	const setUrl = (next: string) => {
+		setUrlState(next);
+		onChange?.(next);
+	};
 	const [open, setOpen] = useState(false);
 	const close = useCallback(() => setOpen(false), []);
 

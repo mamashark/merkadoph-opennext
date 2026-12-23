@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Newspaper, Radio, Tv, FileText } from "lucide-react";
 import { BULLETIN_PER_PAGE, getPressFacets, getPressPublishers, getPublicPress, type PressCard } from "@/lib/bulletin";
-import { MEDIA_TYPE_LABEL, TYPE_LABEL } from "@/lib/bulletin-shared";
+import { MEDIA_TYPE_LABEL, TYPE_LABEL, titleLang } from "@/lib/bulletin-shared";
 import { pageParam, param } from "@/lib/content";
 import { formatDate } from "@/lib/datetime";
 import { pageMetadata } from "@/lib/seo";
@@ -61,6 +61,7 @@ const card = (p: PressCard, featured = false, priority = false) => {
 			key={p.id}
 			href={`/press/${p.slug}`}
 			title={p.title}
+		titleLang={titleLang(p.language)}
 			excerpt={p.excerpt}
 			image={p.cover_image_url}
 			imageAlt={p.cover_image_alt}
@@ -113,7 +114,7 @@ export default async function PressPage({ searchParams }: PageProps<"/press">) {
 
 			<LinkTabs tabs={yearTabs} current={year} label="Filter by year" />
 
-			<form action="/press" method="get" role="search" className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end">
+			<form action="/press" method="get" role="search" className="mb-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
 				{(year || media || publisher) && (
 					<>
 						{year && <input type="hidden" name="year" value={year} />}

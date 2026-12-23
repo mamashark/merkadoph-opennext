@@ -780,7 +780,7 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 									<span className={styles.weave} />
 									<span>
 										{it.note && <span className={styles.peekCat}>{it.note}</span>}
-										<b>{it.title}</b>
+										<b lang={it.lang}>{it.title}</b>
 									</span>
 								</li>
 							))}

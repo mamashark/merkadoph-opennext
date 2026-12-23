@@ -22,10 +22,10 @@ export const BUSINESSES = {
 } as const;
 
 /**
- * Both businesses are hidden for now (Kay, 2026-12-14): /bygg and /digital return 404, and they're left out of the
- * homepage, header menu, search and sitemap. Set to true to bring them all back.
+ * Shows both businesses: /bygg and /digital pages, plus their homepage Highlights, header menu, search and sitemap entries.
+ * Hidden 2026-12-14, shown again 2026-12-22 (Kay). Set to false to hide them all (pages then return 404).
  */
-export const SHOW_BUSINESSES = false;
+export const SHOW_BUSINESSES = true;
 
 export type BusinessId = keyof typeof BUSINESSES;
 export type Business = (typeof BUSINESSES)[BusinessId];

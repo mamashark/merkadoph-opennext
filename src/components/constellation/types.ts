@@ -19,6 +19,8 @@ export type ConstellationItem = {
 	id?: string;
 	hub: string;
 	title: string;
+	/** Language of the title when it isn't English (WCAG 3.1.2). */
+	lang?: string;
 	note?: string;
 	/** Small cover image (an optimized URL). */
 	image?: string;

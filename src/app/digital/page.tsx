@@ -11,7 +11,7 @@ export async function generateMetadata() {
 }
 
 export default function Page() {
-	// Hidden for now: see SHOW_BUSINESSES in src/lib/businesses.ts.
+	// Shown or hidden by SHOW_BUSINESSES in src/lib/businesses.ts.
 	if (!SHOW_BUSINESSES) notFound();
 	return <DigitalPage />;
 }

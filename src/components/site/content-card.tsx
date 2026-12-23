@@ -21,10 +21,12 @@ type Props = {
 	/** Mark the first visible image as LCP so it isn't lazy-loaded. */
 	priority?: boolean;
 	headingLevel?: "h2" | "h3";
+	/** Language of the title when it isn't English (WCAG 3.1.2). */
+	titleLang?: string;
 };
 
 /** Public listing card used by blogs, events, promotions and services. The whole card is clickable. */
-export function ContentCard({ href, title, excerpt, image, imageAlt, eyebrow, meta, badge, featured = false, priority = false, headingLevel = "h2" }: Props) {
+export function ContentCard({ href, title, excerpt, image, imageAlt, eyebrow, meta, badge, featured = false, priority = false, headingLevel = "h2", titleLang }: Props) {
 	const Heading = headingLevel;
 	return (
 		<article
@@ -50,7 +52,10 @@ export function ContentCard({ href, title, excerpt, image, imageAlt, eyebrow, me
 			</div>
 			<div className={cn("flex flex-1 flex-col gap-2.5 px-5 pt-4 pb-5", featured && "md:justify-center md:p-8")}>
 				{eyebrow && <p className="font-label text-xs font-medium tracking-[0.14em] text-accent uppercase">{eyebrow}</p>}
-				<Heading className={cn("font-display leading-[1.15] font-bold tracking-tight text-site-ink", featured ? "text-2xl md:text-4xl" : "text-xl")}>
+				<Heading
+					lang={titleLang}
+					className={cn("font-display leading-[1.15] font-bold tracking-tight text-site-ink [overflow-wrap:anywhere]", featured ? "text-2xl md:text-4xl" : "text-xl")}
+				>
 					<Link href={href} className="after:absolute after:inset-0 focus:outline-none">
 						{title}
 					</Link>
@@ -83,7 +88,7 @@ export function PageIntro({ eyebrow, title, description, children }: { eyebrow: 
 	return (
 		<header className="mb-10 max-w-3xl">
 			<p className="kicker-mark font-label text-xs font-medium tracking-[0.14em] text-accent uppercase">{eyebrow}</p>
-			<h1 className="mt-4 font-display text-[clamp(2.5rem,7vw,4.75rem)] leading-[0.95] font-bold tracking-tight text-balance text-site-ink">{title}</h1>
+			<h1 className="mt-4 font-display text-[clamp(2.5rem,7vw,4.75rem)] leading-[0.95] font-bold tracking-tight text-balance hyphens-auto text-site-ink [overflow-wrap:break-word]">{title}</h1>
 			<p className="mt-5 max-w-2xl text-lg text-site-ink-2">{description}</p>
 			{children}
 		</header>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Search } from "lucide-react";
 import { BULLETIN_PER_PAGE, getBoardCategories, getFeaturedBulletin, getPublicBulletin, type BulletinCard } from "@/lib/bulletin";
-import { OFFERS_SLUG, TYPE_LABEL, issuedBy, itemPath } from "@/lib/bulletin-shared";
+import { OFFERS_SLUG, TYPE_LABEL, issuedBy, itemPath, titleLang } from "@/lib/bulletin-shared";
 import { getPublicPromotions, PROMOTIONS_PER_PAGE, type PromotionSummary } from "@/lib/promotions";
 import { EMBASSY_LINKS } from "@/lib/businesses";
 import { pageParam, param } from "@/lib/content";
@@ -50,6 +50,7 @@ const card = (n: BulletinCard, featured = false, priority = false) => (
 		key={n.id}
 		href={itemPath(n)}
 		title={n.title}
+		titleLang={titleLang(n.language)}
 		excerpt={n.excerpt}
 		image={n.cover_image_url}
 		imageAlt={n.cover_image_alt}

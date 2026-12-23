@@ -12,6 +12,8 @@ export type WorldEntry = {
 	/** The graph item id (e.g. "blog-<slug>"), so a tile clicked in the big sky opens this entry. */
 	itemId: string;
 	title: string;
+	/** Language of the title when it isn't English (WCAG 3.1.2). */
+	lang?: string;
 	note?: string;
 	/** Small optimized cover for the star. */
 	thumb?: string;
@@ -339,7 +341,9 @@ export function HighlightsWorld({ world, entry, group, leaving, instant, anchor,
 										{/* eslint-disable-next-line @next/next/no-img-element */}
 										{e.thumb && <img src={e.thumb} alt="" width={64} height={64} loading="lazy" decoding="async" />}
 									</span>
-									<span className={styles.wLabel}>{e.title}</span>
+									<span className={styles.wLabel} lang={"lang" in e ? e.lang : undefined}>
+										{e.title}
+									</span>
 								</div>
 							);
 						})}
@@ -400,7 +404,7 @@ export function HighlightsWorld({ world, entry, group, leaving, instant, anchor,
 									>
 										<span className={`${styles.wNum} ${styles.mono}`}>{pad(i + 1)}</span>
 										<span>
-											<b>{e.title}</b>
+											<b lang={"lang" in e ? e.lang : undefined}>{e.title}</b>
 											{e.note && <small className={styles.mono}>{e.note}</small>}
 										</span>
 									</a>
@@ -435,7 +439,7 @@ export function HighlightsWorld({ world, entry, group, leaving, instant, anchor,
 									<div className={`${styles.wCover} ${styles.weave}`} aria-hidden="true" />
 								)}
 								{shown.note && <p className={`${styles.kicker} ${styles.mono}`}>{shown.note}</p>}
-								<h3 id="world-entry-title" ref={entryTitleRef} tabIndex={-1}>
+								<h3 id="world-entry-title" ref={entryTitleRef} tabIndex={-1} lang={shown.lang}>
 									{shown.title}
 								</h3>
 								{shown.excerpt && <p className={styles.wExcerpt}>{shown.excerpt}</p>}

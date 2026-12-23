@@ -67,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		{ url: `${SITE_URL}/promotions`, changeFrequency: "daily", priority: 0.5 },
 		{ url: `${SITE_URL}/services`, changeFrequency: "weekly", priority: 0.8 },
 		{ url: `${SITE_URL}/impact`, changeFrequency: "weekly", priority: 0.8 },
-		// Hidden while SHOW_BUSINESSES is false (src/lib/businesses.ts).
+		// Shown or hidden by SHOW_BUSINESSES (src/lib/businesses.ts).
 		...(SHOW_BUSINESSES
 			? ([
 					{ url: `${SITE_URL}/bygg`, changeFrequency: "weekly", priority: 0.9 },

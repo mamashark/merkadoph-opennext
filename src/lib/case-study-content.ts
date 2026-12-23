@@ -18,7 +18,7 @@ export const caseStudy = {
 	/** ISO date of the last content update, shown on the page. */
 	/** ISO date the page was first published (structured data). */
 	published: "2026-11-25",
-	updated: "2026-12-09",
+	updated: "2026-12-23",
 	title: "Behind the Build: how merkadoph.se was made",
 	description:
 		"Behind the Build: the features, decisions, problems solved and skills behind merkadoph.se, a community site on Next.js, Cloudflare and Supabase.",
@@ -203,6 +203,15 @@ export const caseStudy = {
 			cause: "The logs showed almost all of it was images. The image optimiser fetched the original photo again for each size it made, and local development did the same, about 1.8 GB a day. A long cache lifetime didn't help, because cached downloads still count towards that plan's bandwidth.",
 			fix: "I moved the media library to Cloudflare R2, which has no download fees, keeping every file's path so the links only needed a new prefix. The files were copied and checked first, the code was reviewed and released, and then one script updated the stored links, with a backup taken and every page's \"last updated\" date left as it was.",
 			result: "Image downloads from the database host fell from about 1.8 GB a day to almost nothing within the hour, with no downtime and no broken images.",
+		},
+		{
+			id: "oversized-pngs",
+			area: "Performance",
+			title: "One failed image, and nine oversized PNGs behind it",
+			problem: "A month after upgrading the hosting plan, I checked the error analytics. The CPU-limit errors had stopped completely, but there were three short bursts of other errors. The logs for the latest one showed a single image request that timed out while being resized.",
+			cause: "It was a 2 MB PNG from the old Shopify blog. New uploads are converted to WebP in the browser, but images imported before that feature never were. A search of all stored content found nine such PNGs, linked 17 times from blog posts, events and Community Impact entries.",
+			fix: "I converted the nine images to WebP at their original size and compared each with its original before uploading. Then I backed up the affected entries, checked the change with a dry run and rewrote the links, leaving every entry's \"last updated\" date as it was. The originals are still stored, so the change can be undone.",
+			result: "The nine images went from 7.2 MB to 0.76 MB. The one that failed now resizes to 191 KB in 0.8 seconds, down from 750 KB in 1.5 seconds. One lesson on the way: checking that a new file address was free made the CDN cache the \"not found\" answer for hours, so the files went up under addresses that had never been requested.",
 		},
 	] satisfies Challenge[],
 

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : "*.supabase.co";
-// Media library (Cloudflare R2 custom domain, 2026-11-27). The Supabase host stays allowed until no content links to it.
+// Media library (Cloudflare R2 custom domain, 2026-11-27). Supabase Storage is no longer an image/video host: no content
+// links to it (checked 2026-12-23), and old pasted Supabase URLs are rewritten to this host on save (media-urls.ts).
 const mediaHost = new URL(process.env.NEXT_PUBLIC_MEDIA_URL || "https://media.merkadoph.se").hostname;
 const isProd = process.env.NODE_ENV === "production";
 
@@ -21,10 +21,10 @@ const buildCsp = (analytics: boolean) =>
 		"default-src 'self'",
 		`script-src 'self' 'unsafe-inline' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://static.cloudflareinsights.com ${analytics ? `${gtm} ${hotjar}` : ""}`,
 		`style-src 'self' 'unsafe-inline' ${analytics ? hotjar : ""}`,
-		`img-src 'self' data: blob: https://${mediaHost} https://${supabaseHost} ${analytics ? `${gtm} ${ga} ${hotjar}` : ""}`,
+		`img-src 'self' data: blob: https://${mediaHost} ${analytics ? `${gtm} ${ga} ${hotjar}` : ""}`,
 		`font-src 'self' data: ${analytics ? hotjar : ""}`,
 		// Blog videos / reels are files in our own media library (the same hosts images come from). No third-party players.
-		`media-src 'self' https://${mediaHost} https://${supabaseHost}`,
+		`media-src 'self' https://${mediaHost}`,
 		`connect-src 'self' https://www.google.com/recaptcha/ https://cloudflareinsights.com ${analytics ? `${gtm} ${ga} ${hotjar} https://*.hotjar.io wss://*.hotjar.com` : ""}`,
 		"frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/",
 		"frame-ancestors 'none'",
@@ -57,7 +57,6 @@ const nextConfig: NextConfig = {
 		qualities: [75, 90],
 		remotePatterns: [
 			{ protocol: "https", hostname: mediaHost, pathname: "/**" },
-			{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" },
 		],
 	},
 	experimental: {

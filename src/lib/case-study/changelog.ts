@@ -6,6 +6,7 @@
 import type { ChangelogEntry } from "./types";
 
 export const CHANGELOG: ChangelogEntry[] = [
+	{ date: "2026-12-23", category: "Infrastructure", text: "The Cloudflare adapter, Next.js and the build tools were updated. The adapter had been held back since a release that broke for logged-in visitors; this time the update was tested on the Cloudflare runtime with cookies first and checked live with cookies after release." },
 	{ date: "2026-12-23", category: "Performance", text: "Nine large PNG images from the old Shopify blog were converted to WebP at the same size: 7.2 MB down to 0.76 MB, and the one that had failed to resize now resizes in about half the time." },
 	{ date: "2026-12-09", category: "Performance", text: "JPG and PNG photos can be uploaded as they are: the admin panel converts them to small WebP images in the browser before upload and removes their location data, so no outside converter is needed." },
 	{ date: "2026-12-02", category: "New", text: "Kwentong Sari-Sari: short stories from the former shop as paper signs, receipts and photo prints, with a photo carousel and full-screen viewer. A credited name needs a consent confirmation before it can be published, and a story can be withdrawn together with its photos." },

@@ -25,6 +25,13 @@ export default defineConfig({
 		trace: "retain-on-failure",
 		screenshot: "only-on-failure",
 		...devices["Desktop Chrome"],
+		// The statistics banner shows on every page once a GTM ID is saved in Admin → SEO (the suite reads live settings).
+		// Start every test with "No thanks" already chosen so the banner never covers what a test clicks;
+		// consent.spec.ts clears this to test the banner itself.
+		storageState: {
+			cookies: [],
+			origins: [{ origin: BASE_URL, localStorage: [{ name: "mph-consent", value: JSON.stringify({ v: 1, analytics: false, at: new Date().toISOString().slice(0, 10) }) }] }],
+		},
 	},
 	webServer: {
 		command: `npx next start -p ${PORT}`,

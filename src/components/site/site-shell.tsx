@@ -6,6 +6,7 @@ import { DEFAULT_CONTACT_HREF } from "./site-nav";
 import { CartButton } from "@/components/shop/cart-button";
 import { getShopSettings } from "@/lib/shop";
 import { getSeoSettings, LEGAL_PAGES, siteJsonLd, socialLinks } from "@/lib/site-settings";
+import { ConsentBanner, CookieSettingsButton } from "./consent-banner";
 import { JsonLd } from "./json-ld";
 import { RevealHeader } from "./reveal-header";
 
@@ -35,6 +36,8 @@ export async function SiteShell({
 	const social = socialLinks(seo);
 	const addressLines = [seo.street, [seo.postal_code, seo.city].filter(Boolean).join(" ")].filter(Boolean);
 	const analyticsToken = process.env.NODE_ENV === "production" ? seo.cf_analytics_token : "";
+	// GA4 + Hotjar through GTM, only after consent (src/lib/consent.ts). No container ID saved → no banner, nothing loads.
+	const gtmId = process.env.NODE_ENV === "production" ? seo.gtm_id : "";
 	return (
 		<div className="flex min-h-dvh flex-col bg-site-bg text-site-ink">
 			<a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-site-surface focus:px-4 focus:py-2 focus:text-site-ink focus:outline-2 focus:outline-accent">
@@ -128,6 +131,11 @@ export async function SiteShell({
 									</Link>
 								</li>
 							))}
+							{gtmId && (
+								<li>
+									<CookieSettingsButton />
+								</li>
+							)}
 							<li>
 								<Link href="/blogs/rss.xml" className="hover:text-site-ink hover:underline" prefetch={false}>
 									Blog RSS feed
@@ -169,6 +177,7 @@ export async function SiteShell({
 			</footer>
 			<JsonLd data={siteJsonLd(seo)} />
 			{analyticsToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analyticsToken })} />}
+			{gtmId && <ConsentBanner gtmId={gtmId} />}
 		</div>
 	);
 }

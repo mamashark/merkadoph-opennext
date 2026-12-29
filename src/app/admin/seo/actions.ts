@@ -26,6 +26,7 @@ const seoSchema = z.object({
 	google_verification: z.string().regex(/^[\w\-]*$/, "Paste only the code from Google's meta tag (the content=\"…\" value)."),
 	bing_verification: z.string().regex(/^[\w\-]*$/, "Paste only the code from Bing's meta tag (the content=\"…\" value)."),
 	cf_analytics_token: z.string().regex(/^[a-f0-9]*$/i, "The Cloudflare Web Analytics token is a hex string."),
+	gtm_id: z.string().regex(/^(GTM-[A-Z0-9]{4,12})?$/, "The Google Tag Manager ID looks like GTM-ABC1234."),
 	...Object.fromEntries(SOCIAL_FIELDS.map((k) => [k, optionalUrl])),
 });
 
@@ -35,6 +36,8 @@ export async function saveSeoSettings(formData: FormData) {
 	// Accept the whole snippet Cloudflare shows (data-cf-beacon='{"token": "…"}') as well as the bare token.
 	const snippetToken = /["']token["']\s*:\s*["']([a-f0-9]+)["']/i.exec(value.cf_analytics_token);
 	if (snippetToken) value.cf_analytics_token = snippetToken[1];
+	// Accept a pasted GTM snippet or a lower-case ID: keep only the GTM-… container ID.
+	value.gtm_id = (/GTM-[A-Z0-9]+/i.exec(value.gtm_id)?.[0] ?? value.gtm_id).toUpperCase();
 	const parsed = seoSchema.safeParse(value);
 	if (!parsed.success) back("/admin/seo", { error: parsed.error.issues[0]?.message ?? "Please check the fields." });
 

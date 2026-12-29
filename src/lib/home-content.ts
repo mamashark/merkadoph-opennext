@@ -21,7 +21,7 @@ export const HOME = {
 	 * label = its name · sub = one-line description · allLabel = the "see everything" link · cta = the button in the zoomed-in panel.
 	 */
 	highlights: {
-		blogs: { label: "Blogs", sub: "Stories from Merkado PH and our community", allLabel: "All stories", cta: "Read the full story" },
+		blogs: { label: "Blogs", sub: "Stories from Merkado PH", allLabel: "All stories", cta: "Read the full story" },
 		/** Events have two versions: when events are coming up ("upcoming"), and when none are ("past"). */
 		events: {
 			label: "Events",
@@ -54,7 +54,7 @@ export const HOME = {
 
 	/** The section for each Highlight further down the page: its heading and the line under it. */
 	sections: {
-		blogs: { heading: "Stories we *carry*", body: "Stories about Filipino food, traditions and memories, written by our community." },
+		blogs: { heading: "Stories we *carry*", body: "Stories about Filipino food, traditions and memories, from Merkado PH." },
 		events: {
 			heading: "What’s up! Ano’ng *ganap*?",
 			body: "Markets and cultural gatherings where you can meet the community.",

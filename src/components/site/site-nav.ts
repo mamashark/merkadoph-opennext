@@ -7,7 +7,7 @@ import { SHOW_BUSINESSES } from "@/lib/businesses";
 export type NavHighlight = { href: string; label: string; sub: string; swatch: string };
 
 export const NAV_HIGHLIGHTS: NavHighlight[] = [
-	{ href: "/blogs", label: "Blogs", sub: "Stories from Merkado PH and our community", swatch: "bg-brand-teal" },
+	{ href: "/blogs", label: "Blogs", sub: "Stories from Merkado PH", swatch: "bg-brand-teal" },
 	{ href: "/events", label: "Events", sub: "Community and cultural events, pop-ups, festivals", swatch: "bg-brand-red" },
 	{ href: "/impact", label: "Community Impact", sub: "Projects that brought people together", swatch: "bg-brand-yellow" },
 	// Shown or hidden by SHOW_BUSINESSES (src/lib/businesses.ts).

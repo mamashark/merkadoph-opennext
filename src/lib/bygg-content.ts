@@ -1,7 +1,7 @@
 /**
  * Merkado Byggnadsavdelning (/bygg): the page from the old Shopify store (theme template page.building-page),
  * kept in Swedish (Kay, 2026-11-19). Photos and logos are in public/bygg/.
- * Copy tightened by Sol 2026-12-29 (plain wording; client claims kept, see STATUS Needs Kay 42c).
+ * Copy tightened by Sol 2026-12-29; client claims confirmed by Tindero Pedro 2026-12-30 (STATUS Needs Kay 42c).
  * To change the page, edit this file.
  */
 export const BYGG = {
@@ -42,14 +42,14 @@ export const BYGG = {
 	],
 	whyHeading: "Varför välja Merkado PH?",
 	reasons: [
-		{ title: "Lokal erfarenhet", text: "Vi har lång erfarenhet av takläggning i Västra Götaland och anpassar arbetet efter regionens klimat." },
-		{ title: "Material", text: "Vi arbetar bara med hållbara och certifierade material." },
-		{ title: "Yrkesarbetare", text: "Våra yrkesarbetare är utbildade och har erfarenhet av tak- och fasadarbeten." },
-		{ title: "Egen byggnadsställning", text: "Vi bygger själva ställning upp till 9 meter." },
+		{ title: "20 års erfarenhet", text: "Vi har 20 års erfarenhet av takläggning och anpassar arbetet efter klimatet i Västra Götaland." },
+		{ title: "Material", text: "Vi använder material som är klassat och märkt för sitt ändamål, till exempel takpapp av klass YEP 2500 och CE-märkta produkter." },
+		{ title: "Yrkesarbetare", text: "Våra yrkesarbetare är utbildade i takläggning med takpannor, plåtslageri, taksvetsning, heta arbeten och ställningsbyggande." },
+		{ title: "Egen byggnadsställning", text: "Vi har cirka 3 000 meter egen ställning och bygger den själva upp till 9 meter." },
 	],
 	cta: {
 		heading: "Berätta vad du behöver hjälp med",
-		text: "Kontakta oss om ditt takprojekt i Västra Götaland. Konsultationen är kostnadsfri.",
+		text: "Kontakta oss om ditt takprojekt. Konsultationen är kostnadsfri inom Göteborg med omnejd.",
 		phone: { label: "+46 70 432 60 21", href: "tel:+46704326021" },
 		email: "bygg@merkadoph.se",
 		formLead: "Du kan också fylla i formuläret nedan.",

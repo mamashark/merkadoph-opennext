@@ -107,10 +107,10 @@ for (const analytics of [false, true]) {
 			requestAnimationFrame(check);
 		}, JSON.stringify({ v: 1, analytics, at }));
 		await page.goto("/blogs");
-		await page.waitForLoadState("load");
-		await page.waitForTimeout(1_500);
-		expect(await page.evaluate(() => (window as unknown as { __bannerSeen: boolean }).__bannerSeen)).toBe(false);
+		// Hydrated once React has removed the banner; two more frames so the per-frame check has seen the final state.
 		await expect(page.locator("#consent-banner")).toHaveCount(0);
+		await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+		expect(await page.evaluate(() => (window as unknown as { __bannerSeen: boolean }).__bannerSeen)).toBe(false);
 		// Cookie settings still reopens it (the pre-paint rule only hides the server copy).
 		await page.getByRole("button", { name: "Cookie settings" }).click();
 		await expect(banner(page)).toBeVisible();
@@ -127,3 +127,41 @@ test.describe("without JavaScript", () => {
 		await expect(page.locator("#consent-banner")).toBeHidden();
 	});
 });
+
+// Arvid 2026-12-30: the pre-paint script repeats readConsent()'s rules. A stored value it treats as a choice but
+// readConsent() doesn't would hide the banner from someone who must be asked; these must still see it.
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+for (const [label, value] of [
+	["expired (400 days)", JSON.stringify({ v: 1, analytics: true, at: daysAgo(400) })],
+	["dated in the future", JSON.stringify({ v: 1, analytics: true, at: daysAgo(-10) })],
+	["another version", JSON.stringify({ v: 2, analytics: true, at: daysAgo(0) })],
+	["analytics not a boolean", JSON.stringify({ v: 1, analytics: "yes", at: daysAgo(0) })],
+	["not JSON", "granted"],
+] as const) {
+	test(`stored choice ${label}: the banner is asked again`, async ({ page }) => {
+		await openFresh(page);
+		await page.addInitScript((v) => localStorage.setItem("mph-consent", v), value);
+		await page.goto("/blogs");
+		await expect(banner(page)).toBeVisible();
+		expect(await page.evaluate(() => [...document.head.querySelectorAll("style")].some((s) => s.textContent?.includes("consent-banner")))).toBe(false);
+	});
+}
+
+// Arvid 2026-12-30: the homepage renders SiteShell itself, so moving between it and other pages renders the shell
+// (and the banner) on the client, without the pre-paint script.
+for (const returning of [false, true]) {
+	test(`client-side navigation into the homepage (${returning ? "returning visitor" : "first visit"})`, async ({ page }) => {
+		const errors = watchErrors(page);
+		await openFresh(page);
+		if (returning) await banner(page).getByRole("button", { name: "No thanks" }).click();
+		await page.getByRole("link", { name: /Merkado PH/ }).first().click();
+		await page.waitForURL((u) => u.pathname === "/");
+		if (returning) {
+			await page.waitForTimeout(500);
+			await expect(page.locator("#consent-banner")).toHaveCount(0);
+		} else {
+			await expect(banner(page)).toBeVisible();
+		}
+		expect(errors.list).toEqual([]);
+	});
+}

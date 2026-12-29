@@ -12,7 +12,7 @@ const MAX_AGE_DAYS = 365;
 export const CONSENT_BANNER_ID = "consent-banner";
 
 /**
- * Inline script for the server HTML, placed before the banner (Ally 2026-12-30: the banner used to appear only after
+ * Inline script for the root layout's <head>, so it runs before the banner is parsed (Ally 2026-12-30: the banner used to appear only after
  * hydration and became the mobile homepage's largest paint, 1.4 s → 3.4 s). The banner is now in the server HTML for
  * everyone; when a valid choice is already saved, this adds a <style> to <head> that hides it until React has read the
  * choice and removed it. Same validity rules as readConsent(). <head> because React tolerates extra nodes there.

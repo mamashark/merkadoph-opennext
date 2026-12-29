@@ -7,7 +7,7 @@ import { CartButton } from "@/components/shop/cart-button";
 import { getShopSettings } from "@/lib/shop";
 import { getSeoSettings, LEGAL_PAGES, siteJsonLd, socialLinks } from "@/lib/site-settings";
 import { ConsentBanner, CookieSettingsButton } from "./consent-banner";
-import { CONSENT_BANNER_ID, consentPrepaintScript } from "@/lib/consent";
+import { CONSENT_BANNER_ID } from "@/lib/consent";
 import { JsonLd } from "./json-ld";
 import { RevealHeader } from "./reveal-header";
 
@@ -48,10 +48,9 @@ export async function SiteShell({
 			</a>
 			{gtmId && (
 				<>
-					{/* Consent banner early in the HTML (it is fixed to the bottom of the screen): it paints with the first content, not after
-					    the whole page has streamed (Ally 2026-12-30), and screen readers reach it right after the skip link. The script runs
-					    first, so a saved choice hides it before it can paint; without JavaScript nothing loads, so there is no banner. */}
-					<script dangerouslySetInnerHTML={{ __html: consentPrepaintScript() }} />
+					{/* Consent banner early in the HTML (it is fixed to the bottom of the screen), so it paints with the first content, not
+					    after the whole page has streamed (Ally 2026-12-30). A saved choice hides it before it can paint (the script in the
+					    root layout's head); without JavaScript nothing loads, so there is no banner. */}
 					<noscript>
 						<style>{`#${CONSENT_BANNER_ID}{display:none}`}</style>
 					</noscript>

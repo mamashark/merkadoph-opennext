@@ -7,6 +7,7 @@ import { preloadRecaptcha, withRecaptcha } from "@/lib/recaptcha-client";
 import { RecaptchaNotice } from "@/components/ui/recaptcha-notice";
 import { cn } from "@/lib/ui";
 import { track } from "@/lib/consent";
+import { experimentParams } from "@/lib/experiments";
 
 // White fields in both themes (Kay, 2026-11-26): on the night-sky page they read as clear input areas.
 const field =
@@ -69,7 +70,7 @@ export function ContactForm({ topics, locale = "en" }: { topics: string[]; local
 		const result = await sendContactMessage(prev, await withRecaptcha(fd, "contact"));
 		const topic = String(fd.get("topic") ?? "");
 		const lead_topic = topics.includes(topic) || t.extraTopics.some(([value]) => value === topic) ? topic : "other";
-		if (result.status === "success") track("generate_lead", { form_name: "contact", lead_topic });
+		if (result.status === "success") track("generate_lead", { form_name: "contact", lead_topic, ...experimentParams() });
 		else track("form_error", { form_name: "contact", error_type: result.code ?? "server" });
 		return result;
 	}, { status: "idle" });

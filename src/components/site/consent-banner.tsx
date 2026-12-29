@@ -2,18 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CONSENT_OPEN_EVENT, clearTrackingStorage, isGtmLoaded, loadGtm, readConsent, saveConsent, type ConsentChoice } from "@/lib/consent";
-
-/** Fired after the choice is saved, so every subscriber re-reads it (other tabs get the "storage" event). */
-const CHANGE_EVENT = "mph:consent-change";
-const subscribe = (cb: () => void) => {
-	window.addEventListener(CHANGE_EVENT, cb);
-	window.addEventListener("storage", cb);
-	return () => {
-		window.removeEventListener(CHANGE_EVENT, cb);
-		window.removeEventListener("storage", cb);
-	};
-};
+import { CONSENT_CHANGE_EVENT, CONSENT_OPEN_EVENT, clearTrackingStorage, subscribeConsent, isGtmLoaded, loadGtm, readConsent, saveConsent, type ConsentChoice } from "@/lib/consent";
 
 const button =
 	"inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border border-site-ink px-4 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase transition-press hover:bg-site-ink hover:text-site-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex-none";
@@ -26,7 +15,7 @@ const button =
  */
 export function ConsentBanner({ gtmId }: { gtmId: string }) {
 	// "unknown" on the server and during hydration: the banner only appears once the browser has read the choice.
-	const choice = useSyncExternalStore(subscribe, readConsent, () => "unknown" as const);
+	const choice = useSyncExternalStore(subscribeConsent, readConsent, () => "unknown" as const);
 	const [reopened, setReopened] = useState(false);
 	const open = choice === null || reopened;
 	const ref = useRef<HTMLElement>(null);
@@ -80,7 +69,7 @@ export function ConsentBanner({ gtmId }: { gtmId: string }) {
 			const before = readConsent();
 			saveConsent(next);
 			setReopened(false);
-			window.dispatchEvent(new Event(CHANGE_EVENT));
+			window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT));
 			returnTo.current?.focus();
 			returnTo.current = null;
 			if (next === "granted") {

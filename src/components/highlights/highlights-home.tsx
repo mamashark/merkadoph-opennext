@@ -20,6 +20,8 @@ import { SITE_URL } from "@/lib/env";
 import { SiteShell } from "@/components/site/site-shell";
 import { JsonLd } from "@/components/site/json-ld";
 import { ContactForm } from "@/components/home/contact-form";
+import { ContactIntro } from "./contact-intro";
+import { emph } from "./emph";
 import { plexMono } from "@/components/constellation/fonts";
 import type { ConstellationColor, ConstellationHub, ConstellationItem } from "@/components/constellation/types";
 import { HighlightsStage } from "./highlights-stage";
@@ -53,8 +55,6 @@ const glyph = (title: string) => (title.split(/[\s:—-]+/).find((w) => w.length
 const plain = (s: string | null | undefined) => (s ? toPlainText(s) : "");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Text from home-content.ts with *stars* around a word: that word becomes the heading's highlighted <em>. */
-const emph = (text: string, emProps?: React.HTMLAttributes<HTMLElement>) =>
-	text.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <em key={i} {...emProps}>{part}</em> : part));
 /** Short excerpt for the preview panel inside a Highlight. */
 const clip = (s: string | null | undefined, n = 240) => {
 	const t = plain(s);
@@ -708,11 +708,13 @@ export async function HighlightsHome() {
 				{/* Contact (the business pages' default button links to /#contact) */}
 				<section className={styles.contact} id="contact" aria-labelledby="contact-title">
 					<div className={`${styles.wrap} ${styles.contactGrid}`}>
-						<div>
-							<p className={styles.eyebrow}>{HOME.contact.eyebrow}</p>
-							<h2 id="contact-title">{emph(HOME.contact.heading)}</h2>
-							<p className={styles.aboutLede}>{HOME.contact.lede}</p>
-						</div>
+						<ContactIntro
+							eyebrow={HOME.contact.eyebrow}
+							a={{ heading: HOME.contact.heading, lede: HOME.contact.lede }}
+							b={HOME.contact.variantB}
+							eyebrowClass={styles.eyebrow}
+							ledeClass={styles.aboutLede}
+						/>
 						<div className={styles.form}>
 							<ContactForm topics={[...(SHOW_BUSINESSES ? [BUSINESSES.bygg.name, BUSINESSES.digital.name] : []), ...offerings.map((s) => s.title)]} />
 						</div>

@@ -10,6 +10,20 @@ const CONSENT_VERSION = 1;
 const MAX_AGE_DAYS = 365;
 /** Dispatched on `window` by the footer's "Cookie settings" button to reopen the banner. */
 export const CONSENT_OPEN_EVENT = "mph:consent-open";
+/** Dispatched on `window` after the choice is saved, so every subscriber re-reads it (other tabs get "storage"). */
+export const CONSENT_CHANGE_EVENT = "mph:consent-change";
+/** A/B test assignments (src/lib/experiments.ts): stored only with consent, removed with it. */
+export const EXPERIMENTS_KEY = "mph-exp";
+
+/** For useSyncExternalStore: re-read the consent (and anything stored under it) when it changes. */
+export function subscribeConsent(cb: () => void) {
+	window.addEventListener(CONSENT_CHANGE_EVENT, cb);
+	window.addEventListener("storage", cb);
+	return () => {
+		window.removeEventListener(CONSENT_CHANGE_EVENT, cb);
+		window.removeEventListener("storage", cb);
+	};
+}
 
 export type ConsentChoice = "granted" | "denied";
 
@@ -59,6 +73,7 @@ export function clearTrackingStorage() {
 		for (const d of domains) document.cookie = `${name}=; Max-Age=0; path=/${d ? `; domain=${d}` : ""}`;
 	}
 	try {
+		window.localStorage.removeItem(EXPERIMENTS_KEY);
 		for (const store of [window.localStorage, window.sessionStorage]) {
 			for (const k of Object.keys(store)) if (/^_?hj/.test(k)) store.removeItem(k);
 		}

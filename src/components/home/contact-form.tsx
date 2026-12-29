@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, Loader2, Send } from "lucide-react";
 import { sendContactMessage, type ContactState } from "@/app/contact-actions";
 import { preloadRecaptcha, withRecaptcha } from "@/lib/recaptcha-client";
 import { RecaptchaNotice } from "@/components/ui/recaptcha-notice";
 import { cn } from "@/lib/ui";
+import { track } from "@/lib/consent";
 
 // White fields in both themes (Kay, 2026-11-26): on the night-sky page they read as clear input areas.
 const field =
@@ -62,7 +63,23 @@ const TEXT = {
 export function ContactForm({ topics, locale = "en" }: { topics: string[]; locale?: "en" | "sv" }) {
 	const t = TEXT[locale];
 	// reCAPTCHA token is added just before the Server Action runs.
-	const [state, action, pending] = useActionState<ContactState, FormData>(async (prev, fd) => sendContactMessage(prev, await withRecaptcha(fd, "contact")), { status: "idle" });
+	// Statistics (docs/TRACKING_PLAN.md), only with consent: started, sent (GA4 key event generate_lead) or failed and why.
+	// The topic is one of the fixed options; nothing the visitor typed is sent.
+	const [state, action, pending] = useActionState<ContactState, FormData>(async (prev, fd) => {
+		const result = await sendContactMessage(prev, await withRecaptcha(fd, "contact"));
+		const topic = String(fd.get("topic") ?? "");
+		const lead_topic = topics.includes(topic) || t.extraTopics.some(([value]) => value === topic) ? topic : "other";
+		if (result.status === "success") track("generate_lead", { form_name: "contact", lead_topic });
+		else track("form_error", { form_name: "contact", error_type: result.code ?? "server" });
+		return result;
+	}, { status: "idle" });
+	const started = useRef(false);
+	const onStart = () => {
+		void preloadRecaptcha();
+		if (started.current) return;
+		started.current = true;
+		track("form_start", { form_name: "contact" });
+	};
 	const [startedAt] = useState(() => Date.now());
 
 	if (state.status === "success") {
@@ -80,7 +97,7 @@ export function ContactForm({ topics, locale = "en" }: { topics: string[]; local
 	const errorMessage = t.checkFields ? (Object.keys(rawErr).length ? t.checkFields : t.failed) : state.message;
 	const v = state.values;
 	return (
-		<form key={JSON.stringify(v ?? {})} action={action} onFocusCapture={() => void preloadRecaptcha()} noValidate className="space-y-4" aria-describedby={state.status === "error" ? "contact-error" : undefined}>
+		<form key={JSON.stringify(v ?? {})} action={action} onFocusCapture={onStart} noValidate className="space-y-4" aria-describedby={state.status === "error" ? "contact-error" : undefined}>
 			{/* Spam traps */}
 			<input type="hidden" name="started_at" value={startedAt} />
 			<div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">

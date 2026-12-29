@@ -8,6 +8,7 @@ import type { ConstellationEngine } from "@/components/constellation/engine";
 import { PHONE_QUERY, type ConstellationHub, type ConstellationItem } from "@/components/constellation/types";
 import { HighlightsWorld, type WorldInfo } from "./highlights-world";
 import { MOTION } from "./motion";
+import { track } from "@/lib/consent";
 import styles from "./highlights.module.css";
 
 export const UNFOLDED_HINT = "Hover a category · click to zoom in · drag to rearrange";
@@ -409,6 +410,8 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 			if (!stage || !svg || busyRef.current || worldRef.current || !worlds.some((w) => w.id === id)) return;
 			scrollBeforeWorld.current = window.scrollY;
 			const onPhone = phone();
+			// A visitor's choice (push), not a URL being restored: which Highlights people open (docs/TRACKING_PLAN.md).
+			if (push) track("highlight_open", { highlight: id });
 			// One history entry per level, so Back climbs out one level at a time.
 			if (push) writeUrl({ id, entry: null }, "push");
 			if (push && group) writeUrl({ id, group, entry: null }, "push");
@@ -547,6 +550,8 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 				keepClear: { width: 150, height: 66 },
 				onHint: setHint,
 				onFolded: (f) => {
+					// Tracking plan (docs/TRACKING_PLAN.md): how many visitors open the sky at all.
+					if (!f && foldedRef.current) track("sky_open");
 					foldedRef.current = f;
 					setFolded(f);
 				},

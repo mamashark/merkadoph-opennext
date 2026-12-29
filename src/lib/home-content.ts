@@ -89,5 +89,13 @@ export const HOME = {
 		eyebrow: "Kumusta?",
 		heading: "Let’s create something *good*.",
 		lede: "Have an idea, a project or a story worth sharing? Let’s collaborate! Contact us.",
+		/**
+		 * A/B test `contact_copy` (src/lib/experiments.ts, docs/TRACKING_PLAN.md). Hypothesis: naming what people can
+		 * write about and how fast we reply makes more visitors send a message. Copy approved by Kay 2026-12-29.
+		 */
+		variantB: {
+			heading: "Tell us about your *idea*.",
+			lede: "Planning an event, a collaboration or a story for Kwentong Sari-Sari? Send us a message. We usually reply within 1–2 business days.",
+		},
 	},
 };

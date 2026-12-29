@@ -33,6 +33,7 @@ export const SEO_FIELDS = [
 	"google_verification",
 	"bing_verification",
 	"cf_analytics_token",
+	"gtm_id",
 ] as const;
 export type SeoField = (typeof SEO_FIELDS)[number];
 export type SeoSettings = Record<SeoField, string>;

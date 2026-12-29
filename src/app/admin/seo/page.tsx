@@ -163,6 +163,11 @@ export default async function SeoSettingsPage({ searchParams }: PageProps<"/admi
 									label: "Cloudflare Web Analytics token",
 									hint: "Cloudflare → Analytics & Logs → Web Analytics → Add site → copy the token from the snippet. Cookie-free, no consent banner needed. Turning this on loads Cloudflare Web Analytics. Update /privacy and /cookies first.",
 								},
+								{
+									name: "gtm_id",
+									label: "Google Tag Manager container ID",
+									hint: "Tag Manager → your container → the GTM-… ID at the top. Saving one shows the statistics cookie banner on every public page; GTM (with GA4 and Hotjar set up inside it) loads only for visitors who click Allow. Leave empty to turn it off.",
+								},
 							]}
 						/>
 					</FormCard>

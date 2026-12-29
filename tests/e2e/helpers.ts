@@ -20,6 +20,8 @@ export function watchErrors(page: Page) {
 	// Cloudflare Web Analytics loads in production builds when a token is saved in Admin → SEO (the suite reads live
 	// settings). Its beacon reports are refused (CORS) from localhost, which logs console errors, so stub the script out.
 	void page.route(/^https:\/\/static\.cloudflareinsights\.com\//, (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+	// GTM (and Hotjar inside it) would send real hits to the live properties: never let a test reach them.
+	void page.route(/^https:\/\/(www\.googletagmanager\.com|[^/]*\.hotjar\.com)\//, (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
 	page.on("pageerror", (e) => list.push(`pageerror: ${e.message}`));
 	page.on("console", (m) => {
 		if (m.type() !== "error") return;

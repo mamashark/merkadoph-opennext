@@ -79,3 +79,51 @@ for (const width of [320, 1280]) {
 		expect(linkBox && bannerBox && linkBox.y + linkBox.height <= bannerBox.y).toBe(true);
 	});
 }
+
+// Ally 2026-12-30: rendered only after hydration, the banner became the mobile homepage's largest paint (1.4 s → 3.4 s
+// on the live site). It is now in the server HTML, and a saved choice hides it before it can paint.
+test("first visit: the banner is in the server HTML, so it paints with the page", async ({ page, request }) => {
+	await openFresh(page);
+	const html = await (await request.get("/blogs")).text();
+	expect(html).toContain('id="consent-banner"');
+	expect(html).toContain("Allow statistics");
+});
+
+for (const analytics of [false, true]) {
+	test(`returning visitor (${analytics ? "allowed" : "declined"}): the banner never shows, not even before hydration`, async ({ page }) => {
+		const errors = watchErrors(page);
+		await openFresh(page);
+		await page.route(GTM, (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+		const at = new Date().toISOString().slice(0, 10);
+		await page.addInitScript((v) => {
+			localStorage.setItem("mph-consent", v);
+			// Check on every frame from the first one whether the banner is visible.
+			(window as unknown as { __bannerSeen: boolean }).__bannerSeen = false;
+			const check = () => {
+				const el = document.getElementById("consent-banner");
+				if (el && el.getBoundingClientRect().height > 0 && getComputedStyle(el).display !== "none") (window as unknown as { __bannerSeen: boolean }).__bannerSeen = true;
+				requestAnimationFrame(check);
+			};
+			requestAnimationFrame(check);
+		}, JSON.stringify({ v: 1, analytics, at }));
+		await page.goto("/blogs");
+		await page.waitForLoadState("load");
+		await page.waitForTimeout(1_500);
+		expect(await page.evaluate(() => (window as unknown as { __bannerSeen: boolean }).__bannerSeen)).toBe(false);
+		await expect(page.locator("#consent-banner")).toHaveCount(0);
+		// Cookie settings still reopens it (the pre-paint rule only hides the server copy).
+		await page.getByRole("button", { name: "Cookie settings" }).click();
+		await expect(banner(page)).toBeVisible();
+		expect(errors.list).toEqual([]);
+	});
+}
+
+test.describe("without JavaScript", () => {
+	test.use({ javaScriptEnabled: false });
+	test("no banner: nothing can load, so there is nothing to ask", async ({ page }) => {
+		await page.goto("/blogs");
+		const html = await page.content();
+		test.skip(!html.includes('id="consent-banner"'), "No GTM container ID in this build.");
+		await expect(page.locator("#consent-banner")).toBeHidden();
+	});
+});

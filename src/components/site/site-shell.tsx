@@ -7,6 +7,7 @@ import { CartButton } from "@/components/shop/cart-button";
 import { getShopSettings } from "@/lib/shop";
 import { getSeoSettings, LEGAL_PAGES, siteJsonLd, socialLinks } from "@/lib/site-settings";
 import { ConsentBanner, CookieSettingsButton } from "./consent-banner";
+import { CONSENT_BANNER_ID, consentPrepaintScript } from "@/lib/consent";
 import { JsonLd } from "./json-ld";
 import { RevealHeader } from "./reveal-header";
 
@@ -45,6 +46,18 @@ export async function SiteShell({
 			<a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-site-surface focus:px-4 focus:py-2 focus:text-site-ink focus:outline-2 focus:outline-accent">
 				Skip to content
 			</a>
+			{gtmId && (
+				<>
+					{/* Consent banner early in the HTML (it is fixed to the bottom of the screen): it paints with the first content, not after
+					    the whole page has streamed (Ally 2026-12-30), and screen readers reach it right after the skip link. The script runs
+					    first, so a saved choice hides it before it can paint; without JavaScript nothing loads, so there is no banner. */}
+					<script dangerouslySetInnerHTML={{ __html: consentPrepaintScript() }} />
+					<noscript>
+						<style>{`#${CONSENT_BANNER_ID}{display:none}`}</style>
+					</noscript>
+					<ConsentBanner gtmId={gtmId} />
+				</>
+			)}
 			{(() => {
 				const bar = "border-b border-site-line bg-site-bg/90 backdrop-blur";
 				// min-h-16 + py-3, not h-16: one 64px row as before, but with bigger text (browser font size) the row wraps
@@ -179,7 +192,6 @@ export async function SiteShell({
 			</footer>
 			<JsonLd data={siteJsonLd(seo)} />
 			{analyticsToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analyticsToken })} />}
-			{gtmId && <ConsentBanner gtmId={gtmId} />}
 		</div>
 	);
 }

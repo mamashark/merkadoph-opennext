@@ -8,6 +8,20 @@
 export const CONSENT_KEY = "mph-consent";
 const CONSENT_VERSION = 1;
 const MAX_AGE_DAYS = 365;
+/** id of the banner's <section>; the pre-paint script below targets it. */
+export const CONSENT_BANNER_ID = "consent-banner";
+
+/**
+ * Inline script for the server HTML, placed before the banner (Ally 2026-12-30: the banner used to appear only after
+ * hydration and became the mobile homepage's largest paint, 1.4 s → 3.4 s). The banner is now in the server HTML for
+ * everyone; when a valid choice is already saved, this adds a <style> to <head> that hides it until React has read the
+ * choice and removed it. Same validity rules as readConsent(). <head> because React tolerates extra nodes there.
+ */
+export function consentPrepaintScript(): string {
+	const css = `#${CONSENT_BANNER_ID}[data-pending]{display:none}`;
+	return `try{var s=JSON.parse(localStorage.getItem(${JSON.stringify(CONSENT_KEY)})||"null"),a=s&&(Date.now()-Date.parse(s.at))/864e5;if(s&&s.v===${CONSENT_VERSION}&&typeof s.analytics==="boolean"&&typeof s.at==="string"&&a>=0&&a<${MAX_AGE_DAYS}){var e=document.createElement("style");e.textContent=${JSON.stringify(css)};document.head.appendChild(e)}}catch(e){}`;
+}
+
 /** Dispatched on `window` by the footer's "Cookie settings" button to reopen the banner. */
 export const CONSENT_OPEN_EVENT = "mph:consent-open";
 /** Dispatched on `window` after the choice is saved, so every subscriber re-reads it (other tabs get "storage"). */

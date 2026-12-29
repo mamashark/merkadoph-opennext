@@ -66,3 +66,16 @@ for (const colorScheme of ["light", "dark"] as const) {
 		expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 	});
 }
+
+for (const width of [320, 1280]) {
+	test(`the banner never hides the last footer links (WCAG 2.4.11, ${width}px)`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 700 });
+		await openFresh(page);
+		const last = page.getByRole("link", { name: "How this site was built" });
+		await last.focus();
+		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+		const linkBox = await last.boundingBox();
+		const bannerBox = await banner(page).boundingBox();
+		expect(linkBox && bannerBox && linkBox.y + linkBox.height <= bannerBox.y).toBe(true);
+	});
+}

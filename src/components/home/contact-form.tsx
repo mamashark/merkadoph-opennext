@@ -67,11 +67,17 @@ export function ContactForm({ topics, locale = "en" }: { topics: string[]; local
 	// Statistics (docs/TRACKING_PLAN.md), only with consent: started, sent (GA4 key event generate_lead) or failed and why.
 	// The topic is one of the fixed options; nothing the visitor typed is sent.
 	const [state, action, pending] = useActionState<ContactState, FormData>(async (prev, fd) => {
-		const result = await sendContactMessage(prev, await withRecaptcha(fd, "contact"));
+		let result: ContactState;
+		try {
+			result = await sendContactMessage(prev, await withRecaptcha(fd, "contact"));
+		} catch (err) {
+			track("form_error", { form_name: "contact", error_type: "network" });
+			throw err;
+		}
 		const topic = String(fd.get("topic") ?? "");
 		const lead_topic = topics.includes(topic) || t.extraTopics.some(([value]) => value === topic) ? topic : "other";
-		if (result.status === "success") track("generate_lead", { form_name: "contact", lead_topic, ...experimentParams() });
-		else track("form_error", { form_name: "contact", error_type: result.code ?? "server" });
+		if (result.status === "success" && !result.spam) track("generate_lead", { form_name: "contact", lead_topic, ...experimentParams() });
+		else if (result.status === "error") track("form_error", { form_name: "contact", error_type: result.code ?? "server" });
 		return result;
 	}, { status: "idle" });
 	const started = useRef(false);

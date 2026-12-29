@@ -11,6 +11,8 @@ export type ContactState = {
 	status: "idle" | "success" | "error";
 	/** Why it failed, for the form_error statistics event (docs/TRACKING_PLAN.md). Never personal data. */
 	code?: "validation" | "rate_limited" | "recaptcha" | "server";
+	/** Set on the quiet "success" the spam check gives bots and too-fast forms: not a lead (Quinn 2026-12-29). */
+	spam?: true;
 	message?: string;
 	errors?: Partial<Record<string, string>>;
 	/** Echoed back on error so the form keeps what the visitor typed. */
@@ -26,7 +28,7 @@ export async function sendContactMessage(_prev: ContactState, formData: FormData
 	// Spam traps: a hidden field humans leave empty, and a minimum time to fill the form.
 	const startedAt = Number(formData.get("started_at"));
 	if (field("company", 200) || (Number.isFinite(startedAt) && Date.now() - startedAt < MIN_FILL_MS)) {
-		return { status: "success", message: "Thanks! We'll get back to you soon." };
+		return { status: "success", spam: true, message: "Thanks! We'll get back to you soon." };
 	}
 
 	const raw = formFields(formData, ["name", "email", "phone", "topic", "message"]);

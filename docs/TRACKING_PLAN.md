@@ -15,14 +15,14 @@ Owner: Kay. Last updated: 2026-12-29.
 |---|---|---|---|---|
 | `form_start` | First focus in a contact form (once per form) | `form_name: "contact"` | `src/components/home/contact-form.tsx` | Event |
 | `generate_lead` | The contact form was sent successfully | `form_name: "contact"`, `lead_topic` (the chosen topic, or `other`), `exp_contact_copy` (the visitor's A/B variant, if any) | same | **Key event** |
-| `form_error` | Sending failed | `form_name: "contact"`, `error_type`: `validation`, `rate_limited`, `recaptcha` or `server` | same (`code` from `src/app/contact-actions.ts`) | Event |
+| `form_error` | Sending failed | `form_name: "contact"`, `error_type`: `validation`, `rate_limited`, `recaptcha`, `server` or `network` (the request never returned) | same (`code` from `src/app/contact-actions.ts`) | Event |
 | `sky_open` | A visitor opens the homepage sky (Open button or the sun); not when the code unfolds it after a Highlight link | none | `src/components/highlights/highlights-stage.tsx` | Event |
 | `highlight_open` | A visitor opens a Highlight on the homepage (not when the URL is restored) | `highlight`: `blogs`, `events`, `impact`… | same | Event |
 | `experiment_impression` | The A/B-tested part is half on screen (once per page view) | `experiment_id`, `variant_id` | `src/components/highlights/contact-intro.tsx` | Event |
 
 Contact forms are on the homepage, /tahooo, /bygg and /digital; the page tells them apart (`page_location`).
 
-Known limits: if sending fails because the network drops (the request never returns), no event is sent. The contact form's spam check answers "success" to bots and to forms sent within 3 seconds, without saving the message. Those count as `generate_lead` if the sender allowed statistics. Compare with Admin → Inbox when it matters.
+The contact form's spam check quietly answers "success" to bots and to forms sent within 3 seconds, without saving the message; those answers are flagged and not counted as `generate_lead`.
 
 ## Measured without code (GA4 and GTM settings)
 

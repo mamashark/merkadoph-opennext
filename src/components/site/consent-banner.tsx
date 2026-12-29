@@ -55,12 +55,18 @@ export function ConsentBanner({ gtmId }: { gtmId: string }) {
 		const el = ref.current;
 		if (!open || !el) return;
 		if (returnTo.current) el.focus();
+		// Room under the page so the last footer links can scroll above the banner (Ally 2026-12-29: scroll padding
+		// alone can't help at the bottom of the page).
 		const root = document.documentElement;
-		const ro = new ResizeObserver(() => (root.style.scrollPaddingBottom = `${el.offsetHeight}px`));
+		const ro = new ResizeObserver(() => {
+			root.style.scrollPaddingBottom = `${el.offsetHeight}px`;
+			document.body.style.paddingBottom = `${el.offsetHeight}px`;
+		});
 		ro.observe(el);
 		return () => {
 			ro.disconnect();
 			root.style.scrollPaddingBottom = "";
+			document.body.style.paddingBottom = "";
 		};
 	}, [open]);
 
@@ -70,7 +76,14 @@ export function ConsentBanner({ gtmId }: { gtmId: string }) {
 			saveConsent(next);
 			setReopened(false);
 			window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT));
-			returnTo.current?.focus();
+			if (returnTo.current) returnTo.current.focus();
+			else if (ref.current?.contains(document.activeElement)) {
+				// First visit: the focused button is about to disappear. Continue from the start of the main content,
+				// without scrolling the page.
+				const main = document.getElementById("main");
+				if (main && !main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+				main?.focus({ preventScroll: true });
+			}
 			returnTo.current = null;
 			if (next === "granted") {
 				loadGtm(gtmId);
@@ -89,7 +102,7 @@ export function ConsentBanner({ gtmId }: { gtmId: string }) {
 			ref={ref}
 			tabIndex={-1}
 			aria-labelledby="consent-title"
-			className="fixed inset-x-0 bottom-0 z-40 border-t border-site-line-2 bg-site-surface text-site-ink outline-none print:hidden"
+			className="fixed inset-x-0 bottom-0 z-40 max-h-[50vh] overflow-y-auto border-t border-site-line-2 bg-site-surface text-site-ink outline-none print:hidden"
 		>
 			<div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-6">
 				<div className="min-w-0 flex-1 text-sm text-site-ink-2">

@@ -110,7 +110,7 @@ export default async function PressPage({ searchParams }: PageProps<"/press">) {
 
 	return (
 		<main className="accent-press mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-			<PageIntro eyebrow="Press & Media" title="Press & Media" description={description} />
+			<PageIntro title="Press & Media" description={description} />
 
 			<LinkTabs tabs={yearTabs} current={year} label="Filter by year" />
 

@@ -455,7 +455,7 @@
 }
 .index a {
 	display: grid;
-	grid-template-columns: 56px 1fr auto;
+	grid-template-columns: 1fr auto;
 	align-items: center;
 	gap: 16px;
 	padding: 20px 0;
@@ -493,15 +493,12 @@
 	font-size: 14px;
 	text-align: right;
 }
-.indexNum {
-	color: var(--muted);
-}
 @media (max-width: 720px) {
 	.indexDesc {
 		display: none;
 	}
 	.index a {
-		grid-template-columns: 40px 1fr;
+		grid-template-columns: 1fr;
 	}
 }
 

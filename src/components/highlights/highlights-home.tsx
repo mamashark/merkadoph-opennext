@@ -321,9 +321,10 @@ export async function HighlightsHome() {
 		return (
 			<div className={styles.worldHead}>
 				<div>
-					<span className={`${styles.kicker} ${styles.mono}`}>
-						{w.n} · {w.label}
-					</span>
+					{/* Skipped when the heading already is the name ("Project Taho", "Merkado PH Digital"). */}
+					{(HOME.sections[id as keyof typeof HOME.sections] as { heading?: string } | undefined)?.heading?.replace(/\*/g, "") !== w.label && (
+						<span className={`${styles.kicker} ${styles.mono}`}>{w.label}</span>
+					)}
 					<h2 id={`${id}-title`} tabIndex={-1}>
 						{title}
 					</h2>
@@ -409,7 +410,6 @@ export async function HighlightsHome() {
 								{worlds.map((w) => (
 									<li key={w.id}>
 										<a href={`#${w.id}`} data-dive={w.id} style={style(w)}>
-											<span className={`${styles.indexNum} ${styles.mono}`}>{W[w.id]!.n}</span>
 											<span className={styles.indexTitle}>
 												<i aria-hidden="true" />
 												{w.label}

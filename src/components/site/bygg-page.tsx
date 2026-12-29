@@ -107,7 +107,6 @@ export function ByggPage() {
 					<div className={hl.wrap}>
 						<div className={hl.worldHead}>
 							<div>
-								<span className={`${hl.kicker} ${hl.mono}`}>01 · Tjänster</span>
 								<h2 id="bygg-services">
 									Våra <em className={hl.long}>takläggnings&shy;tjänster</em>
 								</h2>
@@ -134,7 +133,6 @@ export function ByggPage() {
 					<div className={hl.wrap}>
 						<div className={hl.worldHead}>
 							<div>
-								<span className={`${hl.kicker} ${hl.mono}`}>02 · Varför oss</span>
 								<h2 id="bygg-why">
 									Varför välja <em>Merkado PH?</em>
 								</h2>

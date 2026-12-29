@@ -109,7 +109,7 @@ export function DigitalPage() {
 					<div className={hl.wrap}>
 						<div className={hl.worldHead}>
 							<div>
-								<span className={`${hl.kicker} ${hl.mono}`}>01 · Services</span>
+								<span className={`${hl.kicker} ${hl.mono}`}>Services</span>
 								<h2 id="digital-services">
 									What we <em>do</em>
 								</h2>
@@ -145,7 +145,6 @@ export function DigitalPage() {
 					<div className={hl.wrap}>
 						<div className={hl.worldHead}>
 							<div>
-								<span className={`${hl.kicker} ${hl.mono}`}>02 · {DIGITAL.processHeading}</span>
 								<h2 id="digital-process">
 									Step by <em>step</em>
 								</h2>

@@ -45,6 +45,18 @@ export function getVariant<N extends ExperimentName>(name: N): Variant<N> {
 	return picked;
 }
 
+/**
+ * Consent as it was the first time this was asked in this page load (Arvid 2026-12-29). Only visitors who had already
+ * consented when the tested part rendered take part; someone who clicks Allow mid-page joins on their next page load.
+ * Otherwise only the variant that changes on screen (B) would get an impression for that page view, biasing the groups,
+ * and B's copy would visibly swap in under the banner.
+ */
+let consentAtLoad: boolean | undefined;
+export function consentedAtLoad(): boolean {
+	if (typeof window === "undefined") return false;
+	return (consentAtLoad ??= readConsent() === "granted");
+}
+
 /** `exp_<name>: variant` for every active test this visitor is in, to attach to conversion events. */
 export function experimentParams(): Record<string, string> {
 	if (typeof window === "undefined" || readConsent() !== "granted") return {};

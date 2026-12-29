@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { BASE_URL, PORT } from "./tests/e2e/base-url";
 
 /**
  * End-to-end suite (tests/e2e/README.md). It tests a production build served by `next start`:
@@ -6,8 +7,6 @@ import { defineConfig, devices } from "@playwright/test";
  *   npm run test:e2e         (starts `next start` on port 3310 and runs the suite)
  * The tests only read pages. They never submit forms, write data or call admin routes.
  */
-const PORT = 3310;
-const BASE_URL = `http://localhost:${PORT}`;
 const CI = !!process.env.CI;
 
 export default defineConfig({
@@ -40,7 +39,8 @@ export default defineConfig({
 		timeout: 60_000,
 		// Only for this test server. Never put this in an .env file: it is the launch switch (Kay approves launch).
 		// It must also be set when building (`npm run test:e2e:build`), because NEXT_PUBLIC_* values are inlined at build time.
-		env: { NEXT_PUBLIC_HOMEPAGE_LIVE: "true" },
+		// E2E_GTM_ID: a fake container ID so the consent banner renders (also set in test:e2e:build); GTM is stubbed in tests.
+		env: { NEXT_PUBLIC_HOMEPAGE_LIVE: "true", E2E_GTM_ID: "GTM-E2ETEST" },
 	},
 	globalSetup: "./tests/e2e/global-setup.ts",
 });

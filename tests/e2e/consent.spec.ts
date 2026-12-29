@@ -3,9 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { watchErrors } from "./helpers";
 
 /**
- * Statistics consent (src/lib/consent.ts, src/components/site/consent-banner.tsx). The banner exists only when a GTM
- * container ID is saved in Admin → SEO, so these tests skip (with that reason) until one is. GTM is stubbed: no test
- * reaches Google or Hotjar.
+ * Statistics consent (src/lib/consent.ts, src/components/site/consent-banner.tsx). The banner needs a GTM container ID:
+ * the test build sets a fake one (E2E_GTM_ID); the tests skip, with that reason, if a build has none. GTM is stubbed:
+ * no test reaches Google or Hotjar.
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -23,7 +23,7 @@ async function openFresh(page: Page) {
 		.waitFor({ timeout: 5_000 })
 		.then(() => true)
 		.catch(() => false);
-	test.skip(!shown, "No GTM container ID saved in Admin → SEO, so there is no consent banner to test.");
+	test.skip(!shown, "No GTM container ID (Admin → SEO or E2E_GTM_ID), so there is no consent banner to test.");
 	return gtmRequests;
 }
 

@@ -1,25 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { readConsent, subscribeConsent, track } from "@/lib/consent";
-import { EXPERIMENTS, getVariant } from "@/lib/experiments";
+import { track } from "@/lib/consent";
+import { consentedAtLoad, EXPERIMENTS, getVariant } from "@/lib/experiments";
 import { emph } from "./emph";
 
 type Copy = { heading: string; lede: string };
+const noSubscribe = () => () => {};
 
 /**
  * The homepage contact section's heading and intro, A/B tested (`contact_copy`, src/lib/experiments.ts).
- * The server always renders the control (A); a consented visitor in variant B gets B after hydration. The section is
- * the last on the page, so the swap happens long before anyone scrolls to it (no visible flicker or layout shift).
- * Sends `experiment_impression` once, when the section is half on screen.
+ * The server always renders the control (A); a visitor who had already consented when the page loaded and is in
+ * variant B gets B at hydration. Usually the section is far below the fold by then; on a `/#contact` landing the swap
+ * can be seen for a moment. Visitors who consent mid-page join on their next page load (see consentedAtLoad).
+ * Sends `experiment_impression` once per page view, when the section is half on screen.
  */
 export function ContactIntro({ eyebrow, a, b, eyebrowClass, ledeClass }: { eyebrow: string; a: Copy; b: Copy; eyebrowClass: string; ledeClass: string }) {
-	const variant = useSyncExternalStore(subscribeConsent, () => getVariant("contact_copy"), () => "a" as const);
+	// The answer can't change during this page load (consentedAtLoad is fixed, getVariant is sticky): nothing to subscribe to.
+	const variant = useSyncExternalStore(noSubscribe, () => (consentedAtLoad() ? getVariant("contact_copy") : "a"), () => "a" as const);
 	const ref = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
 		const el = ref.current;
-		if (!el || !EXPERIMENTS.contact_copy.active || readConsent() !== "granted") return;
+		if (!el || !EXPERIMENTS.contact_copy.active || !consentedAtLoad()) return;
 		const io = new IntersectionObserver(
 			(entries) => {
 				if (!entries.some((e) => e.isIntersecting)) return;

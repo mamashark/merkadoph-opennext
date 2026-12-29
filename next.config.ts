@@ -70,9 +70,9 @@ const nextConfig: NextConfig = {
 		return [
 			{ source: "/:path*", headers: [...baseHeaders, ...cspHeader(true)] },
 			// Staff pages never load GTM, GA or Hotjar: keep those hosts out of their CSP (Sig 2026-12-29), so an XSS there can't
-			// pull in a container or send data to someone else's GA property. Later rules override earlier ones for the same key.
+			// pull in a container or send data to someone else's GA property. `:path*` also matches the bare /admin and /login. Later rules override earlier ones for the same key.
 			// (Production only, like the CSP itself: Next refuses a rule with no headers.)
-			...(isProd ? ["/admin", "/admin/:path*", "/login"].map((source) => ({ source, headers: cspHeader(false) })) : []),
+			...(isProd ? ["/admin/:path*", "/login/:path*"].map((source) => ({ source, headers: cspHeader(false) })) : []),
 		];
 	},
 	// Portfolio became Community Impact (2026-11-19). Relative destinations, so they follow the site's own host.

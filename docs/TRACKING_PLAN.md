@@ -16,13 +16,13 @@ Owner: Kay. Last updated: 2026-12-29.
 | `form_start` | First focus in a contact form (once per form) | `form_name: "contact"` | `src/components/home/contact-form.tsx` | Event |
 | `generate_lead` | The contact form was sent successfully | `form_name: "contact"`, `lead_topic` (the chosen topic, or `other`), `exp_contact_copy` (the visitor's A/B variant, if any) | same | **Key event** |
 | `form_error` | Sending failed | `form_name: "contact"`, `error_type`: `validation`, `rate_limited`, `recaptcha` or `server` | same (`code` from `src/app/contact-actions.ts`) | Event |
-| `sky_open` | A visitor opens the homepage sky (Open button or the sun) | none | `src/components/highlights/highlights-stage.tsx` | Event |
+| `sky_open` | A visitor opens the homepage sky (Open button or the sun); not when the code unfolds it after a Highlight link | none | `src/components/highlights/highlights-stage.tsx` | Event |
 | `highlight_open` | A visitor opens a Highlight on the homepage (not when the URL is restored) | `highlight`: `blogs`, `events`, `impact`… | same | Event |
 | `experiment_impression` | The A/B-tested part is half on screen (once per page view) | `experiment_id`, `variant_id` | `src/components/highlights/contact-intro.tsx` | Event |
 
 Contact forms are on the homepage, /tahooo, /bygg and /digital; the page tells them apart (`page_location`).
 
-Known limit: the contact form's spam check answers "success" to bots and to forms sent within 3 seconds, without saving the message. Those count as `generate_lead` if the sender allowed statistics. Compare with Admin → Inbox when it matters.
+Known limits: if sending fails because the network drops (the request never returns), no event is sent. The contact form's spam check answers "success" to bots and to forms sent within 3 seconds, without saving the message. Those count as `generate_lead` if the sender allowed statistics. Compare with Admin → Inbox when it matters.
 
 ## Measured without code (GA4 and GTM settings)
 
@@ -42,6 +42,13 @@ Known limit: the contact form's spam check answers "success" to bots and to form
 3. **Hotjar**: the built-in "Hotjar Tracking Code" template with the Hotjar site ID; trigger: All Pages. Custom HTML tags and Custom JavaScript variables are blocked on the site (`gtm.blocklist: ["customScripts"]`), so use templates only.
 4. Publish with a version name and a short note on what changed.
 
+## Content Security Policy and debugging
+
+The site's CSP allows GTM, GA4 and Hotjar on public pages only (`next.config.ts`); /admin and /login keep a stricter policy. Two consequences:
+
+- **GTM Preview / Tag Assistant doesn't work on the live site**: it needs tagassistant.google.com and other hosts the CSP doesn't allow. Debug on a local or preview build instead, or check events in GA4 → Admin → DebugView. Don't loosen the live CSP for it.
+- If a tag added in GTM needs a new host (for example Google Ads' `www.google.com/ccm/collect`, or a Hotjar feature), it is blocked and logs a CSP error in the browser console. Check the console after every GTM publish, and add hosts to `next.config.ts` only on purpose (Strict rule 9: Kay's OK).
+
 ## GA4 settings
 
 - Custom dimensions (event scope): `form_name`, `lead_topic`, `error_type`, `highlight`, `experiment_id`, `variant_id`, `exp_contact_copy`.
@@ -51,7 +58,7 @@ Known limit: the contact form's spam check answers "success" to bots and to form
 
 ## A/B tests
 
-Homemade, no testing tool (`src/lib/experiments.ts`). Only visitors who allowed statistics take part; everyone else sees the control and stores nothing. A visitor gets a random variant once (kept in localStorage `mph-exp`, removed when consent is withdrawn). The server always renders the control; variant B is swapped in after hydration, which is invisible because the tested section is the last on the page.
+Homemade, no testing tool (`src/lib/experiments.ts`). Only visitors who allowed statistics take part; everyone else sees the control and stores nothing. A visitor gets a random variant once (kept in localStorage `mph-exp`, removed when consent is withdrawn). Only visitors who had already consented when the page loaded take part; someone who clicks Allow mid-page joins on their next page load (otherwise only B, the variant that changes on screen, would get an impression for that page view, biasing the groups). The server always renders the control; variant B is swapped in at hydration. Usually the section is far below the fold by then; on a `/#contact` landing the swap can be seen for a moment.
 
 ### Running test: `contact_copy_2026_12`
 
@@ -70,7 +77,7 @@ Homemade, no testing tool (`src/lib/experiments.ts`). Only visitors who allowed 
 
 ### Analysing in GA4
 
-Explore → Free form: rows `variant_id`, values Total users; filter event name = `experiment_impression`. Then a second table with event name = `generate_lead` and rows `exp_contact_copy`. Or build a Funnel exploration (`experiment_impression` → `form_start` → `generate_lead`) broken down by `variant_id`. For a proper significance test, export the counts (or link GA4 to BigQuery, free tier).
+Explore → Free form: rows `variant_id`, values Total users; filter event name = `experiment_impression`. Then a second table with event name = `generate_lead`, filtered to `page_location` = the homepage, and rows `exp_contact_copy` (leads from /tahooo, /bygg and /digital carry the variant too, but never saw the test). Or build a Funnel exploration (`experiment_impression` → `form_start` → `generate_lead`) broken down by `variant_id`. For a proper significance test, export the counts (or link GA4 to BigQuery, free tier).
 
 ### Ending a test
 

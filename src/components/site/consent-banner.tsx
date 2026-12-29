@@ -124,7 +124,7 @@ export function ConsentBanner({ gtmId }: { gtmId: string }) {
 /** Footer link-style button that reopens the banner. */
 export function CookieSettingsButton() {
 	return (
-		<button type="button" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))} className="text-left hover:text-site-ink hover:underline">
+		<button type="button" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))} className="inline-flex min-h-6 items-center text-left hover:text-site-ink hover:underline">
 			Cookie settings
 		</button>
 	);

@@ -37,7 +37,9 @@ export async function SiteShell({
 	const addressLines = [seo.street, [seo.postal_code, seo.city].filter(Boolean).join(" ")].filter(Boolean);
 	const analyticsToken = process.env.NODE_ENV === "production" ? seo.cf_analytics_token : "";
 	// GA4 + Hotjar through GTM, only after consent (src/lib/consent.ts). No container ID saved → no banner, nothing loads.
-	const gtmId = process.env.NODE_ENV === "production" ? seo.gtm_id : "";
+	// E2E_GTM_ID is set only by the Playwright build/server (GTM is stubbed there) so CI covers the banner; the saved ID wins.
+	// Keep public pages free of links into /admin: one root layout means such a click would keep GTM/Hotjar running there.
+	const gtmId = process.env.NODE_ENV === "production" ? seo.gtm_id || process.env.E2E_GTM_ID || "" : "";
 	return (
 		<div className="flex min-h-dvh flex-col bg-site-bg text-site-ink">
 			<a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-site-surface focus:px-4 focus:py-2 focus:text-site-ink focus:outline-2 focus:outline-accent">
@@ -126,7 +128,7 @@ export async function SiteShell({
 						<ul className="mt-2 space-y-1">
 							{Object.values(LEGAL_PAGES).map((p) => (
 								<li key={p.path}>
-									<Link href={p.path} className="hover:text-site-ink hover:underline">
+									<Link href={p.path} className="inline-flex min-h-6 items-center hover:text-site-ink hover:underline">
 										{p.title}
 									</Link>
 								</li>
@@ -137,7 +139,7 @@ export async function SiteShell({
 								</li>
 							)}
 							<li>
-								<Link href="/blogs/rss.xml" className="hover:text-site-ink hover:underline" prefetch={false}>
+								<Link href="/blogs/rss.xml" className="inline-flex min-h-6 items-center hover:text-site-ink hover:underline" prefetch={false}>
 									Blog RSS feed
 								</Link>
 							</li>

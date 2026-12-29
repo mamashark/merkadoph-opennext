@@ -108,6 +108,8 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 	const engineRef = useRef<ConstellationEngine | null>(null);
 	const busyRef = useRef(false);
 	const foldedRef = useRef(true);
+	/** Set while the code (not the visitor) unfolds the sky, so it isn't counted as sky_open. */
+	const autoUnfoldRef = useRef(false);
 	const [ready, setReady] = useState(false);
 	const [folded, setFolded] = useState(true);
 	const [hint, setHint] = useState("");
@@ -451,8 +453,11 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 		if (!cur || cur.leaving || !stage || !svg) return;
 		const keyboard = !!document.activeElement?.closest(`.${styles.wRoot}`)?.matches(":focus-within") && document.activeElement?.matches(":focus-visible");
 		busyRef.current = true;
-		// Arrived by link: the sky is still folded, so open it on the way out.
-		if (foldedRef.current) engineRef.current?.setFolded(false);
+		// Arrived by link: the sky is still folded, so open it on the way out (not a visitor's sky_open).
+		if (foldedRef.current) {
+			autoUnfoldRef.current = true;
+			engineRef.current?.setFolded(false);
+		}
 		const p = phone() ? null : engineRef.current?.hubPoint(cur.id);
 		// The title flies back to the middle, where the zoomed-in sky shows its Highlight again.
 		setWorld({ ...cur, leaving: true, anchor: p && !reduced() ? stageCentre() : undefined });
@@ -551,7 +556,8 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 				onHint: setHint,
 				onFolded: (f) => {
 					// Tracking plan (docs/TRACKING_PLAN.md): how many visitors open the sky at all.
-					if (!f && foldedRef.current) track("sky_open");
+					if (!f && foldedRef.current && !autoUnfoldRef.current) track("sky_open");
+					autoUnfoldRef.current = false;
 					foldedRef.current = f;
 					setFolded(f);
 				},

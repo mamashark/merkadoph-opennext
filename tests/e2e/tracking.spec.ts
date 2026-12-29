@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { BASE_URL } from "./base-url";
 import { watchErrors } from "./helpers";
 
 /**
@@ -9,7 +10,7 @@ const consent = (analytics: boolean, extra: { name: string; value: string }[] = 
 	cookies: [],
 	origins: [
 		{
-			origin: "http://localhost:3310",
+			origin: BASE_URL,
 			localStorage: [{ name: "mph-consent", value: JSON.stringify({ v: 1, analytics, at: new Date().toISOString().slice(0, 10) }) }, ...extra],
 		},
 	],
@@ -101,5 +102,28 @@ test.describe("A/B test contact_copy", () => {
 			expect(await page.evaluate(() => localStorage.getItem("mph-exp"))).toBeNull();
 			expect(await events(page)).toEqual([]);
 		});
+	});
+});
+
+test.describe("A/B test: consent given mid-page", () => {
+	test.use({ storageState: { cookies: [], origins: [] } });
+
+	test("doesn't join the test until the next page load (no biased impression)", async ({ page }) => {
+		watchErrors(page);
+		await page.goto("/#contact");
+		const banner = page.getByRole("region", { name: "Statistics cookies" });
+		await banner.waitFor();
+		await banner.getByRole("button", { name: "Allow statistics" }).click();
+		await page.locator("#contact").scrollIntoViewIfNeeded();
+		await page.waitForTimeout(800);
+		await expect(page.locator("#contact-title")).toHaveText(HEADING_A);
+		expect((await events(page)).filter((e) => (e as { event: string }).event === "experiment_impression")).toEqual([]);
+		expect(await page.evaluate(() => localStorage.getItem("mph-exp"))).toBeNull();
+
+		await page.reload();
+		await page.locator("#contact").scrollIntoViewIfNeeded();
+		await expect
+			.poll(async () => (await events(page)).filter((e) => (e as { event: string }).event === "experiment_impression").length)
+			.toBe(1);
 	});
 });

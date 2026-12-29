@@ -67,7 +67,7 @@ export function ByggPage() {
 						<p className={styles.lede}>{BYGG.metaDescription}</p>
 						<div className={styles.heroActions}>
 							<a href="#kontakt" className={`${hl.btn} ${hl.btnSolid}`}>
-								Boka kostnadsfri konsultation
+								Kontakta oss
 							</a>
 							<a href="#tjanster" className={hl.btn}>
 								{BYGG.servicesHeading} ↓
@@ -109,7 +109,7 @@ export function ByggPage() {
 							<div>
 								<span className={`${hl.kicker} ${hl.mono}`}>01 · Tjänster</span>
 								<h2 id="bygg-services">
-									Våra <em className={hl.long}>Takläggnings&shy;tjänster</em>
+									Våra <em className={hl.long}>takläggnings&shy;tjänster</em>
 								</h2>
 							</div>
 						</div>
@@ -136,7 +136,7 @@ export function ByggPage() {
 							<div>
 								<span className={`${hl.kicker} ${hl.mono}`}>02 · Varför oss</span>
 								<h2 id="bygg-why">
-									Varför Välja <em>Merkado PH?</em>
+									Varför välja <em>Merkado PH?</em>
 								</h2>
 							</div>
 						</div>
@@ -157,7 +157,7 @@ export function ByggPage() {
 						<div>
 							<p className={hl.eyebrow}>Kontakta oss</p>
 							<h2 id="bygg-contact">
-								Redo att starta ditt <em>byggprojekt?</em>
+								Berätta vad du <em>behöver hjälp med</em>
 							</h2>
 							<p className={hl.aboutLede}>{BYGG.cta.text}</p>
 							<ul className={styles.reach}>

@@ -43,9 +43,9 @@ export const BYGG = {
 	whyHeading: "Varför välja Merkado PH?",
 	reasons: [
 		{ title: "20 års erfarenhet", text: "Vi har 20 års erfarenhet av takläggning och anpassar arbetet efter klimatet i Västra Götaland." },
-		{ title: "Material", text: "Vi använder material som är klassat och märkt för sitt ändamål, till exempel takpapp av klass YEP 2500 och CE-märkta produkter." },
+		{ title: "Material", text: "Vi använder material som är klassat och märkt för sitt ändamål, till exempel takpapp av klass YEP 2500 och CE-märkta produkter." },
 		{ title: "Yrkesarbetare", text: "Våra yrkesarbetare är utbildade i takläggning med takpannor, plåtslageri, taksvetsning, heta arbeten och ställningsbyggande." },
-		{ title: "Egen byggnadsställning", text: "Vi har cirka 3 000 meter egen ställning och bygger den själva upp till 9 meter." },
+		{ title: "Egen byggnadsställning", text: "Vi har cirka 3 000 meter egen ställning och bygger den själva upp till 9 meter." },
 	],
 	cta: {
 		heading: "Berätta vad du behöver hjälp med",

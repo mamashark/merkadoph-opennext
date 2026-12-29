@@ -45,7 +45,6 @@ export const BYGG = {
 		{ title: "Lokal erfarenhet", text: "Vi har lång erfarenhet av takläggning i Västra Götaland och anpassar arbetet efter regionens klimat." },
 		{ title: "Material", text: "Vi arbetar bara med hållbara och certifierade material." },
 		{ title: "Yrkesarbetare", text: "Våra yrkesarbetare är utbildade och har erfarenhet av tak- och fasadarbeten." },
-		{ title: "Kundens behov", text: "Vi utgår från vad kunden behöver." },
 		{ title: "Egen byggnadsställning", text: "Vi bygger själva ställning upp till 9 meter." },
 	],
 	cta: {

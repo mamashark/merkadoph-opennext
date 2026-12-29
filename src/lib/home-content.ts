@@ -63,10 +63,10 @@ export const HOME = {
 		},
 		impact: { heading: "Beyond borders. Better *together*.", body: "Every year, the same community: the markets, Independence Day, our anniversaries and Tambayan Sessions, year by year." },
 		/** The Bygg and Digital lines under the heading come from bygg-content.ts (intro) and digital-content.ts (lede). */
-		bygg: { heading: "Merkado *Byggnadsavdelning*" },
-		digital: { heading: "Merkado PH *Digital*" },
+		bygg: { heading: "Merkado *Byggnadsavdelning*", kicker: false },
+		digital: { heading: "Merkado PH *Digital*", kicker: false },
 		/** The Taho line under the heading, the menu card and the booking steps come from tahooo-content.ts. */
-		tahooo: { heading: "Project *Taho*", bookCard: "Book the cart" },
+		tahooo: { heading: "Project *Taho*", kicker: false, bookCard: "Book the cart" },
 		bulletin: { heading: "Ano’ng latest na *chismis*?", body: "The good kind of chismis. Embassy updates, community announcements, opportunities and special offers from friends of Merkado PH." },
 	},
 

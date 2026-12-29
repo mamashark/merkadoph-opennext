@@ -83,7 +83,7 @@ export function Pill({ children, tone = "light" }: { children: React.ReactNode; 
 	);
 }
 
-/** Page heading: a section-coloured kicker with its square mark, a big display title and a short intro. */
+/** Page heading: an optional section-coloured kicker with its square mark, a big display title and a short intro. */
 export function PageIntro({ eyebrow, title, description, children }: { eyebrow?: string; title: string; description: string; children?: React.ReactNode }) {
 	return (
 		<header className="mb-10 max-w-3xl">

@@ -47,7 +47,6 @@ export const TAHOOO = {
 	},
 
 	flavoursIntro: {
-		eyebrow: { sv: "Smaker", en: "Flavours" },
 		title: { sv: "Åtta smaker", en: "Eight flavours, warm or chilled" },
 	},
 	flavours: [

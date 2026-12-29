@@ -1,6 +1,6 @@
 /**
  * Merkado Byggnadsavdelning (/bygg): the page from the old Shopify store (theme template page.building-page),
- * kept in Swedish with its original wording (Kay, 2026-11-19). Photos and logos are in public/bygg/.
+ * kept in Swedish (Kay, 2026-11-19). Photos and logos are in public/bygg/.
  * Copy tightened by Sol 2026-12-29 (plain wording; client claims kept, see STATUS Needs Kay 42c).
  * To change the page, edit this file.
  */
@@ -23,7 +23,7 @@ export const BYGG = {
 		},
 		{
 			slug: "takrenovering-och-reparation",
-			title: "Takrenovering & Reparation",
+			title: "Takrenovering & reparation",
 			text: "Vi renoverar och reparerar tak. Arbetet omfattar läckagekontroll, byte av skadade takpannor och förstärkning av takkonstruktionen.",
 			image: { src: "/bygg/takrenovering.jpg", alt: "En takläggare med hjälm skruvar fast takpannor på läkten med en skruvdragare", width: 2000, height: 1355 },
 		},

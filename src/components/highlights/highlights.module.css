@@ -18,7 +18,6 @@
 .worldHead { composes: worldHead from "./page-theme.module.css"; }
 .kicker { composes: kicker from "./page-theme.module.css"; }
 .card { composes: card from "./page-theme.module.css"; }
-.num { composes: num from "./page-theme.module.css"; }
 .contact { composes: contact from "./page-theme.module.css"; }
 .contactGrid { composes: contactGrid from "./page-theme.module.css"; }
 .form { composes: form from "./page-theme.module.css"; }

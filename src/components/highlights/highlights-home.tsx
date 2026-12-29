@@ -130,7 +130,7 @@ export async function HighlightsHome() {
 	)
 		.filter((w) => w.has > 0)
 		.map(({ has: _has, whenEmpty: _whenEmpty, ...w }) => ({ ...w, count: Math.max(w.count, _has) }));
-	const W = Object.fromEntries(worlds.map((w, i) => [w.id, { ...w, n: String(i + 1).padStart(2, "0") }])) as Partial<Record<WorldId, World & { n: string }>>;
+	const W = Object.fromEntries(worlds.map((w) => [w.id, w])) as Partial<Record<WorldId, World>>;
 
 	/* ------------------------- Graph: hubs + tiles ------------------------- */
 
@@ -282,7 +282,6 @@ export async function HighlightsHome() {
 	// What you see when you zoom into a Highlight.
 	const worldInfo: WorldInfo[] = worlds.map((w) => ({
 		id: w.id,
-		n: W[w.id]!.n,
 		label: w.label,
 		sub: w.sub,
 		color: w.color,
@@ -321,8 +320,8 @@ export async function HighlightsHome() {
 		return (
 			<div className={styles.worldHead}>
 				<div>
-					{/* Skipped when the heading already is the name ("Project Taho", "Merkado PH Digital"). */}
-					{(HOME.sections[id as keyof typeof HOME.sections] as { heading?: string } | undefined)?.heading?.replace(/\*/g, "") !== w.label && (
+					{/* Off where the heading already is the name ("Project Taho", "Merkado PH Digital"); see `kicker: false` in home-content.ts. */}
+					{(HOME.sections[id as keyof typeof HOME.sections] as { kicker?: boolean } | undefined)?.kicker !== false && (
 						<span className={`${styles.kicker} ${styles.mono}`}>{w.label}</span>
 					)}
 					<h2 id={`${id}-title`} tabIndex={-1}>
@@ -442,7 +441,7 @@ export async function HighlightsHome() {
 										<article
 											key={b.id}
 											className={`${styles.post} ${styles.card} ${i === 0 ? styles.feature : ""}`}
-																						data-key={`blog-${b.slug}`}
+											data-key={`blog-${b.slug}`}
 											data-cat={cat ? cap(cat) : ""}
 										>
 											{cover(b.cover_image_url, b.cover_image_alt || "", i === 0 ? "(max-width: 1000px) 100vw, 640px" : "(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 420px", glyph(b.title), i)}
@@ -603,7 +602,6 @@ export async function HighlightsHome() {
 							)}
 							<div className={styles.services}>
 								<article className={`${styles.service} ${styles.card}`} data-key="tahooo-menu">
-									<span className={`${styles.num} ${styles.mono}`}>01</span>
 									<h3>
 										<Link href="/tahooo#smaker" className={styles.stretch}>
 											{TAHOOO.flavoursIntro.title.en}
@@ -617,7 +615,6 @@ export async function HighlightsHome() {
 									</ul>
 								</article>
 								<article className={`${styles.service} ${styles.card}`} data-key="tahooo-book">
-									<span className={`${styles.num} ${styles.mono}`}>02</span>
 									<h3>
 										<Link href="/tahooo#boka" className={styles.stretch}>
 											{HOME.sections.tahooo.bookCard}

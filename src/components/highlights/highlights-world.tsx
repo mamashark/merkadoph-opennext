@@ -43,7 +43,6 @@ export type WorldGroup = {
 /** A Highlight (category) as shown when you zoom into it. */
 export type WorldInfo = {
 	id: string;
-	n: string;
 	label: string;
 	sub: string;
 	color: ConstellationColor;

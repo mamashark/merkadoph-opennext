@@ -126,7 +126,6 @@ export function DigitalPage() {
 											</span>
 										</div>
 										<h3 id={`${s.slug}-title`}>{s.title}</h3>
-										<p className={styles.tagline}>{s.tagline}</p>
 										<p>{s.text}</p>
 										<ul className={styles.includes} aria-label={`${s.title}: what's included`}>
 											{s.includes.map((x) => (

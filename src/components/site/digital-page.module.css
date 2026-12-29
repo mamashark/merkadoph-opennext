@@ -133,11 +133,6 @@
 	letter-spacing: -0.025em;
 	line-height: 1.05;
 }
-.tagline {
-	margin: 0;
-	font-size: 15px;
-	color: var(--ink-2);
-}
 .service p {
 	margin: 0;
 	color: var(--ink-2);

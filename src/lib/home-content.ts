@@ -44,7 +44,7 @@ export const HOME = {
 		greeting: { tl: "Mabuhay!", sv: "Välkommen", rest: "to Merkado PH." },
 		/** The big heading, the page's h1; *word* is highlighted. */
 		tagline: "Everything *Filipino*, from Gothenburg and beyond.",
-		body: "What began as a Filipino grocery store in 2023 has evolved into something more. A space where our culture lives on, stories are shared, connections are strengthened, and the Filipino spirit continues to be celebrated. A new chapter, the same heart.",
+		body: "Merkado PH opened in Gothenburg in 2023 as a Filipino grocery store. The shop has since moved to PH Asian Market. Here we share stories, events and community news about Filipino life in Gothenburg.",
 		stats: {
 			founded: { label: "Merkado PH founded in Gothenburg", value: "2023" },
 			stories: "Stories about Filipino culture",
@@ -54,10 +54,10 @@ export const HOME = {
 
 	/** The section for each Highlight further down the page: its heading and the line under it. */
 	sections: {
-		blogs: { heading: "Stories we *carry*", body: "The flavours, traditions and memories that connect us to home, wherever we may be." },
+		blogs: { heading: "Stories we *carry*", body: "Stories about Filipino food, traditions and memories, written by our community." },
 		events: {
 			heading: "What’s up! Ano’ng *ganap*?",
-			body: "Discover markets, cultural gatherings and opportunities to meet our community.",
+			body: "Markets and cultural gatherings where you can meet the community.",
 			/** Shown instead when no events are coming up. */
 			bodyNoUpcoming: "No events coming up right now. These are our most recent ones; follow the Bulletin Board for news.",
 		},

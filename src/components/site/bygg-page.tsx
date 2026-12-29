@@ -12,7 +12,6 @@ import hl from "@/components/highlights/page-theme.module.css";
 import styles from "./bygg-page.module.css";
 
 const b = BUSINESSES.bygg;
-const pad = (n: number) => String(n).padStart(2, "0");
 /** The Bygg Highlight's colour on the homepage, as this page's accent. */
 const accent = { "--c": "var(--orange)", "--c-fill": "var(--orange-fill)" } as React.CSSProperties;
 
@@ -68,7 +67,7 @@ export function ByggPage() {
 						<p className={styles.lede}>{BYGG.metaDescription}</p>
 						<div className={styles.heroActions}>
 							<a href="#kontakt" className={`${hl.btn} ${hl.btnSolid}`}>
-								Boka kostnadsfri konsultation
+								Kontakta oss
 							</a>
 							<a href="#tjanster" className={hl.btn}>
 								{BYGG.servicesHeading} ↓
@@ -108,20 +107,18 @@ export function ByggPage() {
 					<div className={hl.wrap}>
 						<div className={hl.worldHead}>
 							<div>
-								<span className={`${hl.kicker} ${hl.mono}`}>01 · Tjänster</span>
 								<h2 id="bygg-services">
-									Våra <em className={hl.long}>Takläggnings&shy;tjänster</em>
+									Våra <em className={hl.long}>takläggnings&shy;tjänster</em>
 								</h2>
 							</div>
 						</div>
 						<div className={styles.rows}>
-							{BYGG.services.map((s, i) => (
+							{BYGG.services.map((s) => (
 								<article key={s.slug} id={s.slug} className={`${hl.card} ${styles.row}`}>
 									<div className={styles.rowImg}>
 										<Image src={s.image.src} alt={s.image.alt} fill sizes="(max-width: 760px) 100vw, 640px" />
 									</div>
 									<div className={styles.rowText}>
-										<span className={`${hl.num} ${hl.mono}`}>{pad(i + 1)}</span>
 										<h3>{s.title}</h3>
 										<p>{s.text}</p>
 									</div>
@@ -136,16 +133,14 @@ export function ByggPage() {
 					<div className={hl.wrap}>
 						<div className={hl.worldHead}>
 							<div>
-								<span className={`${hl.kicker} ${hl.mono}`}>02 · Varför oss</span>
 								<h2 id="bygg-why">
-									Varför Välja <em>Merkado PH?</em>
+									Varför välja <em>Merkado PH?</em>
 								</h2>
 							</div>
 						</div>
 						<ul className={styles.reasons}>
-							{BYGG.reasons.map((r, i) => (
+							{BYGG.reasons.map((r) => (
 								<li key={r.title} className={`${hl.card} ${styles.reason}`}>
-									<span className={`${hl.num} ${hl.mono}`}>{pad(i + 1)}</span>
 									<h3>{r.title}</h3>
 									<p>{r.text}</p>
 								</li>
@@ -160,7 +155,7 @@ export function ByggPage() {
 						<div>
 							<p className={hl.eyebrow}>Kontakta oss</p>
 							<h2 id="bygg-contact">
-								Redo att starta ditt <em>byggprojekt?</em>
+								Berätta vad du <em>behöver hjälp med</em>
 							</h2>
 							<p className={hl.aboutLede}>{BYGG.cta.text}</p>
 							<ul className={styles.reach}>

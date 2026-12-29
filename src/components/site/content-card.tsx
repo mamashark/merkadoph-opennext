@@ -83,12 +83,12 @@ export function Pill({ children, tone = "light" }: { children: React.ReactNode; 
 	);
 }
 
-/** Page heading: a section-coloured kicker with its square mark, a big display title and a short intro. */
-export function PageIntro({ eyebrow, title, description, children }: { eyebrow: string; title: string; description: string; children?: React.ReactNode }) {
+/** Page heading: an optional section-coloured kicker with its square mark, a big display title and a short intro. */
+export function PageIntro({ eyebrow, title, description, children }: { eyebrow?: string; title: string; description: string; children?: React.ReactNode }) {
 	return (
 		<header className="mb-10 max-w-3xl">
-			<p className="kicker-mark font-label text-xs font-medium tracking-[0.14em] text-accent uppercase">{eyebrow}</p>
-			<h1 className="mt-4 font-display text-[clamp(2.5rem,7vw,4.75rem)] leading-[0.95] font-bold tracking-tight text-balance hyphens-auto text-site-ink [overflow-wrap:break-word]">{title}</h1>
+			{eyebrow && <p className="kicker-mark mb-4 font-label text-xs font-medium tracking-[0.14em] text-accent uppercase">{eyebrow}</p>}
+			<h1 className="font-display text-[clamp(2.5rem,7vw,4.75rem)] leading-[0.95] font-bold tracking-tight text-balance hyphens-auto text-site-ink [overflow-wrap:break-word]">{title}</h1>
 			<p className="mt-5 max-w-2xl text-lg text-site-ink-2">{description}</p>
 			{children}
 		</header>

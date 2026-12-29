@@ -43,7 +43,6 @@ export type WorldGroup = {
 /** A Highlight (category) as shown when you zoom into it. */
 export type WorldInfo = {
 	id: string;
-	n: string;
 	label: string;
 	sub: string;
 	color: ConstellationColor;
@@ -365,7 +364,7 @@ export function HighlightsWorld({ world, entry, group, leaving, instant, anchor,
 						↖ All highlights
 					</button>
 					<p className={`${styles.kicker} ${styles.mono}`}>
-						{world.n} · Highlight
+						Highlight
 					</p>
 					<h2 id="world-title" ref={titleRef} tabIndex={-1}>
 						{world.label}

@@ -84,11 +84,9 @@ export function DigitalPage() {
 							</a>
 						</div>
 						<ul className={styles.jump} aria-label={DIGITAL.servicesHeading}>
-							{DIGITAL.services.map((s, i) => (
+							{DIGITAL.services.map((s) => (
 								<li key={s.slug}>
-									<a href={`#${s.slug}`}>
-										<span className={hl.mono}>{pad(i + 1)}</span> {s.title}
-									</a>
+									<a href={`#${s.slug}`}>{s.title}</a>
 								</li>
 							))}
 						</ul>
@@ -111,14 +109,14 @@ export function DigitalPage() {
 					<div className={hl.wrap}>
 						<div className={hl.worldHead}>
 							<div>
-								<span className={`${hl.kicker} ${hl.mono}`}>01 · Services</span>
+								<span className={`${hl.kicker} ${hl.mono}`}>Services</span>
 								<h2 id="digital-services">
 									What we <em>do</em>
 								</h2>
 							</div>
 						</div>
 						<div className={styles.services}>
-							{DIGITAL.services.map((s, i) => {
+							{DIGITAL.services.map((s) => {
 								const Icon = ICONS[s.icon];
 								return (
 									<article key={s.slug} id={s.slug} className={`${hl.card} ${styles.service}`} aria-labelledby={`${s.slug}-title`}>
@@ -126,10 +124,8 @@ export function DigitalPage() {
 											<span className={styles.icon}>
 												<Icon aria-hidden />
 											</span>
-											<span className={`${hl.num} ${hl.mono}`}>{pad(i + 1)}</span>
 										</div>
 										<h3 id={`${s.slug}-title`}>{s.title}</h3>
-										<p className={styles.tagline}>{s.tagline}</p>
 										<p>{s.text}</p>
 										<ul className={styles.includes} aria-label={`${s.title}: what's included`}>
 											{s.includes.map((x) => (
@@ -148,7 +144,6 @@ export function DigitalPage() {
 					<div className={hl.wrap}>
 						<div className={hl.worldHead}>
 							<div>
-								<span className={`${hl.kicker} ${hl.mono}`}>02 · {DIGITAL.processHeading}</span>
 								<h2 id="digital-process">
 									Step by <em>step</em>
 								</h2>

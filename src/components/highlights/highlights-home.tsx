@@ -130,7 +130,7 @@ export async function HighlightsHome() {
 	)
 		.filter((w) => w.has > 0)
 		.map(({ has: _has, whenEmpty: _whenEmpty, ...w }) => ({ ...w, count: Math.max(w.count, _has) }));
-	const W = Object.fromEntries(worlds.map((w, i) => [w.id, { ...w, n: String(i + 1).padStart(2, "0") }])) as Partial<Record<WorldId, World & { n: string }>>;
+	const W = Object.fromEntries(worlds.map((w) => [w.id, w])) as Partial<Record<WorldId, World>>;
 
 	/* ------------------------- Graph: hubs + tiles ------------------------- */
 
@@ -282,7 +282,6 @@ export async function HighlightsHome() {
 	// What you see when you zoom into a Highlight.
 	const worldInfo: WorldInfo[] = worlds.map((w) => ({
 		id: w.id,
-		n: W[w.id]!.n,
 		label: w.label,
 		sub: w.sub,
 		color: w.color,
@@ -321,9 +320,10 @@ export async function HighlightsHome() {
 		return (
 			<div className={styles.worldHead}>
 				<div>
-					<span className={`${styles.kicker} ${styles.mono}`}>
-						{w.n} · {w.label}
-					</span>
+					{/* Off where the heading already is the name ("Project Taho", "Merkado PH Digital"); see `kicker: false` in home-content.ts. */}
+					{(HOME.sections[id as keyof typeof HOME.sections] as { kicker?: boolean } | undefined)?.kicker !== false && (
+						<span className={`${styles.kicker} ${styles.mono}`}>{w.label}</span>
+					)}
 					<h2 id={`${id}-title`} tabIndex={-1}>
 						{title}
 					</h2>
@@ -409,7 +409,6 @@ export async function HighlightsHome() {
 								{worlds.map((w) => (
 									<li key={w.id}>
 										<a href={`#${w.id}`} data-dive={w.id} style={style(w)}>
-											<span className={`${styles.indexNum} ${styles.mono}`}>{W[w.id]!.n}</span>
 											<span className={styles.indexTitle}>
 												<i aria-hidden="true" />
 												{w.label}
@@ -442,8 +441,6 @@ export async function HighlightsHome() {
 										<article
 											key={b.id}
 											className={`${styles.post} ${styles.card} ${i === 0 ? styles.feature : ""}`}
-											style={{ "--i": i } as React.CSSProperties}
-											data-reveal=""
 											data-key={`blog-${b.slug}`}
 											data-cat={cat ? cap(cat) : ""}
 										>
@@ -482,8 +479,8 @@ export async function HighlightsHome() {
 								live ? H.events.upcoming.allLabel : H.events.past.allLabel,
 							)}
 							<div className={styles.events}>
-								{events.slice(0, 4).map((e, i) => (
-									<article key={e.id} className={styles.event} style={{ "--i": i } as React.CSSProperties} data-reveal="" data-key={`event-${e.slug}`}>
+								{events.slice(0, 4).map((e) => (
+									<article key={e.id} className={styles.event} data-key={`event-${e.slug}`}>
 										<time className={styles.date} dateTime={e.starts_at}>
 											{formatDate(e.starts_at, { day: "numeric" })}
 											<small className={styles.mono}>{formatDate(e.starts_at, { month: "short", year: "numeric" })}</small>
@@ -518,10 +515,10 @@ export async function HighlightsHome() {
 								{impactYears
 									.slice(0, 4)
 									.reverse()
-									.map((y, i) => {
+									.map((y) => {
 										const list = ofYear(y);
 										return (
-											<article key={y} className={`${styles.year} ${styles.card}`} style={{ "--i": i } as React.CSSProperties} data-reveal="" data-key={`impact-year-${y}`}>
+											<article key={y} className={`${styles.year} ${styles.card}`} data-key={`impact-year-${y}`}>
 												<h3 className={styles.yearHead}>
 													<Link href={`/impact?year=${y}`}>
 														<b>{y}</b>
@@ -566,11 +563,10 @@ export async function HighlightsHome() {
 								)}
 								{list.length > 0 && (
 									<div className={styles.services} lang={b.lang === "en" ? undefined : b.lang}>
-										{list.slice(0, 4).map((s, i) => {
+										{list.slice(0, 4).map((s) => {
 											const chips = [s.price, ...s.tags.map(cap)].filter((c, j, a): c is string => !!c && a.indexOf(c) === j).slice(0, 3);
 											return (
-												<article key={s.id} className={`${styles.service} ${styles.card}`} style={{ "--i": i } as React.CSSProperties} data-reveal="" data-key={`service-${s.slug}`}>
-													<span className={`${styles.num} ${styles.mono}`}>{String(i + 1).padStart(2, "0")}</span>
+												<article key={s.id} className={`${styles.service} ${styles.card}`} data-key={`service-${s.slug}`}>
 													<h3>
 														<Link href={s.href} className={styles.stretch}>
 															{s.title}
@@ -606,7 +602,6 @@ export async function HighlightsHome() {
 							)}
 							<div className={styles.services}>
 								<article className={`${styles.service} ${styles.card}`} data-key="tahooo-menu">
-									<span className={`${styles.num} ${styles.mono}`}>01</span>
 									<h3>
 										<Link href="/tahooo#smaker" className={styles.stretch}>
 											{TAHOOO.flavoursIntro.title.en}
@@ -620,7 +615,6 @@ export async function HighlightsHome() {
 									</ul>
 								</article>
 								<article className={`${styles.service} ${styles.card}`} data-key="tahooo-book">
-									<span className={`${styles.num} ${styles.mono}`}>02</span>
 									<h3>
 										<Link href="/tahooo#boka" className={styles.stretch}>
 											{HOME.sections.tahooo.bookCard}
@@ -650,8 +644,8 @@ export async function HighlightsHome() {
 							)}
 							{notices.length > 0 && (
 								<div className={styles.notices}>
-									{notices.slice(0, 3).map((b, i) => (
-										<article key={b.id} className={`${styles.notice} ${styles.card}`} style={{ "--i": i } as React.CSSProperties} data-reveal="" data-key={`notice-${b.slug}`}>
+									{notices.slice(0, 3).map((b) => (
+										<article key={b.id} className={`${styles.notice} ${styles.card}`} data-key={`notice-${b.slug}`}>
 											<div className={`${styles.src} ${styles.mono}`}>
 												<span>{issuedBy(b)}</span>
 												{b.published_at && <time dateTime={b.published_at}>{formatDate(b.published_at, { month: "short", year: "numeric" })}</time>}
@@ -671,7 +665,7 @@ export async function HighlightsHome() {
 								<div className={styles.promos}>
 									{(() => {
 										const card = (p: PromotionSummary, i: number) => (
-											<article key={p.id} className={styles.promo} style={{ "--i": i } as React.CSSProperties} data-reveal="" data-key={`promo-offer-${p.slug}`}>
+											<article key={p.id} className={styles.promo} data-key={`promo-offer-${p.slug}`}>
 												{cover(p.cover_image_url, p.cover_image_alt || "", i === 0 ? "(max-width: 860px) 100vw, 760px" : "(max-width: 860px) 100vw, 540px", undefined, i + 1)}
 												<span className={styles.scrim} aria-hidden="true" />
 												<span className={`${styles.promoKicker} ${styles.mono}`}>{p.discount_label || L.offer}</span>

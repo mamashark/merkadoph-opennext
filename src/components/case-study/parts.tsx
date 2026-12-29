@@ -3,13 +3,10 @@ import type { ReactNode } from "react";
 
 export const LABEL = "font-label text-xs font-medium tracking-[0.14em] uppercase";
 
-export function Section({ id, n, title, intro, children }: { id: string; n: number; title: string; intro?: string; children: ReactNode }) {
+export function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: ReactNode }) {
 	return (
 		<section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24 border-t border-site-line pt-10 sm:pt-14">
-			<p className={`${LABEL} text-accent`} aria-hidden>
-				{String(n).padStart(2, "0")}
-			</p>
-			<h2 id={`${id}-h`} className="mt-3 font-display text-3xl leading-tight font-bold tracking-tight text-balance text-site-ink sm:text-4xl">
+			<h2 id={`${id}-h`} className="font-display text-3xl leading-tight font-bold tracking-tight text-balance text-site-ink sm:text-4xl">
 				{title}
 			</h2>
 			{intro && <p className="mt-3 max-w-2xl text-site-ink-2">{intro}</p>}

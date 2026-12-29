@@ -115,7 +115,7 @@ export default async function CaseStudyPage() {
 			</p>
 
 			<div className="mt-14 space-y-16 sm:space-y-20">
-				<Section id="goals" n={1} title="Why it was rebuilt">
+				<Section id="goals" title="Why it was rebuilt">
 					<ul className="grid gap-6 sm:grid-cols-2">
 						{cs.goals.map((g) => (
 							<li key={g.title} className="border-t-2 border-site-ink pt-3">
@@ -126,7 +126,7 @@ export default async function CaseStudyPage() {
 					</ul>
 				</Section>
 
-				<Section id="directory" n={2} title="What it does" intro={cs.directoryIntro}>
+				<Section id="directory" title="What it does" intro={cs.directoryIntro}>
 					<nav aria-label="Feature categories" className="cs-noprint mb-8">
 						<ul className="flex flex-wrap gap-2">
 							{CATEGORY_IDS.filter((c) => FEATURES.some((f) => f.category === c)).map((c) => (
@@ -204,7 +204,7 @@ export default async function CaseStudyPage() {
 					</div>
 				</Section>
 
-				<Section id="how-it-works" n={3} title="How it works" intro="A request travels top to bottom. Most pages are answered from the cache at the edge and never touch the database.">
+				<Section id="how-it-works" title="How it works" intro="A request travels top to bottom. Most pages are answered from the cache at the edge and never touch the database.">
 					<ol className="max-w-3xl border-l-2 border-accent">
 						{cs.architecture.map((a) => (
 							<li key={a.title} className="relative py-3 pl-6">
@@ -216,7 +216,7 @@ export default async function CaseStudyPage() {
 					</ol>
 				</Section>
 
-				<Section id="decisions" n={4} title="Key decisions" intro="Each choice, the reason for it and the trade-off accepted.">
+				<Section id="decisions" title="Key decisions" intro="Each choice, the reason for it and the trade-off accepted.">
 					<div className="grid gap-5 lg:grid-cols-2">
 						{cs.decisions.map((d) => (
 							<article key={d.id} id={`decision-${d.id}`} className="scroll-mt-24 border border-site-line bg-site-surface p-5 sm:p-6">
@@ -233,13 +233,13 @@ export default async function CaseStudyPage() {
 					</div>
 				</Section>
 
-				<Section id="challenges" n={5} title="Challenges and how they were solved" intro="Real problems from the project log, with the cause, the fix and what came of it.">
+				<Section id="challenges" title="Challenges and how they were solved" intro="Real problems from the project log, with the cause, the fix and what came of it.">
 					<ol className="space-y-5">
-						{cs.challenges.map((c, i) => (
+						{cs.challenges.map((c) => (
 							<li key={c.id}>
 								<article id={`challenge-${c.id}`} className="scroll-mt-24 border border-site-line bg-site-surface p-5 sm:p-7">
 									<p className={`${LABEL} text-site-muted`}>
-										<span className="text-accent">{String(i + 1).padStart(2, "0")}</span> · {c.area}
+										{c.area}
 									</p>
 									<h3 className="mt-2 font-display text-xl leading-snug font-bold text-site-ink sm:text-2xl">{c.title}</h3>
 									<dl className="mt-4 max-w-3xl space-y-3">
@@ -256,7 +256,7 @@ export default async function CaseStudyPage() {
 					</ol>
 				</Section>
 
-				<Section id="skills" n={6} title="Skills this shows" intro="Each skill links to the feature page that proves it.">
+				<Section id="skills" title="Skills this shows" intro="Each skill links to the feature page that proves it.">
 					<ul className="grid gap-5 sm:grid-cols-2">
 						{skills.map((k) => (
 							<li key={k.id} id={`skill-${k.id}`} className="cs-card scroll-mt-24 border border-site-line bg-site-surface p-5">
@@ -278,7 +278,7 @@ export default async function CaseStudyPage() {
 					</ul>
 				</Section>
 
-				<Section id="results" n={7} title="Results" intro="Measured, not estimated. Lighthouse figures are the median of three runs.">
+				<Section id="results" title="Results" intro="Measured, not estimated. Lighthouse figures are the median of three runs.">
 					<dl className="grid border-t border-l border-site-line sm:grid-cols-2 lg:grid-cols-3">
 						{cs.results.map((r) => (
 							<div key={r.label} className="border-r border-b border-site-line bg-site-surface px-5 py-5">
@@ -291,7 +291,7 @@ export default async function CaseStudyPage() {
 					</dl>
 				</Section>
 
-				<Section id="changelog" n={8} title="Changelog" intro="What changed and when, newest first, from the project log.">
+				<Section id="changelog" title="Changelog" intro="What changed and when, newest first, from the project log.">
 					<ol className="max-w-3xl border-l-2 border-site-line">
 						{changelog.map((c) => (
 							<li key={changelogKey(c)} className="cs-card relative py-3 pl-6">
@@ -315,7 +315,7 @@ export default async function CaseStudyPage() {
 					</ol>
 				</Section>
 
-				<Section id="next" n={9} title="What's next" intro="Being clear about what isn't finished yet.">
+				<Section id="next" title="What's next" intro="Being clear about what isn't finished yet.">
 					<ul className="max-w-3xl space-y-3">
 						{cs.next.map((item) => (
 							<li key={item} className="flex gap-3 text-site-ink-2">
@@ -326,7 +326,7 @@ export default async function CaseStudyPage() {
 					</ul>
 				</Section>
 
-				<Section id="contact" n={10} title={cs.cta.heading}>
+				<Section id="contact" title={cs.cta.heading}>
 					<p className="max-w-2xl text-site-ink-2">{cs.cta.body}</p>
 					<ul className="mt-5 flex flex-wrap gap-3">
 						<li>

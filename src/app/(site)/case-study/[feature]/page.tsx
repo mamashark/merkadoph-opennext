@@ -99,8 +99,6 @@ export default async function FeaturePage({ params }: PageProps<"/case-study/[fe
 	const challenges = (f.challenges ?? []).flatMap((id) => cs.challenges.filter((c) => c.id === id));
 	const decisions = (f.decisions ?? []).flatMap((id) => cs.decisions.filter((d) => d.id === id));
 	const articleImage = steps.flatMap((s) => s.shots).find((s) => s.viewport === "desktop" && s.mode === "light");
-	let n = 0;
-	const num = () => ++n;
 
 	return (
 		<main className="accent-case-study mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
@@ -139,7 +137,7 @@ export default async function FeaturePage({ params }: PageProps<"/case-study/[fe
 			</PageIntro>
 
 			<div className="space-y-16 sm:space-y-20">
-				<Section id="overview" n={num()} title="The problem and the solution">
+				<Section id="overview" title="The problem and the solution">
 					<dl className="max-w-3xl space-y-4">
 						{f.problem && <Row label="Problem">{f.problem}</Row>}
 						{f.solution && (
@@ -150,7 +148,7 @@ export default async function FeaturePage({ params }: PageProps<"/case-study/[fe
 					</dl>
 				</Section>
 
-				<Section id="walkthrough" n={num()} title="Walkthrough" intro="Step through the experience as a visitor sees it. The screenshots are real, taken from the site, and follow your light or dark setting.">
+				<Section id="walkthrough" title="Walkthrough" intro="Step through the experience as a visitor sees it. The screenshots are real, taken from the site, and follow your light or dark setting.">
 					<Walkthrough steps={steps.map((s) => ({ id: s.id, title: s.step }))}>
 						{steps.map((s, i) => (
 							<StepBody key={s.id} step={s} n={i + 1} total={steps.length} />
@@ -159,7 +157,7 @@ export default async function FeaturePage({ params }: PageProps<"/case-study/[fe
 				</Section>
 
 				{f.highlights && (
-					<Section id="highlights" n={num()} title="The seven Highlights" intro="Each Highlight, with its real name and line from the homepage, what feeds it and the rule that picks what appears.">
+					<Section id="highlights" title="The seven Highlights" intro="Each Highlight, with its real name and line from the homepage, what feeds it and the rule that picks what appears.">
 						<ul className="grid gap-5 lg:grid-cols-2">
 							{HIGHLIGHT_IDS.map((id) => {
 								const def = HIGHLIGHTS[id];
@@ -202,7 +200,7 @@ export default async function FeaturePage({ params }: PageProps<"/case-study/[fe
 				)}
 
 				{f.underTheHood && (
-					<Section id="under-the-hood" n={num()} title="Under the hood" intro="How it is built. File names are application source files; each note was checked against the code on the date shown.">
+					<Section id="under-the-hood" title="Under the hood" intro="How it is built. File names are application source files; each note was checked against the code on the date shown.">
 						<div className="max-w-3xl divide-y divide-site-line border border-site-line bg-site-surface">
 							{f.underTheHood.map((u) => (
 								<details key={u.label} className="p-4 sm:p-5">
@@ -223,7 +221,7 @@ export default async function FeaturePage({ params }: PageProps<"/case-study/[fe
 				)}
 
 				{(decisions.length > 0 || challenges.length > 0) && (
-					<Section id="related" n={num()} title="Decisions and challenges" intro="The matching entries on the main page.">
+					<Section id="related" title="Decisions and challenges" intro="The matching entries on the main page.">
 						<ul className="max-w-3xl space-y-3">
 							{decisions.map((d) => (
 								<li key={d.id}>
@@ -246,7 +244,7 @@ export default async function FeaturePage({ params }: PageProps<"/case-study/[fe
 				)}
 
 				{f.results && (
-					<Section id="results" n={num()} title="Results" intro="Measured, with the date. Phone figures are from emulated phones, not real devices.">
+					<Section id="results" title="Results" intro="Measured, with the date. Phone figures are from emulated phones, not real devices.">
 						<dl className="grid border-t border-l border-site-line sm:grid-cols-2 lg:grid-cols-3">
 							{f.results.map((r) => (
 								<div key={r.label} className="border-r border-b border-site-line bg-site-surface px-5 py-5">
@@ -263,7 +261,7 @@ export default async function FeaturePage({ params }: PageProps<"/case-study/[fe
 				)}
 
 				{f.future && f.future.length > 0 && (
-					<Section id="future" n={num()} title="What's next">
+					<Section id="future" title="What's next">
 						<ul className="max-w-3xl space-y-3">
 							{f.future.map((item) => (
 								<li key={item} className="flex gap-3 text-site-ink-2">

@@ -94,7 +94,7 @@ const phone = () => window.matchMedia(PHONE_QUERY).matches;
 /**
  * Homepage hero: the constellation (folded sun → categories → items). Hovering a category previews
  * its entries; clicking it "dives" into that section below, and "Back to highlights" climbs back out.
- * Also runs the page-wide bits: reveal-on-scroll, [data-dive] / [data-back] links, deep links (#blogs).
+ * Also runs the page-wide bits: [data-dive] / [data-back] links, deep links (#blogs).
  */
 export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) {
 	const router = useRouter();
@@ -142,7 +142,9 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 			try {
 				const left: LeftAt = { path, w: innerWidth, y: Math.round(scrollY), bands: bandsOf(root).map(contentHeight) };
 				sessionStorage.setItem(LEFT_KEY, JSON.stringify(left));
-			} catch {}
+			} catch {
+				// Storage can be blocked or full; restoring the scroll position is optional.
+			}
 		};
 		window.addEventListener("pagehide", save);
 		visitRef.current ??= visitKind();
@@ -150,7 +152,9 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 			let left: LeftAt | null = null;
 			try {
 				left = JSON.parse(sessionStorage.getItem(LEFT_KEY) ?? "null") as LeftAt | null;
-			} catch {}
+			} catch {
+				// Blocked storage or a bad saved value: start at the top.
+			}
 			const bands = bandsOf(root);
 			if (left && left.path === path && left.w === innerWidth && left.bands?.length === bands.length) {
 				bands.forEach((b, i) => b.style.setProperty("contain-intrinsic-block-size", `auto ${left.bands[i]}px`));
@@ -285,7 +289,6 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 		delete sec.dataset.arriving;
 		void sec.offsetWidth;
 		sec.dataset.arriving = "";
-		sec.querySelectorAll<HTMLElement>("[data-reveal]").forEach((r) => (r.dataset.in = ""));
 		setTimeout(() => delete sec.dataset.arriving, 1200);
 		if (!key) return;
 		const card = sec.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
@@ -652,19 +655,6 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 	useEffect(() => {
 		const root = stageRef.current?.closest<HTMLElement>(sel(styles.root));
 		if (!root) return;
-		root.dataset.js = "";
-
-		const io = new IntersectionObserver(
-			(entries) =>
-				entries.forEach((en) => {
-					if (!en.isIntersecting) return;
-					(en.target as HTMLElement).dataset.in = "";
-					io.unobserve(en.target);
-				}),
-			{ rootMargin: "0px 0px -10% 0px" },
-		);
-		root.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
-
 		const onClick = (e: MouseEvent) => {
 			if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 			const t = e.target as Element;
@@ -705,7 +695,7 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 		};
 		window.addEventListener("hashchange", onHash);
 
-		// Deep links (/#events) land with the section already revealed.
+		// Deep links (/#events) play the same arrival as a dive.
 		const deep = hashId(location.hash);
 		const sec = deep && hubs.some((h) => h.id === deep) ? document.getElementById(deep) : null;
 		if (sec) arrive(sec);
@@ -719,11 +709,9 @@ export function HighlightsStage({ hubs, items, chapter, label, worlds }: Props) 
 		}
 
 		return () => {
-			io.disconnect();
 			root.removeEventListener("click", onClick);
 			document.removeEventListener("click", onLink, true);
 			window.removeEventListener("hashchange", onHash);
-			delete root.dataset.js;
 		};
 	}, [hubs, worlds, dive, climb, arrive, setWorld]);
 

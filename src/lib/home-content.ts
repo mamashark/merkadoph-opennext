@@ -21,7 +21,7 @@ export const HOME = {
 	 * label = its name · sub = one-line description · allLabel = the "see everything" link · cta = the button in the zoomed-in panel.
 	 */
 	highlights: {
-		blogs: { label: "Blogs", sub: "Stories from Merkado PH and our community", allLabel: "All stories", cta: "Read the full story" },
+		blogs: { label: "Blogs", sub: "Stories from Merkado PH", allLabel: "All stories", cta: "Read the full story" },
 		/** Events have two versions: when events are coming up ("upcoming"), and when none are ("past"). */
 		events: {
 			label: "Events",
@@ -44,7 +44,7 @@ export const HOME = {
 		greeting: { tl: "Mabuhay!", sv: "Välkommen", rest: "to Merkado PH." },
 		/** The big heading, the page's h1; *word* is highlighted. */
 		tagline: "Everything *Filipino*, from Gothenburg and beyond.",
-		body: "What began as a Filipino grocery store in 2023 has evolved into something more. A space where our culture lives on, stories are shared, connections are strengthened, and the Filipino spirit continues to be celebrated. A new chapter, the same heart.",
+		body: "Merkado PH opened in Gothenburg in 2023 as a Filipino grocery store. The shop has since moved to PH Asian Market. Here we share stories, events and community news about Filipino life in Gothenburg.",
 		stats: {
 			founded: { label: "Merkado PH founded in Gothenburg", value: "2023" },
 			stories: "Stories about Filipino culture",
@@ -54,19 +54,19 @@ export const HOME = {
 
 	/** The section for each Highlight further down the page: its heading and the line under it. */
 	sections: {
-		blogs: { heading: "Stories we *carry*", body: "The flavours, traditions and memories that connect us to home, wherever we may be." },
+		blogs: { heading: "Stories we *carry*", body: "Stories about Filipino food, traditions and memories, from Merkado PH." },
 		events: {
 			heading: "What’s up! Ano’ng *ganap*?",
-			body: "Discover markets, cultural gatherings and opportunities to meet our community.",
+			body: "Markets and cultural gatherings where you can meet the community.",
 			/** Shown instead when no events are coming up. */
 			bodyNoUpcoming: "No events coming up right now. These are our most recent ones; follow the Bulletin Board for news.",
 		},
 		impact: { heading: "Beyond borders. Better *together*.", body: "Every year, the same community: the markets, Independence Day, our anniversaries and Tambayan Sessions, year by year." },
 		/** The Bygg and Digital lines under the heading come from bygg-content.ts (intro) and digital-content.ts (lede). */
-		bygg: { heading: "Merkado *Byggnadsavdelning*" },
-		digital: { heading: "Merkado PH *Digital*" },
+		bygg: { heading: "Merkado *Byggnadsavdelning*", kicker: false },
+		digital: { heading: "Merkado PH *Digital*", kicker: false },
 		/** The Taho line under the heading, the menu card and the booking steps come from tahooo-content.ts. */
-		tahooo: { heading: "Project *Taho*", bookCard: "Book the cart" },
+		tahooo: { heading: "Project *Taho*", kicker: false, bookCard: "Book the cart" },
 		bulletin: { heading: "Ano’ng latest na *chismis*?", body: "The good kind of chismis. Embassy updates, community announcements, opportunities and special offers from friends of Merkado PH." },
 	},
 

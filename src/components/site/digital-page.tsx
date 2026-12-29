@@ -84,11 +84,9 @@ export function DigitalPage() {
 							</a>
 						</div>
 						<ul className={styles.jump} aria-label={DIGITAL.servicesHeading}>
-							{DIGITAL.services.map((s, i) => (
+							{DIGITAL.services.map((s) => (
 								<li key={s.slug}>
-									<a href={`#${s.slug}`}>
-										<span className={hl.mono}>{pad(i + 1)}</span> {s.title}
-									</a>
+									<a href={`#${s.slug}`}>{s.title}</a>
 								</li>
 							))}
 						</ul>
@@ -118,7 +116,7 @@ export function DigitalPage() {
 							</div>
 						</div>
 						<div className={styles.services}>
-							{DIGITAL.services.map((s, i) => {
+							{DIGITAL.services.map((s) => {
 								const Icon = ICONS[s.icon];
 								return (
 									<article key={s.slug} id={s.slug} className={`${hl.card} ${styles.service}`} aria-labelledby={`${s.slug}-title`}>
@@ -126,7 +124,6 @@ export function DigitalPage() {
 											<span className={styles.icon}>
 												<Icon aria-hidden />
 											</span>
-											<span className={`${hl.num} ${hl.mono}`}>{pad(i + 1)}</span>
 										</div>
 										<h3 id={`${s.slug}-title`}>{s.title}</h3>
 										<p className={styles.tagline}>{s.tagline}</p>

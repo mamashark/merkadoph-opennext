@@ -33,13 +33,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 	const notice = notices[get("notice")];
 
 	return (
-		<main className="grid min-h-dvh bg-[#faf9f6] dark:bg-slate-950 lg:grid-cols-2">
-			<section className="relative hidden overflow-hidden bg-[#f4ebd9] lg:block" aria-hidden>
+		<main className="grid min-h-dvh bg-stone-50 dark:bg-slate-950 lg:grid-cols-2">
+			<section className="relative hidden overflow-hidden bg-stone-200 lg:block" aria-hidden>
 				<Image src="/underconstruction-site.jpg" alt="" fill fetchPriority="high" sizes="50vw" className="object-cover object-center" />
 				<div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/10 to-transparent" />
 				<div className="absolute inset-x-0 bottom-0 p-12 text-white">
-					<p className="text-sm font-medium uppercase tracking-widest text-teal-300">Merkado PH</p>
-					<p className="mt-2 max-w-md text-3xl font-semibold leading-tight">Manage your stories, media and team in one place.</p>
+					<p className="max-w-md text-3xl font-semibold leading-tight">Manage your stories, media and team in one place.</p>
 				</div>
 			</section>
 

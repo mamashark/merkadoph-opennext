@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BriefcaseBusiness, CalendarDays, FileText, Home, MessageCircle, TicketPercent } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, FileText, Home, MessageCircle, TicketPercent } from "lucide-react";
 
 const sections = [
 	{ href: "/services", label: "Services", hint: "Roofing, renovation & construction", icon: BriefcaseBusiness },
@@ -41,7 +41,7 @@ export function NotFoundContent() {
 			</div>
 
 			<nav aria-labelledby="nf-explore" className="relative mx-auto max-w-5xl px-4 pb-20 sm:px-6">
-				<h2 id="nf-explore" className="text-center text-sm font-semibold uppercase tracking-widest text-site-muted">
+				<h2 id="nf-explore" className="text-center font-display text-lg font-bold text-site-ink">
 					Or explore
 				</h2>
 				<ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -49,16 +49,13 @@ export function NotFoundContent() {
 						<li key={href}>
 							<Link
 								href={href}
-								className="group flex h-full items-start gap-3 border border-site-line bg-site-surface p-4 text-left transition-press hover:border-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+								className="flex h-full items-start gap-3 border border-site-line bg-site-surface p-4 text-left transition-press hover:border-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 							>
 								<span className="flex h-10 w-10 shrink-0 items-center justify-center bg-accent/12 text-accent">
 									<Icon className="h-5 w-5" aria-hidden />
 								</span>
 								<span className="min-w-0 flex-1">
-									<span className="flex items-center gap-1 font-display font-bold text-site-ink">
-										{label}
-										<ArrowRight className="h-3.5 w-3.5 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
-									</span>
+									<span className="block font-display font-bold text-site-ink">{label}</span>
 									<span className="mt-0.5 block text-sm text-site-muted">{hint}</span>
 								</span>
 							</Link>

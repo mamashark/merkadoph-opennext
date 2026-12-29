@@ -87,10 +87,6 @@
 	font-weight: 600;
 	text-decoration: none;
 }
-.jump a span {
-	font-size: 12px;
-	color: var(--c);
-}
 .jump a:hover,
 .jump a:focus-visible {
 	text-decoration: underline;

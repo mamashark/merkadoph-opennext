@@ -442,9 +442,7 @@ export async function HighlightsHome() {
 										<article
 											key={b.id}
 											className={`${styles.post} ${styles.card} ${i === 0 ? styles.feature : ""}`}
-											style={{ "--i": i } as React.CSSProperties}
-											data-reveal=""
-											data-key={`blog-${b.slug}`}
+																						data-key={`blog-${b.slug}`}
 											data-cat={cat ? cap(cat) : ""}
 										>
 											{cover(b.cover_image_url, b.cover_image_alt || "", i === 0 ? "(max-width: 1000px) 100vw, 640px" : "(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 420px", glyph(b.title), i)}
@@ -482,8 +480,8 @@ export async function HighlightsHome() {
 								live ? H.events.upcoming.allLabel : H.events.past.allLabel,
 							)}
 							<div className={styles.events}>
-								{events.slice(0, 4).map((e, i) => (
-									<article key={e.id} className={styles.event} style={{ "--i": i } as React.CSSProperties} data-reveal="" data-key={`event-${e.slug}`}>
+								{events.slice(0, 4).map((e) => (
+									<article key={e.id} className={styles.event} data-key={`event-${e.slug}`}>
 										<time className={styles.date} dateTime={e.starts_at}>
 											{formatDate(e.starts_at, { day: "numeric" })}
 											<small className={styles.mono}>{formatDate(e.starts_at, { month: "short", year: "numeric" })}</small>
@@ -518,10 +516,10 @@ export async function HighlightsHome() {
 								{impactYears
 									.slice(0, 4)
 									.reverse()
-									.map((y, i) => {
+									.map((y) => {
 										const list = ofYear(y);
 										return (
-											<article key={y} className={`${styles.year} ${styles.card}`} style={{ "--i": i } as React.CSSProperties} data-reveal="" data-key={`impact-year-${y}`}>
+											<article key={y} className={`${styles.year} ${styles.card}`} data-key={`impact-year-${y}`}>
 												<h3 className={styles.yearHead}>
 													<Link href={`/impact?year=${y}`}>
 														<b>{y}</b>
@@ -566,11 +564,10 @@ export async function HighlightsHome() {
 								)}
 								{list.length > 0 && (
 									<div className={styles.services} lang={b.lang === "en" ? undefined : b.lang}>
-										{list.slice(0, 4).map((s, i) => {
+										{list.slice(0, 4).map((s) => {
 											const chips = [s.price, ...s.tags.map(cap)].filter((c, j, a): c is string => !!c && a.indexOf(c) === j).slice(0, 3);
 											return (
-												<article key={s.id} className={`${styles.service} ${styles.card}`} style={{ "--i": i } as React.CSSProperties} data-reveal="" data-key={`service-${s.slug}`}>
-													<span className={`${styles.num} ${styles.mono}`}>{String(i + 1).padStart(2, "0")}</span>
+												<article key={s.id} className={`${styles.service} ${styles.card}`} data-key={`service-${s.slug}`}>
 													<h3>
 														<Link href={s.href} className={styles.stretch}>
 															{s.title}
@@ -650,8 +647,8 @@ export async function HighlightsHome() {
 							)}
 							{notices.length > 0 && (
 								<div className={styles.notices}>
-									{notices.slice(0, 3).map((b, i) => (
-										<article key={b.id} className={`${styles.notice} ${styles.card}`} style={{ "--i": i } as React.CSSProperties} data-reveal="" data-key={`notice-${b.slug}`}>
+									{notices.slice(0, 3).map((b) => (
+										<article key={b.id} className={`${styles.notice} ${styles.card}`} data-key={`notice-${b.slug}`}>
 											<div className={`${styles.src} ${styles.mono}`}>
 												<span>{issuedBy(b)}</span>
 												{b.published_at && <time dateTime={b.published_at}>{formatDate(b.published_at, { month: "short", year: "numeric" })}</time>}
@@ -671,7 +668,7 @@ export async function HighlightsHome() {
 								<div className={styles.promos}>
 									{(() => {
 										const card = (p: PromotionSummary, i: number) => (
-											<article key={p.id} className={styles.promo} style={{ "--i": i } as React.CSSProperties} data-reveal="" data-key={`promo-offer-${p.slug}`}>
+											<article key={p.id} className={styles.promo} data-key={`promo-offer-${p.slug}`}>
 												{cover(p.cover_image_url, p.cover_image_alt || "", i === 0 ? "(max-width: 860px) 100vw, 760px" : "(max-width: 860px) 100vw, 540px", undefined, i + 1)}
 												<span className={styles.scrim} aria-hidden="true" />
 												<span className={`${styles.promoKicker} ${styles.mono}`}>{p.discount_label || L.offer}</span>

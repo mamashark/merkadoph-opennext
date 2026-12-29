@@ -289,6 +289,7 @@
 	position: relative;
 	background: var(--night-2);
 	border: 1px solid var(--line);
+	transition: border-color 0.3s;
 }
 .card:hover {
 	border-color: color-mix(in srgb, var(--c) 55%, transparent);

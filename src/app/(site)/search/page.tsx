@@ -136,7 +136,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 						</p>
 						{groups.map((g) => (
 							<section key={g.id} aria-labelledby={`r-${g.id}`} className="mt-8">
-								<h2 id={`r-${g.id}`} className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-site-ink-2">
+								<h2 id={`r-${g.id}`} className="flex items-center gap-2 font-display text-lg font-bold text-site-ink">
 									<span className={`h-3 w-3 ${g.swatch}`} aria-hidden />
 									{g.label}
 								</h2>

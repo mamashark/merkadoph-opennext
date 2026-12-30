@@ -30,6 +30,21 @@
 	width: 100%;
 	padding-bottom: clamp(36px, 6vw, 72px);
 }
+/* The kicker sits on the photo, so it gets a chip of the page sky behind it: the accent text then reads 4.5:1 or more
+   on any pixel of the photo, in light and dark, at every width (B74). 12 px, the site minimum. */
+.heroText .heroKicker {
+	width: fit-content;
+	max-width: 100%;
+	padding: 6px 10px;
+	font-size: 12px;
+	align-items: flex-start;
+	background: var(--night);
+}
+/* When the kicker wraps on phones, keep the square full size and level with the first line. */
+.heroText .heroKicker::before {
+	flex: none;
+	margin-top: calc((1lh - 10px) / 2);
+}
 .heroText h1 {
 	margin: 14px 0 0;
 	font-size: clamp(2.6rem, 8vw, 6rem);

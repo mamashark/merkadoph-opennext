@@ -8,6 +8,8 @@ export const BYGG = {
 	metaTitle: "Merkado Bygg- och Entreprenadtjänster i Västra Götaland",
 	metaDescription: "Bygg- och entreprenadtjänster med takläggning som specialitet, för bostäder och kommersiella fastigheter i Västra Götaland.",
 	hero: { src: "/bygg/hero.jpg", alt: "Röd fasad i falsad plåt ovanför ett rött tegeltak, mot blå himmel", width: 2000, height: 1333 },
+	// Phone crop of the hero (centre 1000 px of the original, 420 × 560, WebP): a phone shows about a third of the wide photo, so it needs far fewer bytes (B73).
+	heroMobile: { src: "/bygg/hero-mobile.webp" },
 	logo: { vertical: "/bygg/logo-vertical.svg", horizontal: "/bygg/logo-horizontal.png" },
 	slogan: "Din Byggare i Tiden!",
 	intro:

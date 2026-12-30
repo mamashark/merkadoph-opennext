@@ -30,6 +30,15 @@
 	width: 100%;
 	padding-bottom: clamp(36px, 6vw, 72px);
 }
+/* The kicker sits on the photo, so it gets a chip of the page sky behind it: the accent text then reads 4.5:1 or more
+   on any pixel of the photo, in light and dark, at every width (B74). 12 px, the site minimum. */
+.heroText .heroKicker {
+	width: fit-content;
+	max-width: 100%;
+	padding: 6px 10px;
+	font-size: 12px;
+	background: color-mix(in srgb, var(--night) 96%, transparent);
+}
 .heroText h1 {
 	margin: 14px 0 0;
 	font-size: clamp(2.6rem, 8vw, 6rem);

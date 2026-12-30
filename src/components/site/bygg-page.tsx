@@ -72,7 +72,7 @@ export function ByggPage() {
 							{/* eslint-disable-next-line @next/next/no-img-element -- small SVG logo */}
 							<img src={BYGG.logo.vertical} alt="" width={132} height={132} />
 						</span>
-						<p className={`${hl.kicker} ${hl.mono}`} style={{ marginTop: 22 }}>
+						<p className={`${hl.kicker} ${hl.mono} ${styles.heroKicker}`} style={{ marginTop: 22 }}>
 							{b.eyebrow} · Västra Götaland
 						</p>
 						<h1 id="bygg-title">{b.name}</h1>

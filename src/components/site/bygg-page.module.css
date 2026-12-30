@@ -35,10 +35,18 @@
 .heroText .heroKicker {
 	width: fit-content;
 	max-width: 100%;
-	padding: 6px 10px;
 	font-size: 12px;
+	/* Taller than the strip (text + 2 x 3px padding), so wrapped strips sit apart (the gap varies by browser; they may
+	   overlap slightly with user text-spacing overrides, which is harmless: each strip still covers its own text). */
+	line-height: 24px;
 	align-items: flex-start;
+}
+/* Highlighter strip: one strip per line, each exactly as wide as its text, so a wrapped kicker leaves no empty chip. */
+.heroText .heroKicker .kickerText {
+	padding: 3px 10px;
 	background: var(--night);
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
 }
 /* When the kicker wraps on phones, keep the square full size and level with the first line. */
 .heroText .heroKicker::before {
@@ -66,6 +74,10 @@
 	flex-wrap: wrap;
 	gap: 12px;
 	margin-top: 26px;
+}
+/* B75: hero buttons at 12 px (the shared .btn is 11 px; site-wide fix is B15). */
+.heroActions a {
+	font-size: 12px;
 }
 /* The logo has dark lettering: it sits on a light tile in dark mode. */
 .logoTile {

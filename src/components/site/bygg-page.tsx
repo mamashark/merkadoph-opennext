@@ -73,7 +73,13 @@ export function ByggPage() {
 							<img src={BYGG.logo.vertical} alt="" width={132} height={132} />
 						</span>
 						<p className={`${hl.kicker} ${hl.mono} ${styles.heroKicker}`} style={{ marginTop: 22 }}>
-							{b.eyebrow} · Västra Götaland
+							{/* The outer span is the flex item; the inner one stays inline so each wrapped line gets its own strip (B76). */}
+							<span>
+								<span className={styles.kickerText}>
+									{/* No-break space keeps the "·" at the end of a line, never at the start of the next. */}
+									{b.eyebrow}{"\u00a0"}· Västra Götaland
+								</span>
+							</span>
 						</p>
 						<h1 id="bygg-title">{b.name}</h1>
 						<p className={styles.lede}>{BYGG.metaDescription}</p>

@@ -95,7 +95,7 @@ export function ByggPage() {
 								<dd>9 m</dd>
 							</div>
 							<div>
-								<dt>Konsultation, kostnadsfri</dt>
+								<dt>Konsultation inom Göteborg med omnejd</dt>
 								<dd>0 kr</dd>
 							</div>
 						</dl>

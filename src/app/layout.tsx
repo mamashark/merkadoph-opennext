@@ -4,6 +4,7 @@ import "./globals.css";
 import { SITE_NAME, SITE_URL } from "@/lib/env";
 import { getSeoSettings } from "@/lib/site-settings";
 import { plexMono } from "@/components/constellation/fonts";
+import { consentPrepaintScript } from "@/lib/consent";
 
 /** Display text: logo text, headings, event date numbers, price tags. */
 const bricolage = Bricolage_Grotesque({
@@ -81,6 +82,12 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
+			<head>
+				{/* Hides the server copy of the consent banner before first paint when a choice is already saved (src/lib/consent.ts).
+				    Here, not in SiteShell: the root layout is never re-rendered on the client, so React never renders this script
+				    there (Arvid 2026-12-30). Constants only, no user data. */}
+				<script dangerouslySetInnerHTML={{ __html: consentPrepaintScript() }} />
+			</head>
 			<body className={`${atkinson.variable} ${bricolage.variable} ${plexMono.variable} ${geistMono.variable} antialiased`}>{children}</body>
 		</html>
 	);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CONSENT_CHANGE_EVENT, CONSENT_OPEN_EVENT, clearTrackingStorage, subscribeConsent, isGtmLoaded, loadGtm, readConsent, saveConsent, type ConsentChoice } from "@/lib/consent";
+import { CONSENT_BANNER_ID, CONSENT_CHANGE_EVENT, CONSENT_OPEN_EVENT, clearTrackingStorage, subscribeConsent, isGtmLoaded, loadGtm, readConsent, saveConsent, type ConsentChoice } from "@/lib/consent";
 
 const button =
 	"inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border border-site-ink px-4 font-label text-xs font-medium tracking-[0.1em] text-site-ink uppercase transition-press hover:bg-site-ink hover:text-site-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex-none";
@@ -14,10 +14,14 @@ const button =
  * never hidden behind it (WCAG 2.4.11).
  */
 export function ConsentBanner({ gtmId }: { gtmId: string }) {
-	// "unknown" on the server and during hydration: the banner only appears once the browser has read the choice.
+	// "unknown" on the server and during hydration. The banner is rendered then too, so first-time visitors get it in the
+	// server HTML and it paints with the page (Ally 2026-12-30: rendered after hydration it was the mobile homepage's
+	// largest paint, 3.4 s). For a returning visitor, consentPrepaintScript() hides it (data-pending) until React has
+	// read the saved choice and removed it, so it never flashes.
 	const choice = useSyncExternalStore(subscribeConsent, readConsent, () => "unknown" as const);
 	const [reopened, setReopened] = useState(false);
-	const open = choice === null || reopened;
+	const pending = choice === "unknown";
+	const open = choice === null || pending || reopened;
 	const ref = useRef<HTMLElement>(null);
 	// Set when the footer button reopened the banner: focus moves into it, and back to the button when it closes.
 	const returnTo = useRef<HTMLElement | null>(null);
@@ -100,6 +104,8 @@ export function ConsentBanner({ gtmId }: { gtmId: string }) {
 	return (
 		<section
 			ref={ref}
+			id={CONSENT_BANNER_ID}
+			data-pending={pending ? "" : undefined}
 			tabIndex={-1}
 			aria-labelledby="consent-title"
 			className="fixed inset-x-0 bottom-0 z-40 max-h-[50vh] overflow-y-auto border-t border-site-line-2 bg-site-surface text-site-ink outline-none print:hidden"

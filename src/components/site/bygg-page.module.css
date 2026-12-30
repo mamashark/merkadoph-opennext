@@ -37,7 +37,13 @@
 	max-width: 100%;
 	padding: 6px 10px;
 	font-size: 12px;
-	background: color-mix(in srgb, var(--night) 96%, transparent);
+	align-items: flex-start;
+	background: var(--night);
+}
+/* When the kicker wraps on phones, keep the square full size and level with the first line. */
+.heroText .heroKicker::before {
+	flex: none;
+	margin-top: calc((1lh - 10px) / 2);
 }
 .heroText h1 {
 	margin: 14px 0 0;

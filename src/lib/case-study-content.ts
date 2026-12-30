@@ -18,7 +18,7 @@ export const caseStudy = {
 	/** ISO date of the last content update, shown on the page. */
 	/** ISO date the page was first published (structured data). */
 	published: "2026-11-25",
-	updated: "2026-12-29",
+	updated: "2026-12-30",
 	title: "Behind the Build: how merkadoph.se was made",
 	description:
 		"Behind the Build: the features, decisions, problems solved and skills behind merkadoph.se, a community site on Next.js, Cloudflare and Supabase.",
@@ -96,7 +96,7 @@ export const caseStudy = {
 			area: "Privacy",
 			title: "Google Analytics and Hotjar, loaded only after consent",
 			why: "At launch the site used only cookieless counts, with no banner. To improve the site with data, it now also needs conversion events, a funnel for the contact form, an A/B test, session recordings and a short visitor survey. These come through Google Tag Manager, but Tag Manager isn't loaded at all until a visitor clicks \"Allow statistics\": nothing is sent to Google or Hotjar before that choice, and saying no is just as easy. The site sends its own named events (form started, message sent, form error, a story opened), and spam never counts as a message. Withdrawing consent deletes the stored cookies. Hotjar recordings hide everything typed into forms.",
-			tradeoff: "Analytics and recordings only cover visitors who say yes. The cookieless counts stay, so total traffic is still known. The banner also became the largest element painted on phones, which cost a few points of mobile performance.",
+			tradeoff: "Analytics and recordings only cover visitors who say yes. The cookieless counts stay, so total traffic is still known. After Allow, the tags cost about two points of mobile performance; visitors who decline pay nothing.",
 		},
 		{
 			id: "webp-in-browser",
@@ -222,12 +222,21 @@ export const caseStudy = {
 			fix: "Published the version with the tags. The site's code didn't change.",
 			result: "Checked on the live site with a fresh browser: no requests before consent, and after it the analytics hit, the recording and the visitor survey, with no security-policy errors. The lesson: check what is actually served, not what the editor shows.",
 		},
+		{
+			id: "banner-largest-paint",
+			area: "Performance",
+			title: "The cookie banner slowed the first view on phones",
+			problem: "I measured the analytics release on the live site in every consent state. Visitors who declined scored the same as before, but a first visit with the banner scored 92 on the mobile homepage: the largest paint went from 1.4 to 3.4 seconds, and the largest element was the banner's text.",
+			cause: "The banner only appeared after the page's JavaScript had loaded, because only the browser knows whether a choice was saved. On a phone its text is the biggest block on screen, so its late arrival became the largest paint.",
+			fix: "The banner is now part of the page the server sends, and a tiny script hides it before anything is drawn for visitors who already chose, the same trick sites use to avoid a dark-mode flash. My first version still failed in two of three runs, because the banner sat at the end of the page and waited for the JavaScript; moving it to the top of the page fixed that.",
+			result: "Live: the first visit scores 100 again, with the largest paint at 1.25 seconds, and returning visitors never see the banner, not even for a frame. The lesson: measure every state a visitor can be in, and measure again after the fix.",
+		},
 	] satisfies Challenge[],
 
 	results: [
 		{ label: "Lighthouse, desktop homepage", value: "100 / 100 / 100 / 100" },
 		{ label: "Lighthouse, mobile homepage (live site)", value: "90 performance, 100 accessibility" },
-		{ label: "Automated end-to-end tests", value: "154, run in CI on pushes to main and on pull requests" },
+		{ label: "Automated end-to-end tests", value: "165, run in CI on pushes to main and on pull requests" },
 		{ label: "Database tables with Row Level Security", value: "All 30" },
 		{ label: "Accessibility checks (axe, WCAG 2.2 AA)", value: "0 violations on 14 page types, light and dark" },
 		{ label: "Codebase", value: "About 27,000 lines of TypeScript" },
@@ -237,7 +246,7 @@ export const caseStudy = {
 		"Mobile performance to 100: the live site measured 75–90 on mobile after launch. Faster image loading on the list pages ships with this update; next come a faster first paint for the homepage's big title, a lighter stylesheet for public pages and a smaller JavaScript bundle.",
 		"A full test pass on real phones and with screen readers. Most phone testing so far is emulated.",
 		"Captions for videos with speech.",
-		"Read the first A/B test once it has enough visitors (several thousand views per version), and measure the consent banner's cost to mobile performance on the live site.",
+		"Read the first A/B test once it has enough visitors (several thousand views per version).",
 	],
 
 	process:

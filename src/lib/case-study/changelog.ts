@@ -6,6 +6,7 @@
 import type { ChangelogEntry } from "./types";
 
 export const CHANGELOG: ChangelogEntry[] = [
+	{ date: "2026-12-30", category: "Performance", text: "The cookie banner is now part of the page the server sends, so a first visit on a phone scores 100 again (largest paint 3.4 s down to 1.25 s), and visitors who already chose never see it flash." },
 	{ date: "2026-12-29", category: "New", text: "Google Analytics and Hotjar arrived through Tag Manager, loaded only after a visitor allows statistics, with named events for the contact form and the homepage, a short visitor survey and a first A/B test on the contact section's wording." },
 	{ date: "2026-12-23", category: "Infrastructure", text: "The Cloudflare adapter, Next.js and the build tools were updated. The adapter had been held back since a release that broke for logged-in visitors; this time the update was tested on the Cloudflare runtime with cookies first and checked live with cookies after release." },
 	{ date: "2026-12-23", category: "Performance", text: "Nine large PNG images from the old Shopify blog were converted to WebP at the same size: 7.2 MB down to 0.76 MB, and the one that had failed to resize now resizes in about half the time." },

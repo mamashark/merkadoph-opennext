@@ -83,6 +83,8 @@
 	font-size: 12px;
 	max-width: 100%;
 	overflow-wrap: anywhere;
+	/* Room between lines when a label wraps (shared .btn is 1); a one-line button keeps its 40 px height. */
+	line-height: 1.3;
 }
 /* The logo has dark lettering: it sits on a light tile in dark mode. */
 .logoTile {

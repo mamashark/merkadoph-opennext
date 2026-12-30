@@ -76,7 +76,7 @@ export function ByggPage() {
 							{/* The outer span is the flex item; the inner one stays inline so each wrapped line gets its own strip (B76). */}
 							<span>
 								<span className={styles.kickerText}>
-									{/* No-break space keeps the "·" at the end of a line, never at the start of the next. */}
+									{/* No-break space keeps the "·" at the end of a line at normal text size. With enlarged text, overflow-wrap may still break there (B77). */}
 									{b.eyebrow}{"\u00a0"}· Västra Götaland
 								</span>
 							</span>

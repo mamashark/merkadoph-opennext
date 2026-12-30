@@ -73,7 +73,11 @@ export function ByggPage() {
 							<img src={BYGG.logo.vertical} alt="" width={132} height={132} />
 						</span>
 						<p className={`${hl.kicker} ${hl.mono} ${styles.heroKicker}`} style={{ marginTop: 22 }}>
-							{b.eyebrow} · Västra Götaland
+							<span>
+								<span className={styles.kickerText}>
+									{b.eyebrow} · Västra Götaland
+								</span>
+							</span>
 						</p>
 						<h1 id="bygg-title">{b.name}</h1>
 						<p className={styles.lede}>{BYGG.metaDescription}</p>

@@ -12,12 +12,13 @@ import hl from "@/components/highlights/page-theme.module.css";
 import styles from "./bygg-page.module.css";
 
 const b = BUSINESSES.bygg;
-/** The Bygg Highlight's colour on the homepage, as this page's accent. */
 // Hero art direction (B73): phones (up to 480 px) get a small pre-cropped WebP; larger screens get the optimised full photo.
 const PHONE = "(max-width: 480px)";
-const NOT_PHONE = "(min-width: 481px)";
+// The exact complement of PHONE, so fractional widths (480.5 px when zoomed) still match one of them.
+const NOT_PHONE = "not all and (max-width: 480px)";
 const heroDesktop = getImageProps({ src: BYGG.hero.src, alt: BYGG.hero.alt, fill: true, sizes: "100vw", className: styles.heroImg }).props;
 
+/** The Bygg Highlight's colour on the homepage, as this page's accent. */
 const accent = { "--c": "var(--orange)", "--c-fill": "var(--orange-fill)" } as React.CSSProperties;
 
 export async function byggMetadata(): Promise<Metadata> {
@@ -61,11 +62,10 @@ export function ByggPage() {
 				<header className={styles.hero}>
 					{/* Preloads are per screen size, so a phone never fetches the large photo. */}
 					<link rel="preload" as="image" href={BYGG.heroMobile.src} media={PHONE} fetchPriority="high" />
-					<link rel="preload" as="image" imageSrcSet={heroDesktop.srcSet} imageSizes="100vw" media={NOT_PHONE} fetchPriority="high" />
+					<link rel="preload" as="image" href={heroDesktop.src} imageSrcSet={heroDesktop.srcSet} imageSizes="100vw" media={NOT_PHONE} fetchPriority="high" />
 					<picture>
 						<source media={PHONE} srcSet={BYGG.heroMobile.src} />
-						{/* eslint-disable-next-line jsx-a11y/alt-text -- art-directed <picture>; alt is set from the shared props */}
-						<img {...heroDesktop} loading="eager" fetchPriority="high" />
+						<img {...heroDesktop} alt={BYGG.hero.alt} loading="eager" fetchPriority="high" />
 					</picture>
 					<div className={`${hl.wrap} ${styles.heroText}`}>
 						<span className={styles.logoTile}>

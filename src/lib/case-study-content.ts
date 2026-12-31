@@ -238,7 +238,7 @@ export const caseStudy = {
 			problem: "A text-only change failed CI. The type checks, unit tests, build and all end-to-end tests passed; only the production dependency audit failed, although it had passed the day before.",
 			cause: "Two denial-of-service advisories had just been published for ws, a WebSocket library used by Cloudflare's local simulator. Even the newest Cloudflare tooling pinned the vulnerable version, so no upgrade could fix it.",
 			fix: "The project's existing npm override for ws was raised to the patched release, changing one lockfile entry. It was then run on the Cloudflare runtime, with and without cookies, before release.",
-			result: "The audit passes again and the site behaved the same on all 20 checked routes. The library only runs on the developer's machine, never in the live site, which is why the waiting text change could go out first.",
+			result: "The audit passes again and the site behaved the same on all 20 checked routes. The library only runs on the developer's machine, never in the live site, which is why the waiting text change could go out first. The smaller warnings left in the build tools were cleared the same day, after checking that the Cloudflare adapter uses nothing the newer versions removed, so the dependency scan now reports no known vulnerabilities.",
 		},
 	] satisfies Challenge[],
 

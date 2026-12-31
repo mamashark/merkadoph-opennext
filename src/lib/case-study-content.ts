@@ -18,7 +18,7 @@ export const caseStudy = {
 	/** ISO date of the last content update, shown on the page. */
 	/** ISO date the page was first published (structured data). */
 	published: "2026-11-25",
-	updated: "2026-12-30",
+	updated: "2026-12-31",
 	title: "Behind the Build: how merkadoph.se was made",
 	description:
 		"Behind the Build: the features, decisions, problems solved and skills behind merkadoph.se, a community site on Next.js, Cloudflare and Supabase.",
@@ -230,6 +230,15 @@ export const caseStudy = {
 			cause: "The banner only appeared after the page's JavaScript had loaded, because only the browser knows whether a choice was saved. On a phone its text is the biggest block on screen, so its late arrival became the largest paint.",
 			fix: "The banner is now part of the page the server sends, and a tiny script hides it before anything is drawn for visitors who already chose, the same trick sites use to avoid a dark-mode flash. The first version still failed in two of three runs, because the banner sat at the end of the page and waited for the JavaScript; moving it to the top of the page fixed that.",
 			result: "Live: the first visit scores 100 again, with the largest paint at 1.25 seconds, and returning visitors never see the banner, not even for a frame. The lesson: measure every state a visitor can be in, and measure again after the fix.",
+		},
+		{
+			id: "ws-advisory",
+			area: "Security",
+			title: "A new security advisory blocked every pull request",
+			problem: "A text-only change failed CI. The type checks, unit tests, build and all end-to-end tests passed; only the production dependency audit failed, although it had passed the day before.",
+			cause: "Two denial-of-service advisories had just been published for ws, a WebSocket library used by Cloudflare's local simulator. Even the newest Cloudflare tooling pinned the vulnerable version, so no upgrade could fix it.",
+			fix: "The project's existing npm override for ws was raised to the patched release, changing one lockfile entry. It was then run on the Cloudflare runtime, with and without cookies, before release.",
+			result: "The audit passes again and the site behaved the same on all 20 checked routes. The library only runs on the developer's machine, never in the live site, which is why the waiting text change could go out first.",
 		},
 	] satisfies Challenge[],
 

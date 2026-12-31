@@ -26,6 +26,7 @@ const eslintConfig = defineConfig([
 		".wrangler/**",
 		"cloudflare-env.d.ts",
 		"local/**",
+		".claude/worktrees/**", // local agent worktrees: full repo copies that made `eslint .` run out of memory
 		"public/**",
 		// Legacy shop module (local/guidelines.md section 8): switched off and not extended, see src/lib/shop-gate.ts.
 		// Only files that nothing outside the shop imports are skipped. Shop files that shared code uses

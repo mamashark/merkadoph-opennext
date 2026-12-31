@@ -23,7 +23,7 @@ export const caseStudy = {
 	description:
 		"Behind the Build: the features, decisions, problems solved and skills behind merkadoph.se, a community site on Next.js, Cloudflare and Supabase.",
 	intro:
-		"Merkado PH started as a Filipino grocery shop and community hub in Gothenburg. When the groceries moved to a partner store, the business needed a new home for everything else: community events, stories, a record of its community work and three smaller business lines. I designed and built this site to replace the old Shopify store. This is the behind-the-scenes: what the site does, why I chose each piece, what went wrong and how I fixed it.",
+		"Merkado PH started as a Filipino grocery shop and community hub in Gothenburg. When the groceries moved to a partner store, the business needed a new home for everything else: community events, stories, a record of its community work and three smaller business lines. Kay designed and built this site to replace the old Shopify store. This is the behind-the-scenes: what the site does, why Kay chose each piece, what went wrong and how Kay fixed it.",
 	directoryIntro:
 		"Every part of the site, grouped by what it is for. A feature with a walkthrough opens on its own page with screenshots and how it works; the others are listed here with their status.",
 	/** Contact block. LinkedIn is read from Admin → SEO (social links) by the page, never typed here. No CV link (Kay, 2026-12-01). */
@@ -82,7 +82,7 @@ export const caseStudy = {
 			area: "Security",
 			title: "Defence in depth",
 			why: "No single layer is trusted: the admin is checked again on the server for every page and action, the database refuses unpublished or private rows to the public, every input is validated, and forms and log-in are rate limited.",
-			tradeoff: "The strictest Content Security Policy would make every page render per request and switch off the cache. I chose a slightly looser policy, locked down everywhere else, and documented why.",
+			tradeoff: "The strictest Content Security Policy would make every page render per request and switch off the cache. Kay chose a slightly looser policy, locked down everywhere else, and documented why.",
 		},
 		{
 			id: "live-behind-a-gate",
@@ -173,7 +173,7 @@ export const caseStudy = {
 			area: "Testing",
 			title: "A small dependency update that broke the homepage",
 			problem: "A routine update of libraries within their allowed versions passed lint, type checks and the build, but several end-to-end browser tests on the homepage graph started failing.",
-			cause: "The same tests passed on the unchanged code, so the update was to blame. Comparing the old and new lockfiles narrowed it to a few packages, and rolling back the graph library (d3) by one patch release fixed every test. The new release marks itself as free of side effects, so the bundler could drop its animation module, which only registers itself when it is loaded; my graph code never imported it directly.",
+			cause: "The same tests passed on the unchanged code, so the update was to blame. Comparing the old and new lockfiles narrowed it to a few packages, and rolling back the graph library (d3) by one patch release fixed every test. The new release marks itself as free of side effects, so the bundler could drop its animation module, which only registers itself when it is loaded; the graph code never imported it directly.",
 			fix: "One explicit import of that module, so the bundler always keeps it, and the library back on its normal version range. The previously failing tests all pass.",
 			result: "Caught before anything went live, and fixed at the cause instead of by holding the library back.",
 		},
@@ -183,7 +183,7 @@ export const caseStudy = {
 			title: "A release that only broke for logged-in visitors",
 			problem: "Right after a release, every request that carried a cookie crashed with a Cloudflare error, including the admin. Requests without cookies worked, so the automated tests and the health checks after the deploy were all green.",
 			cause: "A small update of the Cloudflare adapter pulled in a new version of its shared core, whose request handling crashed on the cookie header. The tests ran the site on Node, not on Cloudflare's own runtime, and the checks after the deploy never sent a cookie.",
-			fix: "I rolled the live site back to the previous version the same evening, pinned the adapter to the last working version, checked it on the Cloudflare runtime with and without cookies, and released it again.",
+			fix: "Kay rolled the live site back to the previous version the same evening, pinned the adapter to the last working version, checked it on the Cloudflare runtime with and without cookies, and released it again.",
 			result: "Down for logged-in visitors for about ten minutes. Every dependency update is now run on the Cloudflare runtime and requested with a cookie before release, and the checks after each deploy send cookies too. A month later the adapter moved to a newer version the same way: tested on the Cloudflare runtime with cookies, then checked live with cookies right after release, with no errors.",
 		},
 		{
@@ -201,16 +201,16 @@ export const caseStudy = {
 			title: "The free database plan ran out of bandwidth",
 			problem: "The day after launch, the database host warned that the free plan's monthly bandwidth was used up more than twice over, and that the site's data would stop loading within three days. The database itself was tiny.",
 			cause: "The logs showed almost all of it was images. The image optimiser fetched the original photo again for each size it made, and local development did the same, about 1.8 GB a day. A long cache lifetime didn't help, because cached downloads still count towards that plan's bandwidth.",
-			fix: "I moved the media library to Cloudflare R2, which has no download fees, keeping every file's path so the links only needed a new prefix. The files were copied and checked first, the code was reviewed and released, and then one script updated the stored links, with a backup taken and every page's \"last updated\" date left as it was.",
+			fix: "Kay moved the media library to Cloudflare R2, which has no download fees, keeping every file's path so the links only needed a new prefix. The files were copied and checked first, the code was reviewed and released, and then one script updated the stored links, with a backup taken and every page's \"last updated\" date left as it was.",
 			result: "Image downloads from the database host fell from about 1.8 GB a day to almost nothing within the hour, with no downtime and no broken images.",
 		},
 		{
 			id: "oversized-pngs",
 			area: "Performance",
 			title: "One failed image, and nine oversized PNGs behind it",
-			problem: "A month after upgrading the hosting plan, I checked the error analytics. The CPU-limit errors had stopped completely, but there were three short bursts of other errors. The logs for the latest one showed a single image request that timed out while being resized.",
+			problem: "A month after upgrading the hosting plan, Kay checked the error analytics. The CPU-limit errors had stopped completely, but there were three short bursts of other errors. The logs for the latest one showed a single image request that timed out while being resized.",
 			cause: "It was a 2 MB PNG from the old Shopify blog. New uploads are converted to WebP in the browser, but images imported before that feature never were. A search of all stored content found nine such PNGs, linked 17 times from blog posts, events and Community Impact entries.",
-			fix: "I converted the nine images to WebP at their original size and compared each with its original before uploading. Then I backed up the affected entries, checked the change with a dry run and rewrote the links, leaving every entry's \"last updated\" date as it was. The originals are still stored, so the change can be undone.",
+			fix: "Kay converted the nine images to WebP at their original size and compared each with its original before uploading. Then Kay backed up the affected entries, checked the change with a dry run and rewrote the links, leaving every entry's \"last updated\" date as it was. The originals are still stored, so the change can be undone.",
 			result: "The nine images went from 7.2 MB to 0.76 MB. The one that failed now resizes to 191 KB in 0.8 seconds, down from 750 KB in 1.5 seconds. One lesson on the way: checking that a new file address was free made the CDN cache the \"not found\" answer for hours, so the files went up under addresses that had never been requested.",
 		},
 		{
@@ -218,7 +218,7 @@ export const caseStudy = {
 			area: "Analytics",
 			title: "Tag Manager loaded, but no data arrived",
 			problem: "After the analytics release, the live site behaved correctly: nothing loaded before consent, and Tag Manager loaded after it. But no analytics hits or recordings followed, and there were no errors.",
-			cause: "I downloaded the container file the site actually received and searched it: it held neither the analytics nor the Hotjar ID. The version that had been published was the empty first one, created before the tags were added.",
+			cause: "Kay downloaded the container file the site actually received and searched it: it held neither the analytics nor the Hotjar ID. The version that had been published was the empty first one, created before the tags were added.",
 			fix: "Published the version with the tags. The site's code didn't change.",
 			result: "Checked on the live site with a fresh browser: no requests before consent, and after it the analytics hit, the recording and the visitor survey, with no security-policy errors. The lesson: check what is actually served, not what the editor shows.",
 		},
@@ -226,9 +226,9 @@ export const caseStudy = {
 			id: "banner-largest-paint",
 			area: "Performance",
 			title: "The cookie banner slowed the first view on phones",
-			problem: "I measured the analytics release on the live site in every consent state. Visitors who declined scored the same as before, but a first visit with the banner scored 92 on the mobile homepage: the largest paint went from 1.4 to 3.4 seconds, and the largest element was the banner's text.",
+			problem: "Kay measured the analytics release on the live site in every consent state. Visitors who declined scored the same as before, but a first visit with the banner scored 92 on the mobile homepage: the largest paint went from 1.4 to 3.4 seconds, and the largest element was the banner's text.",
 			cause: "The banner only appeared after the page's JavaScript had loaded, because only the browser knows whether a choice was saved. On a phone its text is the biggest block on screen, so its late arrival became the largest paint.",
-			fix: "The banner is now part of the page the server sends, and a tiny script hides it before anything is drawn for visitors who already chose, the same trick sites use to avoid a dark-mode flash. My first version still failed in two of three runs, because the banner sat at the end of the page and waited for the JavaScript; moving it to the top of the page fixed that.",
+			fix: "The banner is now part of the page the server sends, and a tiny script hides it before anything is drawn for visitors who already chose, the same trick sites use to avoid a dark-mode flash. Kay's first version still failed in two of three runs, because the banner sat at the end of the page and waited for the JavaScript; moving it to the top of the page fixed that.",
 			result: "Live: the first visit scores 100 again, with the largest paint at 1.25 seconds, and returning visitors never see the banner, not even for a frame. The lesson: measure every state a visitor can be in, and measure again after the fix.",
 		},
 	] satisfies Challenge[],
@@ -250,5 +250,5 @@ export const caseStudy = {
 	],
 
 	process:
-		"Built with AI-assisted development: I set the direction and the design, made every product and technical decision, and reviewed and approved every change before it went live.",
+		"Built with AI-assisted development: Kay set the direction and the design, made every product and technical decision, and reviewed and approved every change before it went live.",
 };

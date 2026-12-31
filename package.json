@@ -46,7 +46,7 @@
     "tailwindcss": "^4",
     "turndown": "^7.2.0",
     "turndown-plugin-gfm": "^1.0.2",
-    "typescript": "^5.7.4",
+    "typescript": "^7.1.2",
     "wrangler": "^4.177.0"
   },
   "overrides": {
